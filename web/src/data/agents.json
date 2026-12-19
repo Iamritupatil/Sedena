@@ -1,0 +1,598 @@
+[
+  {
+    "slug": "watcher",
+    "number": "01",
+    "title": "Watcher",
+    "roman": "Vigil",
+    "sublines": "Vigil. Catches every new error and drops the repeats.",
+    "intro": "The Vigil keeps the night watch: it masks personal data, fingerprints each error and opens one incident per new one. No model, no cost.",
+    "cover": "/images/xyYTMLcDROYhEekEARqES7hJos.webp",
+    "before": "/images/dQz5inFNUSF8YdVmxtVWIIVC7k4.webp",
+    "after": "/images/xDPRCzQpMu66Jgrx6URe877y9g.webp",
+    "result": "/images/r4AoVCDTSq96luDK0ap3bnpbw54.webp",
+    "overviewTitle": "Hear every error, wake for the new ones.",
+    "overview": "A busy app throws the same error hundreds of times a night. Most alerting either pages you for all of them or buries the one that matters under the rest.",
+    "overviewDetail": "The Watcher is plain code. It scrubs emails, tokens and card numbers, groups repeats by fingerprint and opens a single incident only when an error is truly new. Repeats just raise a counter.",
+    "scope": "Every error, every night",
+    "stats": [
+      [
+        "$0",
+        "Cost per error"
+      ],
+      [
+        "Plain code",
+        "Built as"
+      ],
+      [
+        "POST /ingest",
+        "Listens on"
+      ],
+      [
+        "1 per new error",
+        "Incidents"
+      ]
+    ],
+    "shift": [
+      [
+        "Every repeat pages someone",
+        "Repeats only raise a counter"
+      ],
+      [
+        "Emails and tokens sent to tools",
+        "Personal data masked first"
+      ],
+      [
+        "Errors pile up until morning",
+        "One incident per new error, at once"
+      ]
+    ],
+    "how": [
+      [
+        "On arrival",
+        "Scrub",
+        "Mask emails, tokens, card numbers and IPs before anything else sees them."
+      ],
+      [
+        "On arrival",
+        "Fingerprint",
+        "Hash the error type, message shape and top stack frames."
+      ],
+      [
+        "On arrival",
+        "Dedupe",
+        "A known fingerprint raises its counter and stops there."
+      ],
+      [
+        "New only",
+        "Open",
+        "A new fingerprint opens one incident in the ledger."
+      ]
+    ],
+    "get": [
+      [
+        "Clean intake",
+        "Every error scrubbed before it is stored."
+      ],
+      [
+        "Fingerprints",
+        "Stable IDs that survive line-number shifts."
+      ],
+      [
+        "Incident queue",
+        "One item per new error, saved to disk."
+      ],
+      [
+        "Zero idle cost",
+        "Nothing calls a model while it waits."
+      ]
+    ],
+    "tools": [
+      [
+        "Node.js",
+        "Runtime"
+      ],
+      [
+        "TypeScript",
+        "Language"
+      ]
+    ]
+  },
+  {
+    "slug": "investigator",
+    "number": "02",
+    "title": "Investigator",
+    "roman": "Quaestor",
+    "sublines": "Quaestor. Finds the cause and asks SonarQube if it knew.",
+    "intro": "The Quaestor reads the stack trace, finds the lines behind the crash and asks SonarQube whether those lines already had an open issue, and under which rule.",
+    "cover": "/images/l43GmNmpfBczYtypN3Tegcb0.webp",
+    "before": "/images/zoZZJ0u4w7eMPSU7UlA8gaDEE.webp",
+    "after": "/images/VJb1YPDnXx1rZtXg0gfzcVmo.webp",
+    "result": "/images/HkOx5qDV8wAxmQMGq9UNYmuUa80.webp",
+    "overviewTitle": "Find the line, then ask who saw it first.",
+    "overview": "A stack trace tells you where code failed, not why. And the warning that predicted it is often sitting in a backlog nobody has opened in weeks.",
+    "overviewDetail": "The Investigator is a small Omega agent. It maps the trace to files and lines, then asks SonarQube Cloud for open issues on exactly those lines. A match gives Sedena the rule key that names the whole class of bug.",
+    "scope": "One diagnosis per incident",
+    "stats": [
+      [
+        "Small model",
+        "Runs on"
+      ],
+      [
+        "Omega agent",
+        "Built as"
+      ],
+      [
+        "SonarQube Cloud",
+        "Asks"
+      ],
+      [
+        "Rule key",
+        "Hands over"
+      ]
+    ],
+    "shift": [
+      [
+        "Stack trace read by a tired human",
+        "Cause and lines found before you wake"
+      ],
+      [
+        "Sonar backlog never opened",
+        "Checked for the exact lines that broke"
+      ],
+      [
+        "Same bug diagnosed twice",
+        "Past diagnoses reused from memory"
+      ]
+    ],
+    "how": [
+      [
+        "Prima vigilia",
+        "Read",
+        "Parse the scrubbed trace and source map it to real files."
+      ],
+      [
+        "Prima vigilia",
+        "Locate",
+        "Name the lines and the smallest set of files involved."
+      ],
+      [
+        "Prima vigilia",
+        "Ask",
+        "Query SonarQube for open issues on those lines."
+      ],
+      [
+        "Prima vigilia",
+        "Record",
+        "Save cause, lines and rule key to the ledger."
+      ]
+    ],
+    "get": [
+      [
+        "Diagnosis",
+        "Cause, files and lines in plain words."
+      ],
+      [
+        "Sonar match",
+        "The issue and rule that flagged the line, if any."
+      ],
+      [
+        "Days known",
+        "How long the warning sat before it broke."
+      ],
+      [
+        "Memory",
+        "Reused the next time the same error returns."
+      ]
+    ],
+    "tools": [
+      [
+        "Git",
+        "History"
+      ],
+      [
+        "TypeScript",
+        "Language"
+      ]
+    ]
+  },
+  {
+    "slug": "fixer",
+    "number": "03",
+    "title": "Fixer",
+    "roman": "Faber",
+    "sublines": "Faber. Tirion writes the failing test, then the fix.",
+    "intro": "The Faber is Tirion, run headless as an Omega worker. In a clean git worktree it writes a test that reproduces the error, then the smallest change that makes it pass.",
+    "cover": "/images/Q1VIxCzZBg4do42su90H8NoA.webp",
+    "before": "/images/5eCgVd1cwrGprqFXb06siVQ49AE.webp",
+    "after": "/images/6Sb4ZuCj81xMllFtNUILQJuoxg.webp",
+    "result": "/images/R90YEC4qfw4RA0cimSFkQ1Tc.webp",
+    "overviewTitle": "Reproduce it first, then fix the smallest thing.",
+    "overview": "Fixes written in a hurry at 3 a.m. tend to patch the symptom, skip the test and quietly break something else. Nobody can tell what they really changed.",
+    "overviewDetail": "Tirion is the only thing in Sedena that writes code. Each item gets a fresh worktree, a prompt with the diagnosis and the SonarQube rule, and one job: a failing test first, then the fix.",
+    "scope": "One worktree per item",
+    "stats": [
+      [
+        "Tirion",
+        "Writes with"
+      ],
+      [
+        "Omega worker",
+        "Runs as"
+      ],
+      [
+        "1 worktree",
+        "Per item"
+      ],
+      [
+        "Test first",
+        "Always"
+      ]
+    ],
+    "shift": [
+      [
+        "Hotfix with no test",
+        "Reproducing test written first"
+      ],
+      [
+        "Fix touches half the codebase",
+        "Smallest change inside the diagnosis"
+      ],
+      [
+        "Local machine, shared keys",
+        "Sandboxed worker, one model key"
+      ]
+    ],
+    "how": [
+      [
+        "Secunda vigilia",
+        "Reset",
+        "Create or reset a clean worktree on its own branch."
+      ],
+      [
+        "Secunda vigilia",
+        "Reproduce",
+        "Tirion writes a test that fails the same way production did."
+      ],
+      [
+        "Secunda vigilia",
+        "Fix",
+        "Tirion makes the smallest change that turns it green."
+      ],
+      [
+        "Secunda vigilia",
+        "Hand over",
+        "The diff and the test go to the Verifier."
+      ]
+    ],
+    "get": [
+      [
+        "Repro test",
+        "A test that fails before the fix."
+      ],
+      [
+        "Small diff",
+        "Only files named in the diagnosis."
+      ],
+      [
+        "Clean branch",
+        "One branch per item, safe to rerun."
+      ],
+      [
+        "Rule-aware fix",
+        "Prompted with SonarQube’s own guidance."
+      ]
+    ],
+    "tools": [
+      [
+        "Git",
+        "Worktrees"
+      ],
+      [
+        "Node.js",
+        "Runtime"
+      ],
+      [
+        "npm",
+        "Test runner"
+      ]
+    ]
+  },
+  {
+    "slug": "verifier",
+    "number": "04",
+    "title": "Verifier",
+    "roman": "Censor",
+    "sublines": "Censor. Four checks and an anti-cheat scan, or no PR.",
+    "intro": "The Censor judges every fix with its own code: the test fails before, passes after, the full suite is green and the SonarQube gate passes. Cheats are rejected.",
+    "cover": "/images/A4cZ9Lq6qQVk2oW7BL0Y9RKxB1A.webp",
+    "before": "/images/Pyx6MJ1V6CT1m9CTH7DtD9Bwuo.webp",
+    "after": "/images/QtwVN8OaEvwFCra94Crf5E6Lhnw.webp",
+    "result": "/images/Q3uzZdNrYKaLN6NswtbEsgfsY.webp",
+    "overviewTitle": "Trust the checks, not the agent.",
+    "overview": "An AI that says “fixed” is making a claim. It may have deleted the test, swallowed the error or silenced the warning, and the summary would still sound confident.",
+    "overviewDetail": "The Verifier is plain code, so it can’t be talked into anything. It runs four checks itself and scans the diff for skipped tests, weakened assertions, empty catch blocks and NOSONAR. One retry, then it stops.",
+    "scope": "Every fix, no exceptions",
+    "stats": [
+      [
+        "4",
+        "Checks"
+      ],
+      [
+        "Plain code",
+        "Built as"
+      ],
+      [
+        "1",
+        "Retry allowed"
+      ],
+      [
+        "Every rejection",
+        "Logged"
+      ]
+    ],
+    "shift": [
+      [
+        "“Fixed” taken on faith",
+        "Four checks run by its own code"
+      ],
+      [
+        "Test deleted to go green",
+        "Skips and deletions rejected"
+      ],
+      [
+        "Warning silenced with NOSONAR",
+        "Suppression counts as a fail"
+      ]
+    ],
+    "how": [
+      [
+        "Tertia vigilia",
+        "Fails before",
+        "Run the new test on the old code. It must fail."
+      ],
+      [
+        "Tertia vigilia",
+        "Passes after",
+        "Run it on the fix. It must pass."
+      ],
+      [
+        "Tertia vigilia",
+        "Suite green",
+        "Run the full test suite. Nothing else may break."
+      ],
+      [
+        "Tertia vigilia",
+        "Gate passes",
+        "Open the PR and wait for the SonarQube quality gate."
+      ]
+    ],
+    "get": [
+      [
+        "Verdict",
+        "Pass or fail, with the evidence for each check."
+      ],
+      [
+        "Anti-cheat log",
+        "Every rejected fix and the reason."
+      ],
+      [
+        "Pull request",
+        "Opened only after checks one to three pass."
+      ],
+      [
+        "Gate result",
+        "SonarQube’s own answer on the PR."
+      ]
+    ],
+    "tools": [
+      [
+        "GitHub",
+        "Pull requests"
+      ],
+      [
+        "Node.js",
+        "Test runner"
+      ],
+      [
+        "Git",
+        "Diffs"
+      ]
+    ]
+  },
+  {
+    "slug": "sweeper",
+    "number": "05",
+    "title": "Sweeper",
+    "roman": "Aedile",
+    "sublines": "Aedile. Finds every other place with the same bug.",
+    "intro": "The Aedile takes the rule behind tonight’s crash, asks SonarQube for every other open issue under that rule and sends each one back through the Fixer.",
+    "cover": "/images/RY6Rd0FPQMll7iw4GYxizawJWkQ.webp",
+    "before": "/images/Hae0XdFORJjbqwlhXiga7sFBZfs.webp",
+    "after": "/images/wb7ASgwFGilYtW847EzcRhN3i0.webp",
+    "result": "/images/HtjOomIZMPfpccQUJLeSZH9f2OM.webp",
+    "overviewTitle": "Fix the fire, then the next ones.",
+    "overview": "When a bug breaks production, the same mistake is usually waiting in other files. Fixing only the one that crashed leaves the rest for another night.",
+    "overviewDetail": "The Sweeper is plain code on the SonarQube API. Each sibling issue becomes its own Omega workflow run with its own checkpoint, so a restart mid-sweep skips what is done and resumes the rest.",
+    "scope": "Same rule, every place",
+    "stats": [
+      [
+        "SonarQube API",
+        "Reads"
+      ],
+      [
+        "Plain code",
+        "Built as"
+      ],
+      [
+        "1 run",
+        "Per sibling"
+      ],
+      [
+        "Resumable",
+        "Mid-sweep"
+      ]
+    ],
+    "shift": [
+      [
+        "One crash fixed, siblings left",
+        "Every open issue of the rule fixed"
+      ],
+      [
+        "Backlog sorted by severity guess",
+        "Sorted by what already broke"
+      ],
+      [
+        "Long sweeps lost on restart",
+        "Each item checkpointed on its own"
+      ]
+    ],
+    "how": [
+      [
+        "Quarta vigilia",
+        "Query",
+        "Ask SonarQube for open issues under the same rule."
+      ],
+      [
+        "Quarta vigilia",
+        "Queue",
+        "Each sibling becomes its own workflow run."
+      ],
+      [
+        "Quarta vigilia",
+        "Fix",
+        "Every item goes through the Fixer and Verifier."
+      ],
+      [
+        "Quarta vigilia",
+        "Budget",
+        "Stop at the nightly cap; the rest waits."
+      ]
+    ],
+    "get": [
+      [
+        "Sibling list",
+        "Every place the same rule is open."
+      ],
+      [
+        "Sibling PRs",
+        "One checked pull request per sibling."
+      ],
+      [
+        "Skipped items",
+        "Listed with the reason, never hidden."
+      ],
+      [
+        "Resume log",
+        "What restarted and what was not repeated."
+      ]
+    ],
+    "tools": [
+      [
+        "GitHub",
+        "Pull requests"
+      ],
+      [
+        "Git",
+        "Branches"
+      ]
+    ]
+  },
+  {
+    "slug": "reporter",
+    "number": "06",
+    "title": "Reporter",
+    "roman": "Scriba",
+    "sublines": "Scriba. Writes the morning report from evidence only.",
+    "intro": "The Scriba writes one honest message at 07:00: what was fixed, what was prevented, what failed and what it cost. It reads the ledger, never what agents claim.",
+    "cover": "/images/DKUPA42GehAb3exlTrIXYiAKs.webp",
+    "before": "/images/gQUgVLlBJZ3ohdHTvtgJmJ0TIk.webp",
+    "after": "/images/85hgSaCX8mAfwARfq4ycfwDYHg.webp",
+    "result": "/images/OoKjM2IlJ7sdhbzefNLYwcMH7Y.webp",
+    "overviewTitle": "One message, every morning, no spin.",
+    "overview": "Agent summaries tend to sound like everything went well. When a check never ran, the report should say so, not fill the gap with confidence.",
+    "overviewDetail": "The Reporter is a small Omega agent on a schedule. It reads only recorded evidence from the ledger. A check that did not run is reported as not checked, and failed items are listed for you.",
+    "scope": "Every morning at 07:00",
+    "stats": [
+      [
+        "07:00",
+        "Sent at"
+      ],
+      [
+        "Omega schedule",
+        "Runs on"
+      ],
+      [
+        "Telegram",
+        "Delivered to"
+      ],
+      [
+        "Ledger only",
+        "Source"
+      ]
+    ],
+    "shift": [
+      [
+        "Hunting through logs at 9 a.m.",
+        "One message waiting at 7"
+      ],
+      [
+        "Agents grade their own work",
+        "Report reads evidence only"
+      ],
+      [
+        "Failures buried in output",
+        "Left-for-you items listed first"
+      ]
+    ],
+    "how": [
+      [
+        "Dawn",
+        "Gather",
+        "Read every incident and sweep item from the ledger."
+      ],
+      [
+        "Dawn",
+        "Count",
+        "Fixed, prevented, rejected, left for you, cost."
+      ],
+      [
+        "Dawn",
+        "Write",
+        "Plain sentences, each one backed by a record."
+      ],
+      [
+        "07:00",
+        "Send",
+        "Post to Telegram with links to every PR."
+      ]
+    ],
+    "get": [
+      [
+        "Morning report",
+        "Fires out, fires prevented, left for you."
+      ],
+      [
+        "PR links",
+        "Every pull request waiting for review."
+      ],
+      [
+        "Cost line",
+        "What the night spent, against the cap."
+      ],
+      [
+        "Honest gaps",
+        "Checks that didn’t run, called out."
+      ]
+    ],
+    "tools": [
+      [
+        "Telegram",
+        "Delivery"
+      ],
+      [
+        "GitHub",
+        "PR links"
+      ]
+    ]
+  }
+]
