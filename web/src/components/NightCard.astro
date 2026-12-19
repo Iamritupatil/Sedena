@@ -1,0 +1,51 @@
+---
+/** Night card: image, Problem / System / Result cells, and a footer with the tools and a link. */
+import Button from './Button.astro';
+import Icon from './Icon.astro';
+import type { Night } from '../lib/content';
+import { icons, type IconName } from '../lib/icons';
+
+interface Props {
+  night: Night;
+  /** Add a hidden heading with the night's name. Turn off where the name is already shown. */
+  heading?: boolean;
+  class?: string;
+}
+
+const { night, heading = true, class: className } = Astro.props;
+const builtWith: IconName[] = ['github', 'nodejs', 'typescript', 'telegram'];
+---
+
+<article class:list={['night-card', className]}>
+  {heading && <h3 class="sr-only">{night.name}</h3>}
+  <div class="night-card-media">
+    <img src={night.cover} alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="night-card-cells bt">
+    <div class="night-card-cell night-card-cell--wide">
+      <p class="label-s">Problem</p>
+      <p class="body-m">{night.problem}</p>
+    </div>
+    <div class="night-card-cell night-card-cell--wide">
+      <p class="label-s">System</p>
+      <p class="body-m">{night.system}</p>
+    </div>
+    <div class="night-card-cell night-card-cell--result">
+      <p class="label-s">Result</p>
+      <p class="h1">{night.resultValue}</p>
+      <p class="label-s">{night.resultLabel}</p>
+    </div>
+  </div>
+  <div class="night-card-foot">
+    <div class="night-card-tools">
+      <span class="label-s">Built with</span>
+      {builtWith.map((name) => <Icon name={name} size={16} label={icons[name].title} />)}
+    </div>
+    <Button
+      href={`/case-studies/${night.slug}`}
+      label="Read the night"
+      ariaLabel={`Read the night: ${night.name}`}
+      variant="secondary-dark"
+    />
+  </div>
+</article>

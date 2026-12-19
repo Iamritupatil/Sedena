@@ -5,6 +5,7 @@ export const site = {
   description: 'Sedena fixes tonight’s bug, then every place with the same bug.',
   repoUrl: 'https://github.com/Iamritupatil/Sedena',
   issuesUrl: 'https://github.com/Iamritupatil/Sedena/issues',
+  newIssueUrl: 'https://github.com/Iamritupatil/Sedena/issues/new',
   hackathonUrl: 'https://www.wemakedevs.org/hackathons/nightshift',
   nightShiftPath: '/night-shift',
 } as const;

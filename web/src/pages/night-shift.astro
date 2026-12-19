@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import Label from '../components/Label.astro';
+import { twoDigits } from '../lib/content';
+import { site } from '../lib/site';
+
+const intro =
+  'Sedena is our entry for Night Shift, the WeMakeDevs hackathon sponsored by Sonar and Future AGI. Every entry must meet four rules, and Sedena is built around them.';
+
+const rules = [
+  { title: 'Built with Tirion', text: 'Every module written in Tirion sessions.' },
+  { title: 'Gated by SonarQube', text: 'The quality gate must pass on main.' },
+  { title: 'Runs on Omega', text: 'Agents, checkpoints and resume.' },
+  { title: 'Six hours, unattended', text: 'With a log and a pull-the-plug test.' },
+];
+
+const image = '/images/sOpcS951phiyfmmVn35qmflFe88.webp';
+---
+
+<BaseLayout title="Night Shift — Sedena" description={intro} cta={false} faqIndex="03">
+  <section class="section">
+    <div class="wrap">
+      <Breadcrumbs
+        items={[{ label: 'Home', href: '/' }, { label: 'Night Shift' }]}
+        aside="WeMakeDevs × Sonar × Future AGI"
+      />
+
+      <div class="page-head page-head--hackathon">
+        <div class="page-head-title" data-reveal>
+          <Label index="01" title="The hackathon" />
+          <h1 class="h1">Built for Night Shift.</h1>
+        </div>
+        <div class="page-head-aside" data-reveal>
+          <p class="body-m">{intro}</p>
+          <a
+            class="btn-text text-dark text-link"
+            href={site.hackathonUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            wemakedevs.org/hackathons/nightshift
+          </a>
+        </div>
+      </div>
+
+      <ol class="rule-grid byy">
+        {
+          rules.map((rule, index) => (
+            <li class="rule-cell" data-reveal>
+              <span class="label-s">{twoDigits(index + 1)}</span>
+              <div class="cell-text">
+                <h2 class="h4">{rule.title}</h2>
+                <p class="body-m">{rule.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="shoutout bb">
+        <div class="shoutout-media" data-reveal>
+          <img src={image} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="shoutout-content" data-reveal>
+          <Label index="02" title="Shoutout" />
+          <h2 class="h2">Thank you, Night Shift.</h2>
+          <p class="body-m">
+            To WeMakeDevs for running it, to Sonar for SonarQube and Tirion, and to Future AGI for
+            Omega. Three sponsors, three pillars: take any one away and Sedena falls.
+          </p>
+          <Button href={site.hackathonUrl} label="Visit the hackathon" variant="primary-dark" />
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

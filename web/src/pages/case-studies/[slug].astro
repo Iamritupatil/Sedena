@@ -1,0 +1,241 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Button from '../../components/Button.astro';
+import Label from '../../components/Label.astro';
+import ShiftColumns from '../../components/ShiftColumns.astro';
+import ToolGrid, { type ToolItem } from '../../components/ToolGrid.astro';
+import { nextNight, nightDetail, nights, twoDigits, type Night } from '../../lib/content';
+import { site } from '../../lib/site';
+
+export function getStaticPaths() {
+  return nights.map((night) => ({ params: { slug: night.slug }, props: { night } }));
+}
+
+interface Props {
+  night: Night;
+}
+
+const { night } = Astro.props;
+const detail = nightDetail(night);
+const next = nextNight(night);
+
+const facts = [
+  { label: 'Client', value: 'Sedena demo shop' },
+  { label: 'Industry', value: 'Example night' },
+  { label: 'Agent', value: night.agent },
+  { label: 'Timeline', value: 'One night' },
+];
+
+const tools: ToolItem[] = [
+  { icon: 'nodejs', name: 'Node.js', category: 'Runtime' },
+  { icon: 'typescript', name: 'TypeScript', category: 'Language' },
+  { icon: 'github', name: 'GitHub', category: 'Pull requests' },
+  { icon: 'git', name: 'Git', category: 'Worktrees' },
+  { icon: 'npm', name: 'npm', category: 'Packages' },
+  { icon: 'telegram', name: 'Telegram', category: 'Report' },
+];
+---
+
+<BaseLayout title={`${night.name} — Sedena`} description={night.intro} faqIndex="09">
+  <!-- 01 Header -->
+  <section class="section">
+    <div class="wrap">
+      <Breadcrumbs
+        items={[
+          { label: 'Home', href: '/' },
+          { label: 'Nights', href: '/case-studies' },
+          { label: night.name },
+        ]}
+        aside={`${night.name} ${night.number} of ${twoDigits(nights.length)}`}
+      />
+      <div class="page-head page-head--detail">
+        <div class="page-head-title" data-reveal>
+          <Label index={night.number} title={night.name} />
+          <h1 class="h1">{night.headline}</h1>
+        </div>
+        <div class="page-head-aside" data-reveal>
+          <p class="body-m text-dark">{night.intro}</p>
+          <div class="btn-row">
+            <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
+            <Button href="/case-studies" label="All nights" variant="secondary-light" />
+          </div>
+        </div>
+      </div>
+      <div class="case-cover bt">
+        <img src={night.cover} alt="" fetchpriority="high" decoding="async" />
+      </div>
+      <dl class="facts byy" data-reveal>
+        {
+          facts.map((fact) => (
+            <div class="fact">
+              <dt class="label-s">{fact.label}</dt>
+              <dd class="body-m text-dark">{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+
+  <!-- 02 The problem -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="02" title="The problem" />
+          <h2 class="h2">{night.problemTitle}</h2>
+        </div>
+      </div>
+      <div class="problem byy" data-reveal>
+        <div class="problem-text">
+          <p class="body-m text-dark">{night.problemContext}</p>
+          <p class="body-m text-dark">{night.problemDetail}</p>
+        </div>
+        <dl class="problem-numbers">
+          {
+            detail.numbers.map((number) => (
+              <div class="problem-number">
+                <dt class="label-s">{number.label}</dt>
+                <dd class="body-l">{number.value}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 The system -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="03" title="The system" />
+          <h2 class="h2">How the night went.</h2>
+        </div>
+        <div class="aside" data-reveal>
+          <p class="body-m">Four steps, each one checkpointed before the next.</p>
+        </div>
+      </div>
+      <ol class="steps">
+        {
+          detail.steps.map((step, index) => (
+            <li class="step bt" data-reveal>
+              <span class="label-s">{twoDigits(index + 1)}</span>
+              <h3 class="h3 step-name">{step.name}</h3>
+              <p class="body-m text-dark step-text">{step.description}</p>
+              <span class="label-s step-tool">{step.tool}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 04 The stack -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="04" title="The stack" />
+          <h2 class="h2">The tools behind it.</h2>
+        </div>
+        <div class="aside" data-reveal>
+          <p class="body-m">All of it runs on your own machine, with your own keys.</p>
+        </div>
+      </div>
+      <ToolGrid tools={tools} />
+    </div>
+  </section>
+
+  <!-- 05 The shift -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="05" title="The shift" />
+          <h2 class="h2">What changed that night.</h2>
+        </div>
+      </div>
+      <ShiftColumns
+        rows={detail.shift}
+        beforeImage={night.before}
+        afterImage={night.after}
+        imageHeight={280}
+      />
+    </div>
+  </section>
+
+  <!-- 06 The result -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="06" title="The result" />
+          <h2 class="h2">{night.resultTitle}</h2>
+        </div>
+        <div class="aside" data-reveal>
+          <p class="body-m">Illustrative numbers. Real ones after our official run.</p>
+        </div>
+      </div>
+      <ul class="results byy">
+        {
+          detail.results.map((result) => (
+            <li class="result" data-reveal>
+              <p class="h1">{result.value}</p>
+              <p class="label-s">{result.label}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 07 Quote -->
+  <section class="section">
+    <div class="wrap quote-wrap">
+      <figure class="quote bb">
+        <div data-reveal>
+          <Label index="07" title="From the report" />
+        </div>
+        <blockquote class="h1 quote-text" data-reveal>“{night.resultTitle}”</blockquote>
+        <figcaption class="quote-source" data-reveal>
+          <span class="body-s">The morning report</span>
+          <span class="label-s">/</span>
+          <span class="label-s">{night.name}</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 08 Next night -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="Next" title={next.number} />
+          <h2 class="h2">{next.name}</h2>
+        </div>
+        <div class="aside" data-reveal>
+          <p class="body-m">{next.problem}</p>
+        </div>
+      </div>
+      <a
+        class="next-link"
+        href={`/case-studies/${next.slug}`}
+        aria-label={`Read the night: ${next.name}`}
+        data-reveal
+      >
+        <div class="next-media bt">
+          <img src={next.cover} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="next-strip byy">
+          <span class="label-s text-dark">{next.metric}</span>
+          <span class="label-s next-strip-label">{next.resultLabel}</span>
+          <span class="label-s text-dark next-cta">Read the night →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

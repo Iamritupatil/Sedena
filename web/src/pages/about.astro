@@ -1,0 +1,233 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import Label from '../components/Label.astro';
+import Principle from '../components/Principle.astro';
+import { twoDigits } from '../lib/content';
+import { site } from '../lib/site';
+
+const heroImage = '/images/QIR9jRI9zTZ3lHyOZXbBdozYQ4.webp';
+const rulesImage = '/images/46jNELb0Vck5SRq2HDGUmiO8.webp';
+
+const stats = [
+  { value: '2026', label: 'Built for Night Shift' },
+  { value: '6', label: 'Agents on watch' },
+  { value: '3', label: 'Pillars it stands on' },
+  { value: '4', label: 'Checks per fix' },
+];
+
+const rules = [
+  { title: 'Reproduce before we fix', text: 'Every fix starts with a test that fails.' },
+  { title: 'Evidence over claims', text: 'The report reads the ledger, not the agents.' },
+  { title: 'Boring beats clever', text: 'The smallest fix that passes all four checks.' },
+  { title: 'You hold the keys', text: 'Pull requests only. Nothing merges without you.' },
+];
+
+const plan = [
+  {
+    when: 'Day 1',
+    title: 'Remove the risks',
+    text: 'Tirion runs headless, Omega survives a kill -9.',
+  },
+  { when: 'Day 2', title: 'The core loop', text: 'One real crash becomes one pull request.' },
+  { when: 'Day 3', title: 'The Verifier', text: 'Four checks and an anti-cheat scan.' },
+  { when: 'Day 4', title: 'Sweep and resume', text: 'Same rule, every place, with checkpoints.' },
+  { when: 'Night', title: 'The official run', text: 'Six hours unattended, every step logged.' },
+];
+
+const helps = [
+  { title: 'Open an issue', text: 'A stack trace Sedena missed is the best gift you can send.' },
+  { title: 'Add a bug pattern', text: 'Teach the demo shop a new SonarQube rule to break.' },
+  { title: 'Run it on your app', text: 'Point your error handler at Sedena and read the report.' },
+];
+
+const ways = [
+  { title: 'Good first issue', meta: 'GitHub · Any level', href: site.issuesUrl },
+  { title: 'New bug pattern', meta: 'GitHub · TypeScript', href: site.newIssueUrl },
+  { title: 'Docs and examples', meta: 'GitHub · Writing', href: site.repoUrl },
+];
+---
+
+<BaseLayout
+  title="About — Sedena"
+  description="Sedena is a night shift of six agents. It puts out tonight’s fire, then fixes every other place with the same bug, and hands you the evidence by morning."
+  faqIndex="06"
+>
+  <!-- 01 About us -->
+  <section class="section">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'About' }]} aside="Est. 2026" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="about-head">
+        <div class="about-head-title" data-reveal>
+          <Label index="01" title="About us" />
+          <h1 class="h1">We fix the bug that woke nobody up.</h1>
+        </div>
+        <div class="about-head-aside" data-reveal>
+          <p class="body-m text-dark">
+            Sedena is a night shift of six agents. It puts out tonight’s fire, then fixes every
+            other place with the same bug, and hands you the evidence by morning.
+          </p>
+          <p class="label-s">Est. 2026 — Built for the Night Shift hackathon</p>
+        </div>
+      </div>
+      <figure class="about-figure">
+        <div class="about-figure-media bb">
+          <img src={heroImage} alt="" fetchpriority="high" decoding="async" />
+        </div>
+        <figcaption class="about-figure-caption bb">
+          <span class="label-s">[ Fig. 01 ] The watch that never sleeps</span>
+          <span class="label-s">Sedena — About</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- 02 Story -->
+  <section class="section" id="story">
+    <div class="wrap story-wrap">
+      <div class="story">
+        <div class="story-title" data-reveal>
+          <Label index="02" title="Our story" />
+          <h2 class="h2">Started in the backlog nobody reads.</h2>
+        </div>
+        <div class="story-text" data-reveal>
+          <p class="body-m text-dark">
+            In many codebases the same thing happens: a bug reaches production at night, users find
+            it first, and sometimes the line that broke had already been flagged by SonarQube.
+          </p>
+          <p class="body-m text-dark">
+            The warning was there. Nothing said it mattered. So we are building a night shift that
+            lets real crashes decide which warnings to fix first.
+          </p>
+          <p class="body-m text-dark">
+            Sedena is being built on Omega, with its code written through Tirion and every fix
+            checked against SonarQube. By design it opens a pull request and never merges on its
+            own.
+          </p>
+          <p class="label-s">— The Sedena team</p>
+        </div>
+      </div>
+      <div class="proof bt">
+        <h3 class="h3 proof-title" data-reveal>One night at a time, every fix checked.</h3>
+        <ul class="stat-grid stat-grid--4 bt">
+          {
+            stats.map((stat) => (
+              <li class="stat" data-reveal>
+                <p class="h3">{stat.value}</p>
+                <p class="label-s">{stat.label}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Rules -->
+  <section class="section" id="rules">
+    <div class="wrap">
+      <div class="pillars pillars--rules bb">
+        <div class="pillars-media" data-reveal>
+          <img src={rulesImage} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="pillars-content">
+          <div class="pillars-intro" data-reveal>
+            <div class="pillars-heading">
+              <Label index="03" title="How we think" />
+              <h2 class="h2">Four rules we don’t bend.</h2>
+            </div>
+            <p class="body-m text-dark">
+              Every fix runs on the same rules, whether it’s tonight’s crash or the twentieth copy
+              of the same bug.
+            </p>
+          </div>
+          <div class="bb" data-reveal>
+            {
+              rules.map((rule, index) => (
+                <Principle index={twoDigits(index + 1)} title={rule.title} text={rule.text} />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Build plan -->
+  <section class="section" id="plan">
+    <div class="wrap gap-48">
+      <div class="plan-head" data-reveal>
+        <Label index="04" title="Build plan" />
+        <h2 class="h2">How we’re building it.</h2>
+      </div>
+      <ol class="plan bb">
+        {
+          plan.map((step) => (
+            <li class="plan-row bt" data-reveal>
+              <span class="label-s plan-when">{step.when}</span>
+              <h3 class="body-l plan-title">{step.title}</h3>
+              <p class="body-m plan-text">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- 05 Contribute -->
+  <section class="section" id="contribute">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="05" title="Contribute" />
+          <h2 class="h2">How to help the night shift.</h2>
+        </div>
+        <div class="aside" data-reveal>
+          <p class="body-m">
+            Sedena is open source. Bring a bug it can’t catch yet, or a rule it should learn.
+          </p>
+        </div>
+      </div>
+      <div class="contribute bb">
+        <ol class="contrib-grid bt">
+          {
+            helps.map((help, index) => (
+              <li class="contrib-cell" data-reveal>
+                <span class="label-s">{twoDigits(index + 1)}</span>
+                <div class="cell-text">
+                  <h3 class="h4">{help.title}</h3>
+                  <p class="body-m">{help.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="ways-head bt">
+          <p class="label-s">Ways in — {ways.length}</p>
+        </div>
+        <ul>
+          {
+            ways.map((way) => (
+              <li class="way-row bt" data-reveal>
+                <p class="body-l way-title">{way.title}</p>
+                <p class="label-s way-meta">{way.meta}</p>
+                <Button
+                  href={way.href}
+                  label="Open"
+                  ariaLabel={`Open: ${way.title}`}
+                  variant="secondary-light"
+                />
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

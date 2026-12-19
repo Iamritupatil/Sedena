@@ -1,0 +1,29 @@
+---
+/** Agent card: cover, title, sublines and a link to the agent page. */
+import Button from './Button.astro';
+import type { Agent } from '../lib/content';
+
+interface Props {
+  agent: Agent;
+  /** Add data-reveal for the appear animation. */
+  reveal?: boolean;
+  /** Heading level for the title: 2 where the cards sit right under the page's h1. */
+  headingLevel?: 2 | 3;
+  class?: string;
+}
+
+const { agent, reveal = false, headingLevel = 3, class: className } = Astro.props;
+const Heading = headingLevel === 2 ? 'h2' : 'h3';
+---
+
+<article class:list={['agent-card', className]} data-reveal={reveal ? '' : undefined}>
+  <img class="agent-card-media" src={agent.cover} alt="" loading="lazy" decoding="async" />
+  <Heading class="h3">{agent.title}</Heading>
+  <p class="body-m agent-card-text">{agent.sublines}</p>
+  <Button
+    href={`/service/${agent.slug}`}
+    label="View agent"
+    ariaLabel={`View agent: ${agent.title}`}
+    variant="secondary-light"
+  />
+</article>

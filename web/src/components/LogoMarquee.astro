@@ -1,0 +1,41 @@
+---
+/** Endless, slow strip of brand logos, faded at both edges. Static when reduced motion is on. */
+import Icon from './Icon.astro';
+import { icons, type IconName } from '../lib/icons';
+
+interface Props {
+  names: IconName[];
+  label?: string;
+}
+
+const { names, label = 'Works with' } = Astro.props;
+
+/** global.css moves the track by a quarter per loop, so this must stay 4. */
+const COPIES = 4;
+---
+
+<div class="logo-strip bb" data-reveal>
+  <div class="logo-viewport">
+    <div class="logo-track">
+      {
+        Array.from({ length: COPIES }, (_, copy) => (
+          <ul
+            class="logo-group"
+            aria-label={copy === 0 ? label : undefined}
+            aria-hidden={copy === 0 ? undefined : 'true'}
+          >
+            {names.map((name) => (
+              <li>
+                <Icon
+                  name={name}
+                  size={24}
+                  label={copy === 0 ? icons[name].title : undefined}
+                />
+              </li>
+            ))}
+          </ul>
+        ))
+      }
+    </div>
+  </div>
+</div>

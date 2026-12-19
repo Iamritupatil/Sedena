@@ -1,28 +1,231 @@
 ---
-// Placeholder home page. The real sections replace this.
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
+import AgentCard from '../components/AgentCard.astro';
+import Button from '../components/Button.astro';
+import Label from '../components/Label.astro';
+import LogoMarquee from '../components/LogoMarquee.astro';
+import NightSpotlight from '../components/NightSpotlight.astro';
+import Principle from '../components/Principle.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import WatchRings from '../components/WatchRings.astro';
+import { agents, nights, twoDigits } from '../lib/content';
+import type { IconName } from '../lib/icons';
+import { site } from '../lib/site';
+
+const title = 'Sedena — Night agents that fix tonight’s bug, then every copy of it';
+const description =
+  'Sedena turns a production error into a tested fix, asks SonarQube where else the same bug lives, and fixes those too. Built on Omega, SonarQube Cloud and Tirion.';
+
+const heroImage = '/images/3hKc3hNitY7Q6Gx9NZckEaK6Bk.webp';
+const pillarsImage = '/images/ElQ1xhZTsqkScBUH9Nrj7mcTPOE.webp';
+
+const marqueeLogos: IconName[] = ['github', 'nodejs', 'typescript', 'git', 'telegram', 'npm'];
+
+const pillars = [
+  { title: 'Omega runs the night', text: 'Workflows, checkpoints and resume for every item.' },
+  { title: 'SonarQube decides', text: 'What to fix, where else, and when it’s done.' },
+  { title: 'Tirion writes the code', text: 'Every test and every fix, in a clean worktree.' },
+];
+
+const watches = [
+  { name: 'Catch', watch: 'Prima vigilia' },
+  { name: 'Fix', watch: 'Secunda vigilia' },
+  { name: 'Check', watch: 'Tertia vigilia' },
+  { name: 'Sweep', watch: 'Quarta vigilia' },
+].map((watch, index) => ({ ...watch, number: twoDigits(index + 1) }));
+
+const tools: { icon: IconName; name: string; category: string }[] = [
+  { icon: 'github', name: 'GitHub', category: 'Pull requests' },
+  { icon: 'git', name: 'Git', category: 'Worktrees' },
+  { icon: 'nodejs', name: 'Node.js', category: 'Runtime' },
+  { icon: 'typescript', name: 'TypeScript', category: 'Language' },
+  { icon: 'npm', name: 'npm', category: 'Packages' },
+  { icon: 'telegram', name: 'Telegram', category: 'Morning report' },
+];
+
+const stats = [
+  { value: '4', label: 'Checks on every fix' },
+  { value: '6', label: 'Agents, one night' },
+  { value: '0', label: 'Pushes to main' },
+  { value: '$0', label: 'Cost while idle' },
+  { value: '6h+', label: 'Unattended run, planned' },
+  { value: '1', label: 'Retry, then it stops' },
+];
 ---
 
-<BaseLayout title="Sedena · Fixes tonight’s bug, then every place with the same bug">
+<BaseLayout title={title} description={description} faqIndex="08">
+  <!-- 01 Hero -->
   <section class="section">
+    <div class="wrap">
+      <div class="hero-media">
+        <img src={heroImage} alt="" fetchpriority="high" decoding="async" />
+      </div>
+      <div class="hero-row bb">
+        <h1 class="h1 hero-title" data-reveal>Agents that fix tonight’s bugs while you sleep.</h1>
+        <div class="hero-aside" data-reveal>
+          <p class="body-m">
+            Sedena turns a production error into a tested fix, asks SonarQube where else the same
+            bug is hiding, and fixes those too — ready for review by morning.
+          </p>
+          <div class="btn-row">
+            <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
+            <Button href="/service" label="See how it works" variant="secondary-light" />
+          </div>
+          <p class="label-s">In progress for Night Shift · Real numbers after our official run</p>
+        </div>
+      </div>
+      <LogoMarquee names={marqueeLogos} />
+    </div>
+  </section>
+
+  <!-- 02 Three pillars -->
+  <section class="section" id="pillars">
+    <div class="wrap">
+      <div class="pillars bb">
+        <div class="pillars-media" data-reveal>
+          <img src={pillarsImage} alt="" loading="lazy" decoding="async" />
+        </div>
+        <div class="pillars-content">
+          <div class="pillars-intro" data-reveal>
+            <div class="pillars-heading">
+              <Label index="02" title="Three pillars" />
+              <h2 class="h2">Three pillars. Take one away and it falls.</h2>
+            </div>
+            <p class="body-m">
+              Sedena stands on Omega, SonarQube Cloud and Tirion. None of them is a plugin you can
+              switch off: each does a job the other two can’t.
+            </p>
+          </div>
+          <div data-reveal>
+            {
+              pillars.map((pillar, index) => (
+                <Principle index={twoDigits(index + 1)} title={pillar.title} text={pillar.text} />
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 Agents -->
+  <section class="section" id="agents">
     <div class="wrap gap-48">
-      <Breadcrumbs items={[{ label: 'Home' }]} aside="Placeholder" />
       <div class="top">
-        <div class="title">
-          <p class="label-m" data-reveal>Six agents on Omega</p>
-          <h1 class="h1" data-reveal>Fix the fire. Then fix the next ones.</h1>
+        <div class="title" data-reveal>
+          <Label index="03" title="Agents" />
+          <h2 class="h2">Six agents, one night shift.</h2>
+        </div>
+        <div class="aside aside-action" data-reveal>
+          <Button href="/service" label="View all agents" variant="primary-dark" />
+        </div>
+      </div>
+      <div class="agent-grid bt">
+        {agents.slice(0, 4).map((agent) => <AgentCard agent={agent} reveal />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 The night -->
+  <section class="section" id="the-night">
+    <div class="wrap">
+      <div class="night bb">
+        <div class="night-info">
+          <div class="night-intro" data-reveal>
+            <Label index="04" title="The night" />
+            <h2 class="h2">Four watches, each one inside the last.</h2>
+            <p class="body-m">
+              Rome split the night into four watches. Sedena does the same: every step saves a
+              checkpoint before the next begins, so a crash never repeats work.
+            </p>
+          </div>
+          <ol class="night-watches" data-reveal>
+            {
+              watches.map((watch) => (
+                <li class="night-watch bt">
+                  <span class="label-s">{watch.number}</span>
+                  <span class="body-m night-watch-name">{watch.name}</span>
+                  <span class="label-s">{watch.watch}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+        <div class="night-visual" data-reveal>
+          <WatchRings tags={watches.map((watch) => `${watch.number} ${watch.name}`)} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 Nights -->
+  <section class="section" id="nights">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="05" title="Nights" />
+          <h2 class="h2">One bug, dusk to dawn.</h2>
+        </div>
+        <div class="aside aside-action" data-reveal>
+          <Button href="/case-studies" label="All nights" variant="primary-dark" />
+        </div>
+      </div>
+      <NightSpotlight nights={nights.slice(0, 3)} />
+    </div>
+  </section>
+
+  <!-- 06 Stack -->
+  <section class="section" id="stack">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="06" title="Stack" />
+          <h2 class="h2">Built around the tools you already run.</h2>
         </div>
         <div class="aside" data-reveal>
           <p class="body-m">
-            SonarQube tells you what could break. Production tells you what did break. Sedena
-            connects the two while you sleep.
+            Errors come in over plain HTTP, fixes go out as pull requests. These are the only tools
+            it needs besides the three pillars.
           </p>
         </div>
       </div>
-      <div class="home-note byy" data-reveal>
-        <p class="label-s">Work in progress</p>
-        <a class="body-s link" href="/styleguide">Open the styleguide</a>
+      <div class="full-width">
+        <ToolGrid tools={tools} />
+        <div class="stack-foot bb">
+          <p class="label-s">Any app that can POST an error can use it</p>
+          <Button href={site.repoUrl} label="Read the plan" variant="secondary-light" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 Proof -->
+  <section class="section" id="proof">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title" data-reveal>
+          <Label index="07" title="Proof" />
+          <h2 class="h2">Built to be checked, not trusted.</h2>
+        </div>
+        <div class="aside" data-reveal>
+          <p class="body-m">
+            Every fix carries its own evidence: a test that failed before and passes after, a green
+            suite and a passing SonarQube gate.
+          </p>
+        </div>
+      </div>
+      <div class="proof bt">
+        <h3 class="h3 proof-title" data-reveal>Measured in checks, not claims.</h3>
+        <ul class="stat-grid bt">
+          {
+            stats.map((stat) => (
+              <li class="stat" data-reveal>
+                <p class="h3">{stat.value}</p>
+                <p class="label-s">{stat.label}</p>
+              </li>
+            ))
+          }
+        </ul>
       </div>
     </div>
   </section>

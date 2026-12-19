@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AgentCard from '../../components/AgentCard.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Button from '../../components/Button.astro';
+import Label from '../../components/Label.astro';
+import { agents } from '../../lib/content';
+import { site } from '../../lib/site';
+
+const intro =
+  'Each agent does one job and hands its evidence to the next. Two of them are plain code, so most of the night costs nothing at all.';
+---
+
+<BaseLayout title="Agents — Sedena" description={intro} faqIndex="02">
+  <section class="section">
+    <div class="wrap">
+      <Breadcrumbs
+        items={[{ label: 'Home', href: '/' }, { label: 'Agents' }]}
+        aside={`${agents.length} agents`}
+      />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="page-head page-head--index page-head--agents">
+        <div class="page-head-title" data-reveal>
+          <Label index="01" title="Agents" />
+          <h1 class="h1">Six agents, one night shift.</h1>
+        </div>
+        <div class="page-head-aside" data-reveal>
+          <p class="body-m">{intro}</p>
+          <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
+        </div>
+      </div>
+      <div class="agent-grid bt">
+        {agents.map((agent) => <AgentCard agent={agent} headingLevel={2} reveal />)}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,56 @@
+---
+/**
+ * Before / after columns: an image row, a Before / After head row, then one numbered row
+ * per change. Rows line up across the columns; on phone the After column moves under the
+ * Before column. Used by the agent and night pages.
+ */
+import { twoDigits } from '../lib/content';
+
+interface Props {
+  rows: { before: string; after: string }[];
+  beforeImage: string;
+  afterImage: string;
+  /** Image height in px. */
+  imageHeight?: number;
+  beforeLabel?: string;
+  afterLabel?: string;
+}
+
+const {
+  rows,
+  beforeImage,
+  afterImage,
+  imageHeight = 300,
+  beforeLabel = 'Before',
+  afterLabel = 'After',
+} = Astro.props;
+---
+
+<div class="shift byy" style={`--shift-image-h: ${imageHeight}px`} data-reveal>
+  <div class="shift-cell shift-cell--before shift-media">
+    <img src={beforeImage} alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="shift-cell shift-cell--after shift-media">
+    <img src={afterImage} alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="shift-cell shift-cell--before shift-head bt">
+    <p class="label-s text-dark">{beforeLabel}</p>
+  </div>
+  <div class="shift-cell shift-cell--after shift-head bt">
+    <p class="label-s text-dark">{afterLabel}</p>
+  </div>
+  {
+    rows.map((row, index) => (
+      <>
+        <div class="shift-cell shift-cell--before shift-row bt">
+          <span class="label-s shift-num">{twoDigits(index + 1)}</span>
+          <p class="body-m">{row.before}</p>
+        </div>
+        <div class="shift-cell shift-cell--after shift-row bt">
+          <span class="label-s text-dark shift-num">{twoDigits(index + 1)}</span>
+          <p class="body-m text-dark">{row.after}</p>
+        </div>
+      </>
+    ))
+  }
+</div>

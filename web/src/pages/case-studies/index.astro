@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Button from '../../components/Button.astro';
+import Label from '../../components/Label.astro';
+import NightCard from '../../components/NightCard.astro';
+import { nights } from '../../lib/content';
+import { site } from '../../lib/site';
+
+const intro =
+  'Six planned scenarios for the demo shop, one per agent. The bugs are written on purpose; real results replace these after our official run.';
+---
+
+<BaseLayout title="Nights — Sedena" description={intro} faqIndex="02">
+  <section class="section">
+    <div class="wrap">
+      <Breadcrumbs
+        items={[{ label: 'Home', href: '/' }, { label: 'Nights' }]}
+        aside={`${nights.length} nights`}
+      />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="page-head page-head--index">
+        <div class="page-head-title" data-reveal>
+          <Label index="01" title="Nights" />
+          <h1 class="h1">One error, followed dusk to dawn.</h1>
+        </div>
+        <div class="page-head-aside" data-reveal>
+          <p class="body-m">{intro}</p>
+          <Button href={site.repoUrl} label="Run the demo" variant="primary-dark" />
+        </div>
+      </div>
+
+      <ul class="night-list bt">
+        {
+          nights.map((night) => (
+            <li class="night-row" data-reveal>
+              <div class="night-row-meta">
+                <h2 class="h3">{night.name}</h2>
+                <p class="label-s">Example night / {night.agent}</p>
+              </div>
+              <NightCard night={night} heading={false} class="night-row-card" />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
