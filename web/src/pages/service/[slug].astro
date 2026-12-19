@@ -1,14 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Button from '../../components/Button.astro';
+import DetailHero from '../../components/DetailHero.astro';
 import Label from '../../components/Label.astro';
 import Principle from '../../components/Principle.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import ShiftColumns from '../../components/ShiftColumns.astro';
-import ToolGrid, { type ToolItem } from '../../components/ToolGrid.astro';
+import ToolGrid from '../../components/ToolGrid.astro';
 import { agentDetail, agents, twoDigits, type Agent } from '../../lib/content';
 import { iconForTool } from '../../lib/icons';
 import { site } from '../../lib/site';
+import type { ToolItem } from '../../lib/tools';
 
 export function getStaticPaths() {
   return agents.map((agent) => ({ params: { slug: agent.slug }, props: { agent } }));
@@ -30,44 +32,22 @@ const tools: ToolItem[] = detail.tools.flatMap((tool) => {
 
 <BaseLayout title={`${agent.title} — Sedena`} description={agent.intro} faqIndex="07">
   <!-- 01 Agent details -->
-  <section class="section">
-    <div class="wrap">
-      <Breadcrumbs
-        items={[
-          { label: 'Home', href: '/' },
-          { label: 'Agents', href: '/service' },
-          { label: agent.title },
-        ]}
-        aside={`${agent.title} ${agent.number} of ${twoDigits(agents.length)}`}
-      />
-      <div class="page-head page-head--detail">
-        <div class="page-head-title" data-reveal>
-          <Label index="01" title="Agent details" />
-          <h1 class="h1">{agent.title}</h1>
-        </div>
-        <div class="page-head-aside" data-reveal>
-          <p class="body-m text-dark">{agent.intro}</p>
-          <div class="btn-row">
-            <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
-            <Button href="/service" label="All agents" variant="secondary-light" />
-          </div>
-        </div>
-      </div>
-      <div class="case-cover bt">
-        <img src={agent.cover} alt="" fetchpriority="high" decoding="async" />
-      </div>
-      <dl class="facts facts--agent byy" data-reveal>
-        {
-          detail.stats.map((stat) => (
-            <div class="fact">
-              <dt class="label-s">{stat.label}</dt>
-              <dd class="body-m text-dark">{stat.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
+  <DetailHero
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Agents', href: '/service' },
+      { label: agent.title },
+    ]}
+    crumbAside={`${agent.title} ${agent.number} of ${twoDigits(agents.length)}`}
+    index="01"
+    title="Agent details"
+    heading={agent.title}
+    intro={agent.intro}
+    back={{ href: '/service', label: 'All agents' }}
+    cover={agent.cover}
+    facts={detail.stats}
+    factsTabletColumns={2}
+  />
 
   <!-- 02 Overview -->
   <section class="section" id="overview">
@@ -89,10 +69,7 @@ const tools: ToolItem[] = detail.tools.flatMap((tool) => {
   <!-- 03 The shift -->
   <section class="section" id="shift">
     <div class="wrap gap-48">
-      <div class="section-head" data-reveal>
-        <Label index="03" title="The shift" />
-        <h2 class="h2">What changes by morning.</h2>
-      </div>
+      <SectionTitle index="03" title="The shift" heading="What changes by morning." />
       <ShiftColumns
         rows={detail.shift}
         beforeImage={agent.before}
@@ -105,16 +82,13 @@ const tools: ToolItem[] = detail.tools.flatMap((tool) => {
   <!-- 04 How it works -->
   <section class="section" id="how">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="04" title="How it works" />
-          <h2 class="h2">Four steps, one watch.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">Each step saves a checkpoint first.</p>
-        </div>
-      </div>
-      <ol class="how-grid byy">
+      <SectionTitle
+        index="04"
+        title="How it works"
+        heading="Four steps, one watch."
+        text="Each step saves a checkpoint first."
+      />
+      <ol class="cell-grid how-grid">
         {
           detail.how.map((step, index) => (
             <li class="how-step" data-reveal>
@@ -137,7 +111,7 @@ const tools: ToolItem[] = detail.tools.flatMap((tool) => {
       <div class="get bb">
         <div class="get-info">
           <div class="get-intro" data-reveal>
-            <div class="pillars-heading">
+            <div class="split-heading">
               <Label index="05" title="What you get" />
               <h2 class="h2">Four things it leaves you.</h2>
             </div>
@@ -161,15 +135,12 @@ const tools: ToolItem[] = detail.tools.flatMap((tool) => {
   <!-- 06 The stack -->
   <section class="section" id="stack">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="06" title="The stack" />
-          <h2 class="h2">Built around the tools you already run.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">The pieces this agent touches during the night.</p>
-        </div>
-      </div>
+      <SectionTitle
+        index="06"
+        title="The stack"
+        heading="Built around the tools you already run."
+        text="The pieces this agent touches during the night."
+      />
       <div class="full-width">
         <ToolGrid tools={tools} />
         <div class="stack-foot bb">

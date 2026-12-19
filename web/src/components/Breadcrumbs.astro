@@ -3,6 +3,7 @@
  * Breadcrumb row. The last item is the current page (in --dark); earlier items with an
  * href are links that fade to 50% on hover. `aside` is optional text on the right.
  */
+import TextLink from './TextLink.astro';
 
 export interface Crumb {
   label: string;
@@ -36,9 +37,9 @@ const lastIndex = items.length - 1;
                 {item.label}
               </span>
             ) : item.href ? (
-              <a class="label-s breadcrumbs-link" href={item.href}>
+              <TextLink class="label-s" href={item.href}>
                 {item.label}
-              </a>
+              </TextLink>
             ) : (
               <span class="label-s">{item.label}</span>
             )}

@@ -1,29 +1,22 @@
 ---
 /** FAQ accordion. One item open at a time (<details name="faq">); the first starts open. */
-import Label from './Label.astro';
+import SectionTitle from './SectionTitle.astro';
+import TextLink from './TextLink.astro';
 import faq from '../data/faq.json';
+import { twoDigits } from '../lib/content';
 import { site } from '../lib/site';
 
 interface Props {
   /** Section index shown in the label, e.g. "08". */
-  index?: string;
+  index: string;
 }
 
-const { index = '08' } = Astro.props;
-const number = (position: number): string => String(position).padStart(2, '0');
+const { index } = Astro.props;
 ---
 
 <section class="section faq" id="faq">
   <div class="wrap gap-48">
-    <div class="top">
-      <div class="title" data-reveal>
-        <Label index={index} title="FAQ" />
-        <h2 class="h2">{faq.title}</h2>
-      </div>
-      <div class="aside" data-reveal>
-        <p class="body-m">{faq.intro}</p>
-      </div>
-    </div>
+    <SectionTitle index={index} title="FAQ" heading={faq.title} text={faq.intro} />
 
     <div class="faq-table">
       <div class="faq-head byy" aria-hidden="true">
@@ -36,7 +29,7 @@ const number = (position: number): string => String(position).padStart(2, '0');
         faq.items.map((item, position) => (
           <details class="faq-item bb" name="faq" open={position === 0}>
             <summary class="faq-summary">
-              <span class="label-s faq-num">{number(position + 1)}</span>
+              <span class="label-s faq-num">{twoDigits(position + 1)}</span>
               <span class="h4 faq-question">{item.question}</span>
               <span class="faq-icon" aria-hidden="true" />
             </summary>
@@ -47,9 +40,9 @@ const number = (position: number): string => String(position).padStart(2, '0');
 
       <div class="faq-foot">
         <p class="label-s">{faq.items.length} questions · {faq.updated}</p>
-        <a class="label-s faq-link" href={site.issuesUrl} target="_blank" rel="noopener noreferrer">
+        <TextLink class="label-s text-dark" href={site.issuesUrl}>
           Can’t find it? Open an issue →
-        </a>
+        </TextLink>
       </div>
     </div>
   </div>

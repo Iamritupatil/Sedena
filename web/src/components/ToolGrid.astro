@@ -1,13 +1,7 @@
 ---
 /** Grid of tool tiles: logo, name and category. 6 columns, 3 on tablet, 2 on phone. */
 import Icon from './Icon.astro';
-import type { IconName } from '../lib/icons';
-
-export interface ToolItem {
-  icon: IconName;
-  name: string;
-  category: string;
-}
+import type { ToolItem } from '../lib/tools';
 
 interface Props {
   tools: ToolItem[];
@@ -16,7 +10,7 @@ interface Props {
 const { tools } = Astro.props;
 ---
 
-<ul class="tool-grid bt">
+<ul class="cell-grid tool-grid">
   {
     tools.map((tool) => (
       <li class="tool-tile" data-reveal>

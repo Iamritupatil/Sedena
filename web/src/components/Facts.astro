@@ -1,0 +1,22 @@
+---
+/** Row of label / value cells under a cover image. 4 columns; 2 on phone, or from tablet down. */
+
+interface Props {
+  items: { label: string; value: string }[];
+  /** Columns on tablet. */
+  tabletColumns?: 2 | 4;
+}
+
+const { items, tabletColumns = 4 } = Astro.props;
+---
+
+<dl class:list={['cell-grid', 'facts', { 'facts--tablet-2': tabletColumns === 2 }]} data-reveal>
+  {
+    items.map((item) => (
+      <div class="fact">
+        <dt class="label-s">{item.label}</dt>
+        <dd class="body-m text-dark">{item.value}</dd>
+      </div>
+    ))
+  }
+</dl>

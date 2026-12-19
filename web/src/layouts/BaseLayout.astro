@@ -13,6 +13,7 @@ import Cta from '../components/Cta.astro';
 import Faq from '../components/Faq.astro';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
+import { twoDigits } from '../lib/content';
 import { site } from '../lib/site';
 import { THEME_STORAGE_KEY } from '../scripts/theme';
 
@@ -25,6 +26,8 @@ interface Props {
   cta?: boolean;
   /** Section index for the FAQ label, e.g. "08". */
   faqIndex?: string;
+  /** Section index for the closing banner; by default the one after the FAQ. */
+  ctaIndex?: string;
   noindex?: boolean;
 }
 
@@ -34,6 +37,7 @@ const {
   faq = true,
   cta = true,
   faqIndex = '08',
+  ctaIndex = twoDigits(Number(faqIndex) + (faq ? 1 : 0)),
   noindex = false,
 } = Astro.props;
 ---
@@ -69,7 +73,7 @@ const {
     <main id="main" class="page" tabindex="-1">
       <slot />
       {faq && <Faq index={faqIndex} />}
-      {cta && <Cta />}
+      {cta && <Cta index={ctaIndex} />}
     </main>
     <div class="rails" aria-hidden="true"></div>
     <Footer />

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+const intro = 'The link may be old, or the page has moved. Everything else is still on watch.';
+---
+
+<BaseLayout title="Page not found — Sedena" description={intro} faq={false} cta={false} noindex>
+  <section class="section">
+    <div class="wrap">
+      <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Not found' }]} aside="404" />
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <PageHeader
+        variant="index"
+        index="404"
+        title="Not found"
+        heading="This page went missing overnight."
+      >
+        <p class="body-m">{intro}</p>
+        <Button href="/" label="Back home" variant="primary-dark" />
+      </PageHeader>
+    </div>
+  </section>
+</BaseLayout>

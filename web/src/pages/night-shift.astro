@@ -3,6 +3,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Button from '../components/Button.astro';
 import Label from '../components/Label.astro';
+import PageHeader from '../components/PageHeader.astro';
+import TextLink from '../components/TextLink.astro';
 import { twoDigits } from '../lib/content';
 import { site } from '../lib/site';
 
@@ -27,31 +29,26 @@ const image = '/images/sOpcS951phiyfmmVn35qmflFe88.webp';
         aside="WeMakeDevs × Sonar × Future AGI"
       />
 
-      <div class="page-head page-head--hackathon">
-        <div class="page-head-title" data-reveal>
-          <Label index="01" title="The hackathon" />
-          <h1 class="h1">Built for Night Shift.</h1>
-        </div>
-        <div class="page-head-aside" data-reveal>
-          <p class="body-m">{intro}</p>
-          <a
-            class="btn-text text-dark text-link"
-            href={site.hackathonUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            wemakedevs.org/hackathons/nightshift
-          </a>
-        </div>
-      </div>
+      <PageHeader
+        variant="hackathon"
+        index="01"
+        title="The hackathon"
+        heading="Built for Night Shift."
+      >
+        <p class="body-m">{intro}</p>
+        <TextLink class="btn-text text-dark" href={site.hackathonUrl}>
+          wemakedevs.org/hackathons/nightshift
+        </TextLink>
+      </PageHeader>
 
-      <ol class="rule-grid byy">
+      <h2 class="sr-only">The four rules</h2>
+      <ol class="cell-grid rule-grid">
         {
           rules.map((rule, index) => (
             <li class="rule-cell" data-reveal>
               <span class="label-s">{twoDigits(index + 1)}</span>
               <div class="cell-text">
-                <h2 class="h4">{rule.title}</h2>
+                <h3 class="h4">{rule.title}</h3>
                 <p class="body-m">{rule.text}</p>
               </div>
             </li>

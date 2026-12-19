@@ -1,0 +1,25 @@
+---
+/** Centered heading over a grid of big numbers. 6 columns (3 tablet, 2 phone) or 4 (2, 2). */
+
+interface Props {
+  heading: string;
+  stats: { value: string; label: string }[];
+  columns?: 4 | 6;
+}
+
+const { heading, stats, columns = 6 } = Astro.props;
+---
+
+<div class="stats-block bt">
+  <h3 class="h3 stats-block-title" data-reveal>{heading}</h3>
+  <ul class:list={['cell-grid', 'stat-grid', { 'stat-grid--4': columns === 4 }]}>
+    {
+      stats.map((stat) => (
+        <li class="stat" data-reveal>
+          <p class="h3">{stat.value}</p>
+          <p class="label-s">{stat.label}</p>
+        </li>
+      ))
+    }
+  </ul>
+</div>

@@ -6,11 +6,14 @@ import Label from '../components/Label.astro';
 import LogoMarquee from '../components/LogoMarquee.astro';
 import NightSpotlight from '../components/NightSpotlight.astro';
 import Principle from '../components/Principle.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Stats from '../components/Stats.astro';
 import ToolGrid from '../components/ToolGrid.astro';
 import WatchRings from '../components/WatchRings.astro';
 import { agents, nights, twoDigits } from '../lib/content';
 import type { IconName } from '../lib/icons';
 import { site } from '../lib/site';
+import { tools } from '../lib/tools';
 
 const title = 'Sedena — Night agents that fix tonight’s bug, then every copy of it';
 const description =
@@ -33,15 +36,6 @@ const watches = [
   { name: 'Check', watch: 'Tertia vigilia' },
   { name: 'Sweep', watch: 'Quarta vigilia' },
 ].map((watch, index) => ({ ...watch, number: twoDigits(index + 1) }));
-
-const tools: { icon: IconName; name: string; category: string }[] = [
-  { icon: 'github', name: 'GitHub', category: 'Pull requests' },
-  { icon: 'git', name: 'Git', category: 'Worktrees' },
-  { icon: 'nodejs', name: 'Node.js', category: 'Runtime' },
-  { icon: 'typescript', name: 'TypeScript', category: 'Language' },
-  { icon: 'npm', name: 'npm', category: 'Packages' },
-  { icon: 'telegram', name: 'Telegram', category: 'Morning report' },
-];
 
 const stats = [
   { value: '4', label: 'Checks on every fix' },
@@ -81,13 +75,13 @@ const stats = [
   <!-- 02 Three pillars -->
   <section class="section" id="pillars">
     <div class="wrap">
-      <div class="pillars bb">
-        <div class="pillars-media" data-reveal>
+      <div class="split bb">
+        <div class="split-media" data-reveal>
           <img src={pillarsImage} alt="" loading="lazy" decoding="async" />
         </div>
-        <div class="pillars-content">
-          <div class="pillars-intro" data-reveal>
-            <div class="pillars-heading">
+        <div class="split-content">
+          <div class="split-intro" data-reveal>
+            <div class="split-heading">
               <Label index="02" title="Three pillars" />
               <h2 class="h2">Three pillars. Take one away and it falls.</h2>
             </div>
@@ -111,15 +105,9 @@ const stats = [
   <!-- 03 Agents -->
   <section class="section" id="agents">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="03" title="Agents" />
-          <h2 class="h2">Six agents, one night shift.</h2>
-        </div>
-        <div class="aside aside-action" data-reveal>
-          <Button href="/service" label="View all agents" variant="primary-dark" />
-        </div>
-      </div>
+      <SectionTitle index="03" title="Agents" heading="Six agents, one night shift.">
+        <Button href="/service" label="View all agents" variant="primary-dark" />
+      </SectionTitle>
       <div class="agent-grid bt">
         {agents.slice(0, 4).map((agent) => <AgentCard agent={agent} reveal />)}
       </div>
@@ -129,9 +117,9 @@ const stats = [
   <!-- 04 The night -->
   <section class="section" id="the-night">
     <div class="wrap">
-      <div class="night bb">
-        <div class="night-info">
-          <div class="night-intro" data-reveal>
+      <div class="watches bb">
+        <div class="watches-info">
+          <div class="watches-intro" data-reveal>
             <Label index="04" title="The night" />
             <h2 class="h2">Four watches, each one inside the last.</h2>
             <p class="body-m">
@@ -139,19 +127,19 @@ const stats = [
               checkpoint before the next begins, so a crash never repeats work.
             </p>
           </div>
-          <ol class="night-watches" data-reveal>
+          <ol class="watches-list" data-reveal>
             {
               watches.map((watch) => (
-                <li class="night-watch bt">
+                <li class="watches-item bt">
                   <span class="label-s">{watch.number}</span>
-                  <span class="body-m night-watch-name">{watch.name}</span>
+                  <span class="body-m watches-item-name">{watch.name}</span>
                   <span class="label-s">{watch.watch}</span>
                 </li>
               ))
             }
           </ol>
         </div>
-        <div class="night-visual" data-reveal>
+        <div class="watches-visual" data-reveal>
           <WatchRings tags={watches.map((watch) => `${watch.number} ${watch.name}`)} />
         </div>
       </div>
@@ -161,15 +149,9 @@ const stats = [
   <!-- 05 Nights -->
   <section class="section" id="nights">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="05" title="Nights" />
-          <h2 class="h2">One bug, dusk to dawn.</h2>
-        </div>
-        <div class="aside aside-action" data-reveal>
-          <Button href="/case-studies" label="All nights" variant="primary-dark" />
-        </div>
-      </div>
+      <SectionTitle index="05" title="Nights" heading="One bug, dusk to dawn.">
+        <Button href="/case-studies" label="All nights" variant="primary-dark" />
+      </SectionTitle>
       <NightSpotlight nights={nights.slice(0, 3)} />
     </div>
   </section>
@@ -177,18 +159,12 @@ const stats = [
   <!-- 06 Stack -->
   <section class="section" id="stack">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="06" title="Stack" />
-          <h2 class="h2">Built around the tools you already run.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">
-            Errors come in over plain HTTP, fixes go out as pull requests. These are the only tools
-            it needs besides the three pillars.
-          </p>
-        </div>
-      </div>
+      <SectionTitle
+        index="06"
+        title="Stack"
+        heading="Built around the tools you already run."
+        text="Errors come in over plain HTTP, fixes go out as pull requests. These are the only tools it needs besides the three pillars."
+      />
       <div class="full-width">
         <ToolGrid tools={tools} />
         <div class="stack-foot bb">
@@ -202,31 +178,13 @@ const stats = [
   <!-- 07 Proof -->
   <section class="section" id="proof">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="07" title="Proof" />
-          <h2 class="h2">Built to be checked, not trusted.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">
-            Every fix carries its own evidence: a test that failed before and passes after, a green
-            suite and a passing SonarQube gate.
-          </p>
-        </div>
-      </div>
-      <div class="proof bt">
-        <h3 class="h3 proof-title" data-reveal>Measured in checks, not claims.</h3>
-        <ul class="stat-grid bt">
-          {
-            stats.map((stat) => (
-              <li class="stat" data-reveal>
-                <p class="h3">{stat.value}</p>
-                <p class="label-s">{stat.label}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <SectionTitle
+        index="07"
+        title="Proof"
+        heading="Built to be checked, not trusted."
+        text="Every fix carries its own evidence: a test that failed before and passes after, a green suite and a passing SonarQube gate."
+      />
+      <Stats heading="Measured in checks, not claims." stats={stats} />
     </div>
   </section>
 </BaseLayout>

@@ -5,15 +5,16 @@ import Label from './Label.astro';
 import { site } from '../lib/site';
 
 interface Props {
-  index?: string;
+  /** Section index shown in the label, e.g. "09". */
+  index: string;
 }
 
-const { index = '09' } = Astro.props;
+const { index } = Astro.props;
 const image = '/images/3hKc3hNitY7Q6Gx9NZckEaK6Bk.webp';
 ---
 
 <section class="section cta">
-  <div class="wrap cta-wrap bb">
+  <div class="wrap wrap--flush-top bb">
     <div class="cta-box" style={`background-image: url('${image}')`}>
       <div class="cta-content">
         <div class="cta-heading" data-reveal>

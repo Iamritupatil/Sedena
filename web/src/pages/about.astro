@@ -3,9 +3,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Button from '../components/Button.astro';
 import Label from '../components/Label.astro';
+import PageHeader from '../components/PageHeader.astro';
 import Principle from '../components/Principle.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Stats from '../components/Stats.astro';
 import { twoDigits } from '../lib/content';
 import { site } from '../lib/site';
+
+const intro =
+  'Sedena is a night shift of six agents. It puts out tonight’s fire, then fixes every other place with the same bug, and hands you the evidence by morning.';
 
 const heroImage = '/images/QIR9jRI9zTZ3lHyOZXbBdozYQ4.webp';
 const rulesImage = '/images/46jNELb0Vck5SRq2HDGUmiO8.webp';
@@ -49,11 +55,7 @@ const ways = [
 ];
 ---
 
-<BaseLayout
-  title="About — Sedena"
-  description="Sedena is a night shift of six agents. It puts out tonight’s fire, then fixes every other place with the same bug, and hands you the evidence by morning."
-  faqIndex="06"
->
+<BaseLayout title="About — Sedena" description={intro} faqIndex="06">
   <!-- 01 About us -->
   <section class="section">
     <div class="wrap">
@@ -63,19 +65,15 @@ const ways = [
 
   <section class="section">
     <div class="wrap gap-48">
-      <div class="about-head">
-        <div class="about-head-title" data-reveal>
-          <Label index="01" title="About us" />
-          <h1 class="h1">We fix the bug that woke nobody up.</h1>
-        </div>
-        <div class="about-head-aside" data-reveal>
-          <p class="body-m text-dark">
-            Sedena is a night shift of six agents. It puts out tonight’s fire, then fixes every
-            other place with the same bug, and hands you the evidence by morning.
-          </p>
-          <p class="label-s">Est. 2026 — Built for the Night Shift hackathon</p>
-        </div>
-      </div>
+      <PageHeader
+        variant="about"
+        index="01"
+        title="About us"
+        heading="We fix the bug that woke nobody up."
+      >
+        <p class="body-m text-dark">{intro}</p>
+        <p class="label-s">Est. 2026 — Built for the Night Shift hackathon</p>
+      </PageHeader>
       <figure class="about-figure">
         <div class="about-figure-media bb">
           <img src={heroImage} alt="" fetchpriority="high" decoding="async" />
@@ -90,7 +88,7 @@ const ways = [
 
   <!-- 02 Story -->
   <section class="section" id="story">
-    <div class="wrap story-wrap">
+    <div class="wrap wrap--story">
       <div class="story">
         <div class="story-title" data-reveal>
           <Label index="02" title="Our story" />
@@ -113,32 +111,20 @@ const ways = [
           <p class="label-s">— The Sedena team</p>
         </div>
       </div>
-      <div class="proof bt">
-        <h3 class="h3 proof-title" data-reveal>One night at a time, every fix checked.</h3>
-        <ul class="stat-grid stat-grid--4 bt">
-          {
-            stats.map((stat) => (
-              <li class="stat" data-reveal>
-                <p class="h3">{stat.value}</p>
-                <p class="label-s">{stat.label}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
+      <Stats heading="One night at a time, every fix checked." stats={stats} columns={4} />
     </div>
   </section>
 
   <!-- 03 Rules -->
   <section class="section" id="rules">
     <div class="wrap">
-      <div class="pillars pillars--rules bb">
-        <div class="pillars-media" data-reveal>
+      <div class="split split--rules bb">
+        <div class="split-media" data-reveal>
           <img src={rulesImage} alt="" loading="lazy" decoding="async" />
         </div>
-        <div class="pillars-content">
-          <div class="pillars-intro" data-reveal>
-            <div class="pillars-heading">
+        <div class="split-content">
+          <div class="split-intro" data-reveal>
+            <div class="split-heading">
               <Label index="03" title="How we think" />
               <h2 class="h2">Four rules we don’t bend.</h2>
             </div>
@@ -162,10 +148,7 @@ const ways = [
   <!-- 04 Build plan -->
   <section class="section" id="plan">
     <div class="wrap gap-48">
-      <div class="plan-head" data-reveal>
-        <Label index="04" title="Build plan" />
-        <h2 class="h2">How we’re building it.</h2>
-      </div>
+      <SectionTitle index="04" title="Build plan" heading="How we’re building it." />
       <ol class="plan bb">
         {
           plan.map((step) => (
@@ -183,19 +166,14 @@ const ways = [
   <!-- 05 Contribute -->
   <section class="section" id="contribute">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="05" title="Contribute" />
-          <h2 class="h2">How to help the night shift.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">
-            Sedena is open source. Bring a bug it can’t catch yet, or a rule it should learn.
-          </p>
-        </div>
-      </div>
+      <SectionTitle
+        index="05"
+        title="Contribute"
+        heading="How to help the night shift."
+        text="Sedena is open source. Bring a bug it can’t catch yet, or a rule it should learn."
+      />
       <div class="contribute bb">
-        <ol class="contrib-grid bt">
+        <ol class="cell-grid contrib-grid">
           {
             helps.map((help, index) => (
               <li class="contrib-cell" data-reveal>
@@ -208,7 +186,7 @@ const ways = [
             ))
           }
         </ol>
-        <div class="ways-head bt">
+        <div class="ways-head">
           <p class="label-s">Ways in — {ways.length}</p>
         </div>
         <ul>

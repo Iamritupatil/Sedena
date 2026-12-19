@@ -2,7 +2,9 @@
 /**
  * Concentric rings (520, 400, 280, 160px), one tag on top of each. One ring at a time is
  * active, moving outer to inner every 1.6s and looping; it starts on the innermost.
+ * A Pause button under the graphic stops it (src/scripts/rings.ts).
  */
+import MotionToggle from './MotionToggle.astro';
 
 interface Props {
   /** Tags from the outer ring inward, e.g. "01 Catch". */
@@ -19,24 +21,27 @@ const startIndex = tags.length - 1;
 const label = `${tags.length} watches, each inside the last: ${tags.join(', ')}`;
 ---
 
-<div class="rings" data-rings role="img" aria-label={label}>
-  <div class="rings-inner" aria-hidden="true">
-    {
-      tags.map((tag, index) => (
-        <div
-          class:list={['ring', { 'is-active': index === startIndex }]}
-          style={`--ring-size: ${OUTER - index * STEP}px`}
-          data-ring
-        >
-          <span class="label-s ring-tag">{tag}</span>
-        </div>
-      ))
-    }
-    <div class="rings-center">
-      <span class="label-s rings-center-title">{title}</span>
-      <span class="label-s">{subtitle}</span>
+<div class="rings-box" data-rings>
+  <div class="rings" role="img" aria-label={label}>
+    <div class="rings-inner" aria-hidden="true">
+      {
+        tags.map((tag, index) => (
+          <div
+            class:list={['ring', { 'is-active': index === startIndex }]}
+            style={`--ring-size: ${OUTER - index * STEP}px`}
+            data-ring
+          >
+            <span class="label-s ring-tag">{tag}</span>
+          </div>
+        ))
+      }
+      <div class="rings-center">
+        <span class="label-s rings-center-title">{title}</span>
+        <span class="label-s">{subtitle}</span>
+      </div>
     </div>
   </div>
+  <MotionToggle label="the watch rings" />
 </div>
 
 <script>

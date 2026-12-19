@@ -1,6 +1,7 @@
 ---
 /** Site footer on --surface-inverse. Covers the page rails (z-index 10). */
-import agents from '../data/agents.json';
+import TextLink from './TextLink.astro';
+import { agents } from '../lib/content';
 import { footerPages, site } from '../lib/site';
 
 const agentLinks = agents.map((agent) => ({ label: agent.title, href: `/service/${agent.slug}` }));
@@ -15,7 +16,7 @@ const externalLinks = [
     <div class="footer-top-inner">
       <div class="footer-intro">
         <p class="label-s footer-muted">Night shift</p>
-        <p class="h4 footer-tagline">Fixes tonight’s bug, then every place with the same bug.</p>
+        <p class="h4 footer-tagline">{site.description}</p>
       </div>
 
       <nav class="footer-col" aria-label="Pages">
@@ -24,9 +25,9 @@ const externalLinks = [
           {
             footerPages.map((link) => (
               <li>
-                <a class="label-s footer-link" href={link.href}>
+                <TextLink class="label-s footer-link" href={link.href}>
                   {link.label}
-                </a>
+                </TextLink>
               </li>
             ))
           }
@@ -39,9 +40,9 @@ const externalLinks = [
           {
             agentLinks.map((link) => (
               <li>
-                <a class="label-s footer-link" href={link.href}>
+                <TextLink class="label-s footer-link" href={link.href}>
                   {link.label}
-                </a>
+                </TextLink>
               </li>
             ))
           }
@@ -56,14 +57,9 @@ const externalLinks = [
         {
           externalLinks.map((link) => (
             <li>
-              <a
-                class="label-s footer-link"
-                href={link.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
+              <TextLink class="label-s footer-link" href={link.href}>
                 {link.label}
-              </a>
+              </TextLink>
             </li>
           ))
         }

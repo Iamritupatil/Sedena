@@ -1,0 +1,25 @@
+---
+/**
+ * Pause / Play button for content that moves on its own. Hidden until its script runs, so it
+ * never shows without JavaScript or with reduced motion on (see src/scripts/motion.ts).
+ */
+
+interface Props {
+  /** What it pauses, for screen readers: "Pause the logo strip". */
+  label: string;
+  class?: string;
+}
+
+const { label, class: className } = Astro.props;
+---
+
+<button
+  type="button"
+  class:list={['label-s', 'motion-toggle', 'fade-link', className]}
+  data-motion-toggle
+  data-motion-label={label}
+  aria-label={`Pause ${label}`}
+  hidden
+>
+  Pause
+</button>

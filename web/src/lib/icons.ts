@@ -60,13 +60,6 @@ export const brandIconNames = [
   'telegram',
 ] as const satisfies readonly IconName[];
 
-export const uiIconNames = [
-  'arrow-right',
-  'arrow-up-right',
-  'moon',
-  'sun-dim',
-] as const satisfies readonly IconName[];
-
 /** Brand icon for a tool name as written in src/data ("Node.js", "GitHub", ...), if there is one. */
 export function iconForTool(toolName: string): IconName | undefined {
   const wanted = toolName.trim().toLowerCase();

@@ -1,6 +1,10 @@
 ---
-/** Fixed top bar. Below 1200px the center links and Night Shift button move into a drawer. */
+/**
+ * Fixed top bar. Below 1200px the center links and Night Shift button move into a drawer;
+ * without JavaScript the center links stay in the bar instead.
+ */
 import Button from './Button.astro';
+import TextLink from './TextLink.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import { mainNav, site } from '../lib/site';
 
@@ -21,13 +25,13 @@ const isCurrent = (href: string): boolean => path === href || path.startsWith(`$
     <nav class="navbar-links" aria-label="Main">
       {
         mainNav.map((link) => (
-          <a
+          <TextLink
             class="btn-text navbar-link"
             href={link.href}
             aria-current={isCurrent(link.href) ? 'page' : undefined}
           >
             {link.label}
-          </a>
+          </TextLink>
         ))
       }
     </nav>
@@ -61,13 +65,13 @@ const isCurrent = (href: string): boolean => path === href || path.startsWith(`$
           {
             mainNav.map((link) => (
               <li>
-                <a
+                <TextLink
                   class="h3 navbar-drawer-link"
                   href={link.href}
                   aria-current={isCurrent(link.href) ? 'page' : undefined}
                 >
                   {link.label}
-                </a>
+                </TextLink>
               </li>
             ))
           }

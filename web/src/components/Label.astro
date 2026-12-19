@@ -1,5 +1,8 @@
 ---
-/** Section label: `[ 01 / Title ]`, five .label-s pieces 4px apart. */
+/**
+ * Section label: `[ 01 / Title ]`, five .label-s pieces 4px apart.
+ * Screen readers hear "01, Title": the brackets and slash are hidden from them.
+ */
 
 interface Props {
   index: string;
@@ -11,9 +14,10 @@ const { index, title, class: className } = Astro.props;
 ---
 
 <span class:list={['label', className]}>
-  <span class="label-s">[</span>
+  <span class="label-s" aria-hidden="true">[</span>
   <span class="label-s">{index}</span>
-  <span class="label-s">/</span>
+  <span class="label-s" aria-hidden="true">/</span>
+  <span class="sr-only">, </span>
   <span class="label-s">{title}</span>
-  <span class="label-s">]</span>
+  <span class="label-s" aria-hidden="true">]</span>
 </span>

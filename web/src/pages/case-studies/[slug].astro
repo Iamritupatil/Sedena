@@ -1,12 +1,12 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Button from '../../components/Button.astro';
+import DetailHero from '../../components/DetailHero.astro';
 import Label from '../../components/Label.astro';
+import SectionTitle from '../../components/SectionTitle.astro';
 import ShiftColumns from '../../components/ShiftColumns.astro';
-import ToolGrid, { type ToolItem } from '../../components/ToolGrid.astro';
+import ToolGrid from '../../components/ToolGrid.astro';
 import { nextNight, nightDetail, nights, twoDigits, type Night } from '../../lib/content';
-import { site } from '../../lib/site';
+import { pickTools } from '../../lib/tools';
 
 export function getStaticPaths() {
   return nights.map((night) => ({ params: { slug: night.slug }, props: { night } }));
@@ -27,66 +27,33 @@ const facts = [
   { label: 'Timeline', value: 'One night' },
 ];
 
-const tools: ToolItem[] = [
-  { icon: 'nodejs', name: 'Node.js', category: 'Runtime' },
-  { icon: 'typescript', name: 'TypeScript', category: 'Language' },
-  { icon: 'github', name: 'GitHub', category: 'Pull requests' },
-  { icon: 'git', name: 'Git', category: 'Worktrees' },
-  { icon: 'npm', name: 'npm', category: 'Packages' },
-  { icon: 'telegram', name: 'Telegram', category: 'Report' },
-];
+const tools = pickTools(['nodejs', 'typescript', 'github', 'git', 'npm', 'telegram'], {
+  telegram: 'Report',
+});
 ---
 
 <BaseLayout title={`${night.name} — Sedena`} description={night.intro} faqIndex="09">
   <!-- 01 Header -->
-  <section class="section">
-    <div class="wrap">
-      <Breadcrumbs
-        items={[
-          { label: 'Home', href: '/' },
-          { label: 'Nights', href: '/case-studies' },
-          { label: night.name },
-        ]}
-        aside={`${night.name} ${night.number} of ${twoDigits(nights.length)}`}
-      />
-      <div class="page-head page-head--detail">
-        <div class="page-head-title" data-reveal>
-          <Label index={night.number} title={night.name} />
-          <h1 class="h1">{night.headline}</h1>
-        </div>
-        <div class="page-head-aside" data-reveal>
-          <p class="body-m text-dark">{night.intro}</p>
-          <div class="btn-row">
-            <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
-            <Button href="/case-studies" label="All nights" variant="secondary-light" />
-          </div>
-        </div>
-      </div>
-      <div class="case-cover bt">
-        <img src={night.cover} alt="" fetchpriority="high" decoding="async" />
-      </div>
-      <dl class="facts byy" data-reveal>
-        {
-          facts.map((fact) => (
-            <div class="fact">
-              <dt class="label-s">{fact.label}</dt>
-              <dd class="body-m text-dark">{fact.value}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
-  </section>
+  <DetailHero
+    crumbs={[
+      { label: 'Home', href: '/' },
+      { label: 'Nights', href: '/case-studies' },
+      { label: night.name },
+    ]}
+    crumbAside={`${night.name} ${night.number} of ${twoDigits(nights.length)}`}
+    index={night.number}
+    title={night.name}
+    heading={night.headline}
+    intro={night.intro}
+    back={{ href: '/case-studies', label: 'All nights' }}
+    cover={night.cover}
+    facts={facts}
+  />
 
   <!-- 02 The problem -->
   <section class="section">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="02" title="The problem" />
-          <h2 class="h2">{night.problemTitle}</h2>
-        </div>
-      </div>
+      <SectionTitle index="02" title="The problem" heading={night.problemTitle} />
       <div class="problem byy" data-reveal>
         <div class="problem-text">
           <p class="body-m text-dark">{night.problemContext}</p>
@@ -109,15 +76,12 @@ const tools: ToolItem[] = [
   <!-- 03 The system -->
   <section class="section">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="03" title="The system" />
-          <h2 class="h2">How the night went.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">Four steps, each one checkpointed before the next.</p>
-        </div>
-      </div>
+      <SectionTitle
+        index="03"
+        title="The system"
+        heading="How the night went."
+        text="Four steps, each one checkpointed before the next."
+      />
       <ol class="steps">
         {
           detail.steps.map((step, index) => (
@@ -136,15 +100,12 @@ const tools: ToolItem[] = [
   <!-- 04 The stack -->
   <section class="section">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="04" title="The stack" />
-          <h2 class="h2">The tools behind it.</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">All of it runs on your own machine, with your own keys.</p>
-        </div>
-      </div>
+      <SectionTitle
+        index="04"
+        title="The stack"
+        heading="The tools behind it."
+        text="All of it runs on your own machine, with your own keys."
+      />
       <ToolGrid tools={tools} />
     </div>
   </section>
@@ -152,12 +113,7 @@ const tools: ToolItem[] = [
   <!-- 05 The shift -->
   <section class="section">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="05" title="The shift" />
-          <h2 class="h2">What changed that night.</h2>
-        </div>
-      </div>
+      <SectionTitle index="05" title="The shift" heading="What changed that night." />
       <ShiftColumns
         rows={detail.shift}
         beforeImage={night.before}
@@ -170,16 +126,13 @@ const tools: ToolItem[] = [
   <!-- 06 The result -->
   <section class="section">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="06" title="The result" />
-          <h2 class="h2">{night.resultTitle}</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">Illustrative numbers. Real ones after our official run.</p>
-        </div>
-      </div>
-      <ul class="results byy">
+      <SectionTitle
+        index="06"
+        title="The result"
+        heading={night.resultTitle}
+        text="Illustrative numbers. Real ones after our official run."
+      />
+      <ul class="cell-grid results">
         {
           detail.results.map((result) => (
             <li class="result" data-reveal>
@@ -194,7 +147,7 @@ const tools: ToolItem[] = [
 
   <!-- 07 Quote -->
   <section class="section">
-    <div class="wrap quote-wrap">
+    <div class="wrap wrap--quote">
       <figure class="quote bb">
         <div data-reveal>
           <Label index="07" title="From the report" />
@@ -212,15 +165,7 @@ const tools: ToolItem[] = [
   <!-- 08 Next night -->
   <section class="section">
     <div class="wrap gap-48">
-      <div class="top">
-        <div class="title" data-reveal>
-          <Label index="Next" title={next.number} />
-          <h2 class="h2">{next.name}</h2>
-        </div>
-        <div class="aside" data-reveal>
-          <p class="body-m">{next.problem}</p>
-        </div>
-      </div>
+      <SectionTitle index="Next" title={next.number} heading={next.name} text={next.problem} />
       <a
         class="next-link"
         href={`/case-studies/${next.slug}`}

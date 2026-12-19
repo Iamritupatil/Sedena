@@ -1,0 +1,38 @@
+---
+/**
+ * Page header row: label and h1 on the left, the slot (intro, buttons) on the right.
+ * Stacks on phone. Variants set the padding and the column widths:
+ * - index: the Nights and Agents lists
+ * - detail: night and agent pages
+ * - hackathon: /night-shift
+ * - about: /about
+ */
+import Label from './Label.astro';
+
+interface Props {
+  variant: 'index' | 'detail' | 'hackathon' | 'about';
+  /** Label number, e.g. "01". */
+  index: string;
+  /** Label text. */
+  title: string;
+  /** The page's h1. */
+  heading: string;
+  /** Width of the title column in px, where it differs from the variant's. */
+  titleWidth?: number;
+}
+
+const { variant, index, title, heading, titleWidth } = Astro.props;
+const style = titleWidth
+  ? `--page-header-title: ${titleWidth}px; --page-header-title-max: ${titleWidth}px`
+  : undefined;
+---
+
+<div class:list={['page-header', `page-header--${variant}`]} style={style}>
+  <div class="page-header-title" data-reveal>
+    <Label index={index} title={title} />
+    <h1 class="h1">{heading}</h1>
+  </div>
+  <div class="page-header-aside" data-reveal>
+    <slot />
+  </div>
+</div>

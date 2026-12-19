@@ -1,8 +1,10 @@
 ---
 /**
  * Night spotlight: an index of nights on the left, the selected night's card on the right.
- * Cards cross-fade; it advances every 6s until the visitor picks one (src/scripts/spotlight.ts).
+ * Cards cross-fade; it advances every 6s until the visitor picks one, and has a Pause button
+ * (src/scripts/spotlight.ts).
  */
+import MotionToggle from './MotionToggle.astro';
 import NightCard from './NightCard.astro';
 import type { Night } from '../lib/content';
 
@@ -16,25 +18,28 @@ const { nights, id = 'night-spotlight' } = Astro.props;
 ---
 
 <div class="spotlight byy" data-spotlight data-reveal>
-  <div class="spotlight-index" role="tablist" aria-label="Nights" aria-orientation="vertical">
-    {
-      nights.map((night, index) => (
-        <button
-          type="button"
-          class="spotlight-tab"
-          role="tab"
-          id={`${id}-tab-${index}`}
-          aria-controls={`${id}-panel-${index}`}
-          aria-selected={index === 0 ? 'true' : 'false'}
-          tabindex={index === 0 ? 0 : -1}
-          data-spotlight-tab
-        >
-          <span class="label-s spotlight-num">{night.number}</span>
-          <span class="body-m spotlight-name">{night.name}</span>
-          <span class="label-s">{night.metric}</span>
-        </button>
-      ))
-    }
+  <div class="spotlight-side">
+    <div class="spotlight-index" role="tablist" aria-label="Nights" aria-orientation="vertical">
+      {
+        nights.map((night, index) => (
+          <button
+            type="button"
+            class="spotlight-tab"
+            role="tab"
+            id={`${id}-tab-${index}`}
+            aria-controls={`${id}-panel-${index}`}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+            data-spotlight-tab
+          >
+            <span class="label-s spotlight-num">{night.number}</span>
+            <span class="body-m spotlight-name">{night.name}</span>
+            <span class="label-s">{night.metric}</span>
+          </button>
+        ))
+      }
+    </div>
+    <MotionToggle label="the nights carousel" class="spotlight-toggle" />
   </div>
   <div class="spotlight-panels">
     {

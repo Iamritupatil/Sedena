@@ -16,7 +16,7 @@ function byDocumentOrder(a: Element, b: Element): number {
 }
 
 function reveal(elements: HTMLElement[]): void {
-  elements.sort(byDocumentOrder).forEach((element, index) => {
+  [...elements].sort(byDocumentOrder).forEach((element, index) => {
     element.style.setProperty('--reveal-delay', `${index * STAGGER_SECONDS}s`);
     element.classList.add(REVEALED_CLASS);
   });

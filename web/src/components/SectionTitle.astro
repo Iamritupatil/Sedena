@@ -1,0 +1,42 @@
+---
+/**
+ * Title row at the top of a section: label and heading on the left; on the right an optional
+ * sentence and/or whatever goes in the slot (usually a Button). Stacks on phone.
+ */
+import Label from './Label.astro';
+
+interface Props {
+  /** Label number, e.g. "03". */
+  index: string;
+  /** Label text, e.g. "Agents". */
+  title: string;
+  heading: string;
+  /** Heading level; the text style stays .h2. */
+  level?: 2 | 3;
+  /** Sentence on the right. */
+  text?: string;
+  class?: string;
+}
+
+const { index, title, heading, level = 2, text, class: className } = Astro.props;
+const Heading = level === 3 ? 'h3' : 'h2';
+const hasAction = Astro.slots.has('default');
+---
+
+<div class:list={['section-title', className]}>
+  <div class="section-title-main" data-reveal>
+    <Label index={index} title={title} />
+    <Heading class="h2">{heading}</Heading>
+  </div>
+  {
+    (text || hasAction) && (
+      <div
+        class:list={['section-title-aside', { 'section-title-aside--action': !text }]}
+        data-reveal
+      >
+        {text && <p class="body-m">{text}</p>}
+        <slot />
+      </div>
+    )
+  }
+</div>

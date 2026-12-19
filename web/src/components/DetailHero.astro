@@ -1,0 +1,46 @@
+---
+/**
+ * First section of a night or agent page: breadcrumbs, header with intro and two buttons,
+ * cover image, then the facts row.
+ */
+import Breadcrumbs, { type Crumb } from './Breadcrumbs.astro';
+import Button from './Button.astro';
+import Facts from './Facts.astro';
+import PageHeader from './PageHeader.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  crumbs: Crumb[];
+  /** Text on the right of the breadcrumbs, e.g. "Watcher 01 of 06". */
+  crumbAside: string;
+  index: string;
+  title: string;
+  heading: string;
+  intro: string;
+  /** The list page this one belongs to. */
+  back: { href: string; label: string };
+  cover: string;
+  facts: { label: string; value: string }[];
+  factsTabletColumns?: 2 | 4;
+}
+
+const { crumbs, crumbAside, index, title, heading, intro, back, cover, facts, factsTabletColumns } =
+  Astro.props;
+---
+
+<section class="section">
+  <div class="wrap">
+    <Breadcrumbs items={crumbs} aside={crumbAside} />
+    <PageHeader variant="detail" index={index} title={title} heading={heading}>
+      <p class="body-m text-dark">{intro}</p>
+      <div class="btn-row">
+        <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
+        <Button href={back.href} label={back.label} variant="secondary-light" />
+      </div>
+    </PageHeader>
+    <div class="cover bt">
+      <img src={cover} alt="" fetchpriority="high" decoding="async" />
+    </div>
+    <Facts items={facts} tabletColumns={factsTabletColumns} />
+  </div>
+</section>

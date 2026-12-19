@@ -1,6 +1,10 @@
 ---
-/** Endless, slow strip of brand logos, faded at both edges. Static when reduced motion is on. */
+/**
+ * Endless, slow strip of brand logos, faded at both edges, with a Pause button.
+ * Static when reduced motion is on (src/scripts/marquee.ts).
+ */
 import Icon from './Icon.astro';
+import MotionToggle from './MotionToggle.astro';
 import { icons, type IconName } from '../lib/icons';
 
 interface Props {
@@ -14,7 +18,7 @@ const { names, label = 'Works with' } = Astro.props;
 const COPIES = 4;
 ---
 
-<div class="logo-strip bb" data-reveal>
+<div class="logo-strip bb" data-marquee data-reveal>
   <div class="logo-viewport">
     <div class="logo-track">
       {
@@ -38,4 +42,11 @@ const COPIES = 4;
       }
     </div>
   </div>
+  <MotionToggle label="the logo strip" class="logo-toggle" />
 </div>
+
+<script>
+  import { initMarquees } from '../scripts/marquee';
+
+  initMarquees();
+</script>

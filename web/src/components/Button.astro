@@ -28,6 +28,8 @@ const {
 } = Astro.props;
 
 const hasArrow = variant === 'primary-dark' || variant === 'primary-light';
+// An aria-label hides the sr-only note below, so it has to carry the note itself.
+const accessibleName = ariaLabel && external ? `${ariaLabel} (opens in a new tab)` : ariaLabel;
 ---
 
 <a
@@ -35,7 +37,7 @@ const hasArrow = variant === 'primary-dark' || variant === 'primary-light';
   href={href}
   target={external ? '_blank' : undefined}
   rel={external ? 'noopener noreferrer' : undefined}
-  aria-label={ariaLabel}
+  aria-label={accessibleName}
 >
   <span class="btn-box btn-main">
     <span class="btn-roll btn-text">

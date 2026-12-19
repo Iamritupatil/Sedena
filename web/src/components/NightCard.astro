@@ -3,7 +3,7 @@
 import Button from './Button.astro';
 import Icon from './Icon.astro';
 import type { Night } from '../lib/content';
-import { icons, type IconName } from '../lib/icons';
+import { pickTools } from '../lib/tools';
 
 interface Props {
   night: Night;
@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { night, heading = true, class: className } = Astro.props;
-const builtWith: IconName[] = ['github', 'nodejs', 'typescript', 'telegram'];
+const builtWith = pickTools(['github', 'nodejs', 'typescript', 'telegram']);
 ---
 
 <article class:list={['night-card', className]}>
@@ -39,7 +39,7 @@ const builtWith: IconName[] = ['github', 'nodejs', 'typescript', 'telegram'];
   <div class="night-card-foot">
     <div class="night-card-tools">
       <span class="label-s">Built with</span>
-      {builtWith.map((name) => <Icon name={name} size={16} label={icons[name].title} />)}
+      {builtWith.map((tool) => <Icon name={tool.icon} size={16} label={tool.name} />)}
     </div>
     <Button
       href={`/case-studies/${night.slug}`}

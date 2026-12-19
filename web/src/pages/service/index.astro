@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import AgentCard from '../../components/AgentCard.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Button from '../../components/Button.astro';
-import Label from '../../components/Label.astro';
+import PageHeader from '../../components/PageHeader.astro';
 import { agents } from '../../lib/content';
 import { site } from '../../lib/site';
 
@@ -23,16 +23,16 @@ const intro =
 
   <section class="section">
     <div class="wrap">
-      <div class="page-head page-head--index page-head--agents">
-        <div class="page-head-title" data-reveal>
-          <Label index="01" title="Agents" />
-          <h1 class="h1">Six agents, one night shift.</h1>
-        </div>
-        <div class="page-head-aside" data-reveal>
-          <p class="body-m">{intro}</p>
-          <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
-        </div>
-      </div>
+      <PageHeader
+        variant="index"
+        index="01"
+        title="Agents"
+        heading="Six agents, one night shift."
+        titleWidth={640}
+      >
+        <p class="body-m">{intro}</p>
+        <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
+      </PageHeader>
       <div class="agent-grid bt">
         {agents.map((agent) => <AgentCard agent={agent} headingLevel={2} reveal />)}
       </div>
