@@ -1,0 +1,32 @@
+---
+/**
+ * Inline SVG icon in currentColor. Decorative by default (aria-hidden);
+ * pass `label` when the icon carries meaning on its own.
+ */
+import { icons, type IconName } from '../lib/icons';
+
+interface Props {
+  name: IconName;
+  /** Width and height in px. */
+  size?: number;
+  label?: string;
+  class?: string;
+}
+
+const { name, size = 16, label, class: className } = Astro.props;
+const icon = icons[name];
+---
+
+<svg
+  class:list={['icon', className]}
+  xmlns="http://www.w3.org/2000/svg"
+  width={size}
+  height={size}
+  viewBox={icon.viewBox}
+  fill="currentColor"
+  focusable="false"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+  set:html={icon.body}
+/>

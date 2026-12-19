@@ -1,0 +1,19 @@
+---
+/** Section label: `[ 01 / Title ]`, five .label-s pieces 4px apart. */
+
+interface Props {
+  index: string;
+  title: string;
+  class?: string;
+}
+
+const { index, title, class: className } = Astro.props;
+---
+
+<span class:list={['label', className]}>
+  <span class="label-s">[</span>
+  <span class="label-s">{index}</span>
+  <span class="label-s">/</span>
+  <span class="label-s">{title}</span>
+  <span class="label-s">]</span>
+</span>

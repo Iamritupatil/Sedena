@@ -2,6 +2,12 @@
 // Temporary page for checking tokens and text styles. Delete it together with the
 // "Styleguide (temporary)" block at the end of src/styles/global.css.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button, { type ButtonVariant } from '../components/Button.astro';
+import Icon from '../components/Icon.astro';
+import Label from '../components/Label.astro';
+import Principle from '../components/Principle.astro';
+import { brandIconNames, icons, uiIconNames } from '../lib/icons';
 import agents from '../data/agents.json';
 import nights from '../data/nights.json';
 
@@ -74,6 +80,24 @@ const typeStyles = [
     sample: 'See the morning report',
   },
 ];
+
+const iconGroups = [
+  { source: 'simple-icons', names: brandIconNames },
+  { source: 'Phosphor regular', names: uiIconNames },
+];
+
+const buttonVariants: ButtonVariant[] = [
+  'primary-dark',
+  'primary-light',
+  'secondary-light',
+  'secondary-dark',
+];
+const buttonSurfaces = [
+  { name: 'On --bg', inverse: false },
+  { name: 'On --surface-inverse', inverse: true },
+];
+
+const checks = verifier?.how ?? [];
 
 const layoutVars = ['--pad-x', '--pad-top', '--nav-h', '--max-w'];
 const borderHelpers = ['bt', 'bb', 'bl', 'br', 'byy'];
@@ -232,7 +256,7 @@ const steps = watcher?.how ?? [];
 
   <!-- Appear animation -->
   <section class="section">
-    <div class="wrap gap-48 pad-bottom">
+    <div class="wrap gap-48">
       <div class="top">
         <div class="title">
           <p class="label-m">04 · Motion</p>
@@ -255,6 +279,158 @@ const steps = watcher?.how ?? [];
               <p class="h4">{name}</p>
               <p class="body-m">{detail}</p>
             </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Icon -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title">
+          <Label index="05" title="Icon" />
+          <h2 class="h2">Icons</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            &lt;Icon name size label&gt;. Inline SVG in currentColor, 16px unless a size is given,
+            hidden from screen readers unless it has a label.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-grid">
+        {
+          iconGroups.map(({ source, names }) =>
+            names.map((name) => (
+              <div class="sg-cell">
+                <Icon name={name} size={24} class="sg-icon" />
+                <div class="sg-meta">
+                  <p class="body-s">{name}</p>
+                  <p class="label-s">
+                    {icons[name].title} · {source}
+                  </p>
+                </div>
+              </div>
+            )),
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Button -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title">
+          <Label index="06" title="Button" />
+          <h2 class="h2">Buttons</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            &lt;Button href label variant&gt;. Hover to roll the label and slide the arrow. The last
+            button in each row links off-site and opens in a new tab.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-block">
+        {
+          buttonSurfaces.map(({ name, inverse }) => (
+            <div class:list={['sg-surface', { 'sg-surface-inverse': inverse }]}>
+              <p class="label-s">{name}</p>
+              <div class="sg-row">
+                {buttonVariants.map((variant) => (
+                  <Button href="/styleguide" label={variant} variant={variant} />
+                ))}
+                <Button
+                  href="https://github.com/iamritupatil/sedena"
+                  label="View on GitHub"
+                  variant="primary-dark"
+                />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Label and Breadcrumbs -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title">
+          <Label index="07" title="Label" />
+          <h2 class="h2">Label and breadcrumbs</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            &lt;Label index title&gt; and &lt;Breadcrumbs items aside&gt;. The last crumb is the
+            current page; the others fade on hover.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-list">
+        {agents.map((agent) => <Label index={agent.number} title={agent.title} />)}
+      </div>
+
+      <div class="sg-block bt">
+        <Breadcrumbs
+          items={[
+            { label: 'Sedena', href: '/' },
+            { label: 'Styleguide', href: '/styleguide' },
+            { label: watcher?.title ?? 'Watcher' },
+          ]}
+          aside={watcher?.scope}
+        />
+        <Breadcrumbs
+          items={[
+            { label: 'Sedena', href: '/' },
+            { label: firstNight?.name ?? 'Night' },
+          ]}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Principle -->
+  <section class="section">
+    <div class="wrap gap-48 pad-bottom">
+      <div class="top">
+        <div class="title">
+          <Label index="08" title="Principle" />
+          <h2 class="h2">Principles</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            &lt;Principle index title text left&gt;. The first list is flush; the second uses the
+            left option for 20px of left padding.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-block bb">
+        {
+          checks.map(([, name, detail], index) => (
+            <Principle index={String(index + 1).padStart(2, '0')} title={name ?? ''} text={detail ?? ''} />
+          ))
+        }
+      </div>
+
+      <div class="sg-block bb">
+        {
+          checks.map(([, name, detail], index) => (
+            <Principle
+              index={String(index + 1).padStart(2, '0')}
+              title={name ?? ''}
+              text={detail ?? ''}
+              left
+            />
           ))
         }
       </div>

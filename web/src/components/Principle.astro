@@ -1,0 +1,21 @@
+---
+/** One numbered line: index, then a title and a supporting sentence. `left` adds 20px left padding. */
+
+interface Props {
+  index: string;
+  title: string;
+  text: string;
+  left?: boolean;
+  class?: string;
+}
+
+const { index, title, text, left = false, class: className } = Astro.props;
+---
+
+<div class:list={['principle', 'bt', { 'principle--left': left }, className]}>
+  <p class="label-s principle-index">{index}</p>
+  <div class="principle-body">
+    <p class="body-l">{title}</p>
+    <p class="body-m">{text}</p>
+  </div>
+</div>

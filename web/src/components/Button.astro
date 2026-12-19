@@ -1,0 +1,57 @@
+---
+/**
+ * Link button. Primary variants add the arrow box; secondary variants are the label box only.
+ * On hover the label rolls up to its second copy and the arrows slide right.
+ * Links to another site (http://, https:// or //) open in a new tab unless `external` says otherwise.
+ */
+import Icon from './Icon.astro';
+
+export type ButtonVariant = 'primary-dark' | 'primary-light' | 'secondary-light' | 'secondary-dark';
+
+interface Props {
+  href: string;
+  label: string;
+  variant?: ButtonVariant;
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  label,
+  variant = 'primary-dark',
+  external = /^(https?:)?\/\//i.test(href),
+  class: className,
+} = Astro.props;
+
+const hasArrow = variant === 'primary-dark' || variant === 'primary-light';
+---
+
+<a
+  class:list={['btn', `btn--${variant}`, className]}
+  href={href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+>
+  <span class="btn-box btn-main">
+    <span class="btn-roll btn-text">
+      <span class="btn-roll-track">
+        <span class="btn-roll-copy">{label}</span>
+        <span class="btn-roll-copy" aria-hidden="true">{label}</span>
+      </span>
+    </span>
+  </span>
+  {
+    hasArrow && (
+      <span class="btn-box btn-arrow" aria-hidden="true">
+        <span class="btn-arrow-clip">
+          <span class="btn-arrow-track">
+            <Icon name="arrow-right" />
+            <Icon name="arrow-up-right" />
+          </span>
+        </span>
+      </span>
+    )
+  }
+  {external && <span class="sr-only"> (opens in a new tab)</span>}
+</a>

@@ -554,6 +554,186 @@ ol {
   text-decoration-color: currentColor;
 }
 
+/* ---------- Icon ---------- */
+
+.icon {
+  flex-shrink: 0;
+}
+
+/* ---------- Button ---------- */
+/* Label: two copies 20px apart in a 16px clip; hover rolls both up 36px.
+   Arrow: arrow-right and arrow-up-right 20px apart in a 16px clip, parked on
+   arrow-up-right (-36px); hover slides both 36px right. */
+
+.btn {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+  vertical-align: top;
+}
+
+.btn-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+}
+
+.btn-main {
+  padding: 0 20px;
+}
+
+.btn-arrow {
+  width: 44px;
+}
+
+.btn--primary-dark .btn-box,
+.btn--secondary-dark .btn-box {
+  background: var(--dark);
+  color: var(--bg);
+}
+
+.btn--primary-light .btn-box {
+  background: var(--bg);
+  color: var(--dark);
+}
+
+.btn--secondary-light .btn-box {
+  background: transparent;
+  border: 1px solid var(--dark);
+  color: var(--dark);
+}
+
+.btn-roll {
+  display: block;
+  height: 16px;
+  overflow: hidden;
+}
+
+.btn-roll-track {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.btn-roll-copy {
+  display: block;
+  height: 16px;
+  white-space: nowrap;
+}
+
+.btn-arrow-clip {
+  display: block;
+  width: 16px;
+  height: 16px;
+  overflow: hidden;
+}
+
+.btn-arrow-track {
+  display: flex;
+  gap: 20px;
+  transform: translateX(-36px);
+  transition: transform 0.45s var(--ease-out);
+}
+
+.btn-arrow-track .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.btn:focus-visible .btn-roll-track {
+  transform: translateY(-36px);
+}
+
+.btn:focus-visible .btn-arrow-track {
+  transform: translateX(0);
+}
+
+/* Only on devices that really hover, so a tap on a phone doesn't leave it stuck. */
+@media (hover: hover) {
+  .btn:hover .btn-roll-track {
+    transform: translateY(-36px);
+  }
+
+  .btn:hover .btn-arrow-track {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-roll-track,
+  .btn-arrow-track {
+    transition: none;
+  }
+}
+
+/* ---------- Label ---------- */
+
+.label {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+/* ---------- Breadcrumbs ---------- */
+
+.breadcrumbs {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 20px;
+}
+
+.breadcrumbs-list,
+.breadcrumbs-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.breadcrumbs-current {
+  color: var(--dark);
+}
+
+.breadcrumbs-link {
+  transition: opacity 0.2s ease;
+}
+
+.breadcrumbs-link:hover {
+  opacity: 0.5;
+}
+
+/* ---------- Principle ---------- */
+
+.principle {
+  display: flex;
+  gap: 24px;
+  width: 100%;
+  padding: 18px 0;
+}
+
+.principle--left {
+  padding-left: 20px;
+}
+
+.principle-index {
+  flex-shrink: 0;
+  width: 40px;
+  color: var(--dark);
+}
+
+.principle-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
 /* ---------- Home placeholder ---------- */
 
 .home-note {
@@ -704,6 +884,46 @@ ol {
 
 .sg-bp::before {
   content: "Desktop, 1200px and up";
+}
+
+.sg-icon {
+  color: var(--dark);
+}
+
+.sg-surface {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  padding: 32px 20px;
+}
+
+.sg-surface-inverse {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.sg-surface-inverse .label-s {
+  color: var(--light-60);
+}
+
+.sg-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px;
+}
+
+.sg-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0 20px;
+}
+
+.sg-block {
+  width: 100%;
 }
 
 @media (max-width: 1199.98px) {

@@ -1,0 +1,51 @@
+---
+/**
+ * Breadcrumb row. The last item is the current page (in --dark); earlier items with an
+ * href are links that fade to 50% on hover. `aside` is optional text on the right.
+ */
+
+export interface Crumb {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: Crumb[];
+  aside?: string;
+  class?: string;
+}
+
+const { items, aside, class: className } = Astro.props;
+const lastIndex = items.length - 1;
+---
+
+<nav class:list={['breadcrumbs', 'bb', className]} aria-label="Breadcrumb">
+  <ol class="breadcrumbs-list">
+    {
+      items.map((item, index) => {
+        const current = index === lastIndex;
+        return (
+          <li class="breadcrumbs-item">
+            {index > 0 && (
+              <span class="label-s" aria-hidden="true">
+                /
+              </span>
+            )}
+            {current ? (
+              <span class="label-s breadcrumbs-current" aria-current="page">
+                {item.label}
+              </span>
+            ) : item.href ? (
+              <a class="label-s breadcrumbs-link" href={item.href}>
+                {item.label}
+              </a>
+            ) : (
+              <span class="label-s">{item.label}</span>
+            )}
+          </li>
+        );
+      })
+    }
+  </ol>
+  {aside && <p class="label-s">{aside}</p>}
+</nav>
