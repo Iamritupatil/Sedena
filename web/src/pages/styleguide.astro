@@ -1,0 +1,320 @@
+---
+// Temporary page for checking tokens and text styles. Delete it together with the
+// "Styleguide (temporary)" block at the end of src/styles/global.css.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import agents from '../data/agents.json';
+import nights from '../data/nights.json';
+
+const [watcher, investigator, fixer, verifier, sweeper, reporter] = agents;
+const [firstNight] = nights;
+
+const colors = [
+  { token: '--bg', role: 'Page background' },
+  { token: '--dark', role: 'Main text' },
+  { token: '--accent', role: 'Body text' },
+  { token: '--border', role: 'Borders and rails' },
+  { token: '--dark-60', role: 'Dark at 60%' },
+  { token: '--dark-4', role: 'Dark at 4%' },
+  { token: '--surface-inverse', role: 'Footer background' },
+  { token: '--on-inverse', role: 'Text on inverse' },
+  { token: '--light-60', role: 'Light at 60%' },
+  { token: '--light-50', role: 'Light at 50%' },
+  { token: '--light-18', role: 'Light at 18%' },
+];
+
+const typeStyles = [
+  {
+    cls: 'h1',
+    spec: 'Serif 400 · 60 / 48 / 40px · 1.1 · -0.03em · --dark',
+    sample: watcher?.overviewTitle,
+  },
+  {
+    cls: 'h2',
+    spec: 'Serif 400 · 48 / 40 / 34px · 1.05 · -0.04em',
+    sample: investigator?.overviewTitle,
+  },
+  {
+    cls: 'h3',
+    spec: 'Serif 400 · 36 / 32 / 28px · 1.05 · -0.04em',
+    sample: fixer?.overviewTitle,
+  },
+  {
+    cls: 'h4',
+    spec: 'Serif 400 · 24 / 22 / 20px · 1.2 · -0.03em',
+    sample: verifier?.overviewTitle,
+  },
+  {
+    cls: 'body-l',
+    spec: 'Geist 500 · 18 / 17 / 16px · 1.4 · --dark',
+    sample: sweeper?.intro,
+  },
+  {
+    cls: 'body-m',
+    spec: 'Geist 400 · 16px · 1.4 · --accent',
+    sample: reporter?.overview,
+  },
+  {
+    cls: 'body-s',
+    spec: 'Geist 500 · 14px · 1.4 · --dark',
+    sample: firstNight?.problem,
+  },
+  {
+    cls: 'label-m',
+    spec: 'Geist Mono 400 · 14px · uppercase · 0.02em · --accent',
+    sample: watcher?.scope,
+  },
+  {
+    cls: 'label-s',
+    spec: 'Geist Mono 400 · 12px · uppercase · 0.02em · --accent',
+    sample: investigator?.how[0]?.[0],
+  },
+  {
+    cls: 'btn-text',
+    spec: 'Geist 500 · 16px · 1 · -0.02em',
+    sample: 'See the morning report',
+  },
+];
+
+const layoutVars = ['--pad-x', '--pad-top', '--nav-h', '--max-w'];
+const borderHelpers = ['bt', 'bb', 'bl', 'br', 'byy'];
+const steps = watcher?.how ?? [];
+---
+
+<BaseLayout title="Styleguide · Sedena" noindex>
+  <!-- Intro -->
+  <section class="section">
+    <div class="wrap">
+      <div class="top">
+        <div class="title">
+          <p class="label-m">Temporary</p>
+          <h1 class="h1">Styleguide</h1>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            Every color token and text style, read live from global.css. Use the toggle in the bar
+            above for the dark set, and resize the window for tablet and phone.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Colors -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title">
+          <p class="label-m">01 · Color</p>
+          <h2 class="h2">Colors</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            Each swatch sits half on --bg and half on --surface-inverse, so the transparent tokens
+            show. The value under it is what the browser reads right now.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-grid">
+        {
+          colors.map(({ token, role }) => (
+            <div class="sg-cell">
+              <div class="sg-swatch" style={`--swatch: var(${token})`} />
+              <div class="sg-meta">
+                <p class="body-s">{token}</p>
+                <p class="label-s">{role}</p>
+                <p class="sg-value" data-token-value={token} />
+              </div>
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="sg-inverse">
+        <p class="label-m sg-light-60">On --surface-inverse</p>
+        <p class="h3">{reporter?.overviewTitle}</p>
+        <div class="sg-rule"></div>
+        <p class="body-m sg-light-60">--light-60: {reporter?.overviewDetail}</p>
+        <p class="body-m sg-light-50">--light-50: {reporter?.scope}</p>
+        <p class="label-s sg-light-50">Rule above: --light-18</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Type -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title">
+          <p class="label-m">02 · Type</p>
+          <h2 class="h2">Text styles</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            Spec sizes read desktop / tablet / phone. The third line of each row is the computed
+            family, weight, size, line height and letter spacing at the current width.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-type">
+        {
+          typeStyles.map(({ cls, spec, sample }) => (
+            <div class="sg-type-row" data-type-row>
+              <div class="sg-meta">
+                <p class="body-s">.{cls}</p>
+                <p class="label-s">{spec}</p>
+                <p class="sg-value" data-type-out />
+              </div>
+              <p class={cls} data-type-sample>
+                {sample}
+              </p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Layout -->
+  <section class="section">
+    <div class="wrap gap-48">
+      <div class="top">
+        <div class="title">
+          <p class="label-m">03 · Layout</p>
+          <h2 class="h2">Layout</h2>
+        </div>
+        <div class="aside">
+          <p class="body-m">
+            Layout variables and the active breakpoint, live. The grid below spans rail to rail, so
+            its outer borders should sit exactly on the page rails.
+          </p>
+        </div>
+      </div>
+
+      <div class="sg-grid">
+        <div class="sg-cell">
+          <p class="label-s">Breakpoint</p>
+          <p class="body-s sg-bp"></p>
+        </div>
+        {
+          layoutVars.map((token) => (
+            <div class="sg-cell">
+              <p class="label-s">{token}</p>
+              <p class="body-s" data-token-value={token} />
+            </div>
+          ))
+        }
+      </div>
+
+      <div class="top sg-outline">
+        <div class="title">
+          <p class="label-m">.top · .title</p>
+          <h3 class="h3">Title column, up to 620px wide</h3>
+        </div>
+        <div class="aside">
+          <p class="label-m">.aside</p>
+          <p class="body-m">360px on desktop and tablet. On phone the row stacks and this goes full width.</p>
+        </div>
+      </div>
+
+      <div class="sg-borders">
+        {
+          borderHelpers.map((helper) => (
+            <div class={`sg-box ${helper}`}>
+              <p class="label-s">.{helper}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Appear animation -->
+  <section class="section">
+    <div class="wrap gap-48 pad-bottom">
+      <div class="top">
+        <div class="title">
+          <p class="label-m">04 · Motion</p>
+          <h2 class="h2">Appear</h2>
+        </div>
+        <div class="aside sg-stack">
+          <p class="body-m">
+            1s, cubic-bezier(0.22, 1, 0.36, 1), 24px rise, 0.15s between siblings. Off when reduced
+            motion is on.
+          </p>
+          <button type="button" class="sg-button btn-text" data-reveal-replay>Replay</button>
+        </div>
+      </div>
+
+      <div class="sg-grid sg-cols-4" data-reveal-demo>
+        {
+          steps.map(([when, name, detail]) => (
+            <div class="sg-cell" data-reveal>
+              <p class="label-s">{when}</p>
+              <p class="h4">{name}</p>
+              <p class="body-m">{detail}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const root = document.documentElement;
+
+  function readTokens(): void {
+    const styles = getComputedStyle(root);
+    for (const element of document.querySelectorAll<HTMLElement>('[data-token-value]')) {
+      const token = element.dataset.tokenValue;
+      if (token) element.textContent = styles.getPropertyValue(token).trim();
+    }
+  }
+
+  function readTypeSamples(): void {
+    for (const row of document.querySelectorAll<HTMLElement>('[data-type-row]')) {
+      const sample = row.querySelector<HTMLElement>('[data-type-sample]');
+      const output = row.querySelector<HTMLElement>('[data-type-out]');
+      if (!sample || !output) continue;
+      const style = getComputedStyle(sample);
+      const family = (style.fontFamily.split(',')[0] ?? '').replace(/["']/g, '').trim();
+      output.textContent = `${family} ${style.fontWeight} · ${style.fontSize} / ${style.lineHeight} · ${style.letterSpacing}`;
+    }
+  }
+
+  function refresh(): void {
+    readTokens();
+    readTypeSamples();
+  }
+
+  refresh();
+  document.fonts.ready.then(refresh).catch(() => undefined);
+  new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  let frame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(refresh);
+  });
+
+  // Replay the appear animation on the demo cards.
+  document.querySelector<HTMLButtonElement>('[data-reveal-replay]')?.addEventListener('click', () => {
+    const cards = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-reveal-demo] > [data-reveal]'),
+    );
+    for (const card of cards) {
+      card.style.transition = 'none';
+      card.classList.remove('is-revealed');
+    }
+    void document.body.offsetHeight;
+    for (const card of cards) card.style.removeProperty('transition');
+    requestAnimationFrame(() => {
+      cards.forEach((card, index) => {
+        card.style.setProperty('--reveal-delay', `${index * 0.15}s`);
+        card.classList.add('is-revealed');
+      });
+    });
+  });
+</script>

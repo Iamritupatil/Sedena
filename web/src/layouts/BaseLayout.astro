@@ -1,0 +1,59 @@
+---
+import '@fontsource/geist-sans/400.css';
+import '@fontsource/geist-sans/500.css';
+import '@fontsource/geist-mono/400.css';
+import '../styles/global.css';
+
+import Nav from '../components/Nav.astro';
+import { THEME_STORAGE_KEY } from '../scripts/theme';
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = 'Sedena fixes tonight’s bug, then every place with the same bug.',
+  noindex = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" type="image/png" href="/favicon.png" />
+
+    <!-- Runs before first paint: saved theme, and the .js class that arms the reveal animation. -->
+    <script is:inline define:vars={{ storageKey: THEME_STORAGE_KEY }}>
+      document.documentElement.classList.add('js');
+      try {
+        if (localStorage.getItem(storageKey) === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (error) {
+        // Storage blocked: stay on the light theme.
+      }
+    </script>
+  </head>
+  <body>
+    <div class="rails" aria-hidden="true"></div>
+    <a class="skip-link body-s" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <slot />
+    </main>
+
+    <script>
+      import { initReveal } from '../scripts/reveal';
+
+      initReveal();
+    </script>
+  </body>
+</html>
