@@ -1,0 +1,71 @@
+---
+/** FAQ accordion. One item open at a time (<details name="faq">); the first starts open. */
+import Label from './Label.astro';
+import faq from '../data/faq.json';
+import { site } from '../lib/site';
+
+interface Props {
+  /** Section index shown in the label, e.g. "08". */
+  index?: string;
+}
+
+const { index = '08' } = Astro.props;
+const number = (position: number): string => String(position).padStart(2, '0');
+---
+
+<section class="section faq" id="faq">
+  <div class="wrap gap-48 pad-bottom">
+    <div class="top">
+      <div class="title" data-reveal>
+        <Label index={index} title="FAQ" />
+        <h2 class="h2">{faq.title}</h2>
+      </div>
+      <div class="aside" data-reveal>
+        <p class="body-m">{faq.intro}</p>
+      </div>
+    </div>
+
+    <div class="faq-table">
+      <div class="faq-head byy" aria-hidden="true">
+        <span class="label-s faq-num">No.</span>
+        <span class="label-s faq-head-question">Question</span>
+        <span class="label-s">Open</span>
+      </div>
+
+      {
+        faq.items.map((item, position) => (
+          <details class="faq-item bb" name="faq" open={position === 0}>
+            <summary class="faq-summary">
+              <span class="label-s faq-num">{number(position + 1)}</span>
+              <span class="h4 faq-question">{item.question}</span>
+              <span class="faq-icon" aria-hidden="true" />
+            </summary>
+            <p class="body-m faq-answer">{item.answer}</p>
+          </details>
+        ))
+      }
+
+      <div class="faq-foot">
+        <p class="label-s">{faq.items.length} questions · {faq.updated}</p>
+        <a class="label-s faq-link" href={site.issuesUrl} target="_blank" rel="noopener noreferrer">
+          Can’t find it? Open an issue →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Browsers without exclusive <details name> support: close the others by hand.
+  const items = Array.from(document.querySelectorAll<HTMLDetailsElement>('details[name]'));
+  for (const item of items) {
+    item.addEventListener('toggle', () => {
+      if (!item.open) return;
+      for (const other of items) {
+        if (other !== item && other.open && other.getAttribute('name') === item.getAttribute('name')) {
+          other.open = false;
+        }
+      }
+    });
+  }
+</script>

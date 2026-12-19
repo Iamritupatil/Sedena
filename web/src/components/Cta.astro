@@ -1,0 +1,37 @@
+---
+/** Closing banner: image box with a dark overlay, then a row of two promises. */
+import Button from './Button.astro';
+import Label from './Label.astro';
+import { site } from '../lib/site';
+
+interface Props {
+  index?: string;
+}
+
+const { index = '09' } = Astro.props;
+const image = '/images/3hKc3hNitY7Q6Gx9NZckEaK6Bk.webp';
+---
+
+<section class="section cta">
+  <div class="wrap cta-wrap bb">
+    <div class="cta-box" style={`background-image: url('${image}')`}>
+      <div class="cta-content">
+        <div class="cta-heading" data-reveal>
+          <Label index={index} title="Start" class="cta-label" />
+          <h2 class="h1 cta-title">Watch the first night happen.</h2>
+        </div>
+        <p class="body-m cta-text" data-reveal>
+          Sedena is being built in the open for Night Shift. Follow the repo to see the official run
+          and the morning report.
+        </p>
+        <div data-reveal>
+          <Button href={site.repoUrl} label="Follow on GitHub" variant="primary-light" />
+        </div>
+      </div>
+    </div>
+    <div class="cta-row">
+      <p class="label-s cta-note">Nothing merges without you</p>
+      <p class="label-s cta-note">Report every morning at 07:00</p>
+    </div>
+  </div>
+</section>

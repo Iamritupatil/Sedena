@@ -1,0 +1,31 @@
+{
+  "title": "Before you ask.",
+  "intro": "Six things every engineering lead asks first. Short answers, no sales talk.",
+  "updated": "Updated Dec 2026",
+  "items": [
+    {
+      "question": "What kind of bugs can Sedena fix?",
+      "answer": "Bugs that leave a stack trace in your own TypeScript or JavaScript code. Problems in infrastructure, data or third-party services are reported, not fixed."
+    },
+    {
+      "question": "Why does it need SonarQube?",
+      "answer": "SonarQube says whether the broken line was already flagged and which rule it broke. That rule is how the Sweeper finds every other place with the same bug, and its quality gate is the last check before a fix counts."
+    },
+    {
+      "question": "Does anything merge on its own?",
+      "answer": "No. Every change ends as a pull request. Nothing is pushed to main, and nothing merges until SonarQube passes it and you approve it."
+    },
+    {
+      "question": "What if a fix is wrong?",
+      "answer": "The Verifier runs four checks and an anti-cheat scan. A fix that fails gets one retry, then it is listed in the report as left for you, with the reason."
+    },
+    {
+      "question": "What if it crashes at 3 a.m.?",
+      "answer": "Every finished step is saved before the next one starts. After a restart, done items are skipped and the item in progress resumes where it stopped."
+    },
+    {
+      "question": "Is our code and data safe?",
+      "answer": "Tokens reach one repo, contents and pull requests only. Personal data is masked before it reaches a model, a pull request or a message."
+    }
+  ]
+}

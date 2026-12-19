@@ -1,0 +1,85 @@
+---
+/** Fixed top bar. Below 1200px the center links and Night Shift button move into a drawer. */
+import Button from './Button.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { mainNav, site } from '../lib/site';
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string): boolean => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="navbar" data-navbar>
+  <a class="skip-link body-s" href="#main">Skip to content</a>
+  <div class="navbar-inner">
+    <div class="navbar-left">
+      <a class="brand" href="/" aria-label="Sedena, home">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="h4">Sedena</span>
+      </a>
+    </div>
+
+    <nav class="navbar-links" aria-label="Main">
+      {
+        mainNav.map((link) => (
+          <a
+            class="btn-text navbar-link"
+            href={link.href}
+            aria-current={isCurrent(link.href) ? 'page' : undefined}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="navbar-right">
+      <ThemeToggle />
+      <Button
+        href={site.nightShiftPath}
+        label="Night Shift"
+        variant="secondary-light"
+        class="navbar-cta"
+      />
+      <button
+        type="button"
+        class="navbar-menu"
+        data-nav-menu
+        aria-expanded="false"
+        aria-controls="navbar-drawer"
+        aria-label="Open menu"
+      >
+        <span class="navbar-menu-bar"></span>
+        <span class="navbar-menu-bar"></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="navbar-drawer" id="navbar-drawer" data-nav-drawer>
+    <div class="navbar-drawer-inner">
+      <nav aria-label="Menu">
+        <ul class="navbar-drawer-links">
+          {
+            mainNav.map((link) => (
+              <li>
+                <a
+                  class="h3 navbar-drawer-link"
+                  href={link.href}
+                  aria-current={isCurrent(link.href) ? 'page' : undefined}
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+      <Button href={site.nightShiftPath} label="Night Shift" variant="primary-dark" />
+    </div>
+  </div>
+</header>
+
+<script>
+  import { initNavMenu } from '../scripts/nav';
+
+  initNavMenu();
+</script>

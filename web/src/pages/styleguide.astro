@@ -8,6 +8,7 @@ import Icon from '../components/Icon.astro';
 import Label from '../components/Label.astro';
 import Principle from '../components/Principle.astro';
 import { brandIconNames, icons, uiIconNames } from '../lib/icons';
+import { site } from '../lib/site';
 import agents from '../data/agents.json';
 import nights from '../data/nights.json';
 
@@ -99,7 +100,7 @@ const buttonSurfaces = [
 
 const checks = verifier?.how ?? [];
 
-const layoutVars = ['--pad-x', '--pad-top', '--nav-h', '--max-w'];
+const layoutVars = ['--pad-x', '--pad-top', '--nav-h', '--bar-pad-x', '--max-w'];
 const borderHelpers = ['bt', 'bb', 'bl', 'br', 'byy'];
 const steps = watcher?.how ?? [];
 ---
@@ -107,7 +108,11 @@ const steps = watcher?.how ?? [];
 <BaseLayout title="Styleguide · Sedena" noindex>
   <!-- Intro -->
   <section class="section">
-    <div class="wrap">
+    <div class="wrap gap-48">
+      <Breadcrumbs
+        items={[{ label: 'Sedena', href: '/' }, { label: 'Styleguide' }]}
+        aside="Temporary"
+      />
       <div class="top">
         <div class="title">
           <p class="label-m">Temporary</p>
@@ -347,7 +352,7 @@ const steps = watcher?.how ?? [];
                   <Button href="/styleguide" label={variant} variant={variant} />
                 ))}
                 <Button
-                  href="https://github.com/iamritupatil/sedena"
+                  href={site.repoUrl}
                   label="View on GitHub"
                   variant="primary-dark"
                 />

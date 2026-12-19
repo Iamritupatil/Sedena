@@ -1,21 +1,39 @@
 ---
+/**
+ * Shared page layout: Navbar, page content, optional FAQ and CTA, page rails, Footer.
+ * The content gets top padding equal to the navbar height, and its first section
+ * drops its own top padding (see .page in global.css).
+ */
 import '@fontsource/geist-sans/400.css';
 import '@fontsource/geist-sans/500.css';
 import '@fontsource/geist-mono/400.css';
 import '../styles/global.css';
 
-import Nav from '../components/Nav.astro';
+import Cta from '../components/Cta.astro';
+import Faq from '../components/Faq.astro';
+import Footer from '../components/Footer.astro';
+import Navbar from '../components/Navbar.astro';
+import { site } from '../lib/site';
 import { THEME_STORAGE_KEY } from '../scripts/theme';
 
 interface Props {
   title: string;
   description?: string;
+  /** Show the FAQ section. */
+  faq?: boolean;
+  /** Show the closing banner. */
+  cta?: boolean;
+  /** Section index for the FAQ label, e.g. "08". */
+  faqIndex?: string;
   noindex?: boolean;
 }
 
 const {
   title,
-  description = 'Sedena fixes tonight’s bug, then every place with the same bug.',
+  description = site.description,
+  faq = true,
+  cta = true,
+  faqIndex = '08',
   noindex = false,
 } = Astro.props;
 ---
@@ -27,6 +45,10 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/png" href="/favicon.png" />
 
@@ -43,12 +65,14 @@ const {
     </script>
   </head>
   <body>
-    <div class="rails" aria-hidden="true"></div>
-    <a class="skip-link body-s" href="#main">Skip to content</a>
-    <Nav />
-    <main id="main">
+    <Navbar />
+    <main id="main" class="page" tabindex="-1">
       <slot />
+      {faq && <Faq index={faqIndex} />}
+      {cta && <Cta />}
     </main>
+    <div class="rails" aria-hidden="true"></div>
+    <Footer />
 
     <script>
       import { initReveal } from '../scripts/reveal';

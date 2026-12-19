@@ -1,11 +1,13 @@
 ---
 // Placeholder home page. The real sections replace this.
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
 ---
 
 <BaseLayout title="Sedena · Fixes tonight’s bug, then every place with the same bug">
   <section class="section">
-    <div class="wrap gap-48 pad-bottom">
+    <div class="wrap gap-48">
+      <Breadcrumbs items={[{ label: 'Home' }]} aside="Placeholder" />
       <div class="top">
         <div class="title">
           <p class="label-m" data-reveal>Six agents on Omega</p>
