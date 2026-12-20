@@ -1,0 +1,97 @@
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { execProcess, type Exec, type ExecOptions } from "../src/tools/exec.ts";
+import { diffSince, runTirion, tirionArgs } from "../src/tools/tirion.ts";
+import { git, scratchRepo } from "./helpers/git-repo.ts";
+
+interface Call {
+  readonly command: string;
+  readonly args: readonly string[];
+  readonly options: ExecOptions;
+}
+
+/** Real git, fake Tirion: the fake "edits" the repo the way an agent would. */
+function fakeTirion(edit: (cwd: string) => void, exitCode = 0): { exec: Exec; calls: Call[] } {
+  const calls: Call[] = [];
+  const exec: Exec = async (command, args, options) => {
+    calls.push({ command, args, options });
+    if (command === "git") return execProcess(command, args, options);
+    edit(options.cwd);
+    return { exitCode, stdout: "done", stderr: "" };
+  };
+  return { exec, calls };
+}
+
+const clock = (...times: number[]) => () => times.shift() ?? 0;
+
+describe("tirionArgs", () => {
+  it("runs headless in cwd, reads the prompt from stdin, and picks the model with --build-base-model", () => {
+    expect(tirionArgs({ cwd: "/w", model: "claude-opus-5-5" })).toEqual([
+      "--cd", "/w", "--prompt", "-", "--mode", "build", "--access", "workspace", "--quiet",
+      "--build-base-model", "claude-opus-5-5"
+    ]);
+  });
+
+  it("leaves the model to Tirion's default when none is given", () => {
+    expect(tirionArgs({ cwd: "/w" })).not.toContain("--build-base-model");
+  });
+});
+
+describe("runTirion", () => {
+  it("passes the prompt on stdin and returns exit code, diff and duration", async () => {
+    const repo = scratchRepo();
+    const { exec, calls } = fakeTirion((cwd) => writeFileSync(join(cwd, "add.ts"), "export const add = (a: number, b: number) => a + b;\n"));
+
+    const result = await runTirion({ cwd: repo, prompt: "add a function add(a, b)", model: "m1" }, { exec, now: clock(1_000, 4_500), bin: "tirion" });
+
+    const tirionCall = calls.find((c) => c.command === "tirion");
+    expect(tirionCall?.options.input).toBe("add a function add(a, b)");
+    expect(tirionCall?.options.cwd).toBe(repo);
+    expect(tirionCall?.args).toContain("m1");
+    expect(result.exitCode).toBe(0);
+    expect(result.durationMs).toBe(3_500);
+    expect(result.diff).toContain("+++ b/add.ts");
+    expect(result.diff).toContain("+export const add");
+  });
+
+  it("returns a non-zero exit code together with whatever diff was left", async () => {
+    const repo = scratchRepo();
+    const { exec } = fakeTirion((cwd) => writeFileSync(join(cwd, "README.md"), "changed\n"), 143);
+    const result = await runTirion({ cwd: repo, prompt: "x" }, { exec, bin: "tirion" });
+    expect(result.exitCode).toBe(143);
+    expect(result.diff).toContain("-hello");
+    expect(result.diff).toContain("+changed");
+  });
+
+  it("returns an empty diff when nothing changed", async () => {
+    const repo = scratchRepo();
+    const { exec } = fakeTirion(() => {});
+    expect((await runTirion({ cwd: repo, prompt: "x" }, { exec, bin: "tirion" })).diff).toBe("");
+  });
+
+  it("refuses a directory that is not a git repository, before starting Tirion", async () => {
+    const { exec, calls } = fakeTirion(() => {});
+    const notRepo = join(scratchRepo(), "..");
+    await expect(runTirion({ cwd: notRepo, prompt: "x" }, { exec, bin: "tirion" })).rejects.toThrow(/git rev-parse/);
+    expect(calls.some((c) => c.command === "tirion")).toBe(false);
+  });
+});
+
+describe("diffSince", () => {
+  it("includes commits made during the run and untracked files, and leaves the real index alone", async () => {
+    const repo = scratchRepo();
+    const start = git(repo, "rev-parse", "HEAD");
+    writeFileSync(join(repo, "README.md"), "hello again\n");
+    git(repo, "commit", "-q", "-am", "agent commit");
+    writeFileSync(join(repo, "new.txt"), "untracked\n");
+    const indexBefore = readFileSync(join(repo, ".git", "index"));
+
+    const diff = await diffSince(execProcess, repo, start);
+
+    expect(diff).toContain("+hello again");
+    expect(diff).toContain("+++ b/new.txt");
+    expect(readFileSync(join(repo, ".git", "index"))).toEqual(indexBefore);
+    expect(git(repo, "status", "--porcelain")).toBe("?? new.txt");
+  });
+});
