@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sonarcloud.io/summary/new_code?id=<SONAR_PROJECT_KEY>"><img src="https://sonarcloud.io/api/project_badges/measure?project=<SONAR_PROJECT_KEY>&metric=alert_status" alt="Quality Gate Status"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=Iamritupatil_Sedena"><img src="https://sonarcloud.io/api/project_badges/measure?project=Iamritupatil_Sedena&metric=alert_status" alt="Quality Gate Status"></a>
   <img src="https://img.shields.io/badge/built%20with-Tirion-5468ff" alt="Built with Tirion">
   <img src="https://img.shields.io/badge/runs%20on-Omega-111827" alt="Runs on Omega">
   <img src="https://img.shields.io/badge/node-%E2%89%A522.18-339933?logo=node.js&logoColor=white" alt="Node 22.18 or later">
@@ -19,7 +19,7 @@
   <a href="#-how-it-works">How it works</a> ·
   <a href="#%EF%B8%8F-why-you-can-trust-it">Why you can trust it</a> ·
   <a href="runs/">The 6-hour run log</a> ·
-  <a href="<SONAR_PROJECT_URL>">SonarQube project</a>
+  <a href="https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena">SonarQube project</a>
 </p>
 
 <br>
@@ -205,15 +205,18 @@ It starts the demo shop and Sedena in fast mode, triggers one real bug, and kill
 | --- | --- |
 | `GITHUB_TOKEN` | Fine-grained token for the watched repo |
 | `GITHUB_REPO` | `owner/name` of the watched repo |
+| `WATCHED_REPO_DIR` | Local path to the watched app folder (e.g. `demo-shop`) |
 | `SONAR_TOKEN` | SonarQube Cloud token |
-| `SONAR_PROJECT_KEY` | Project key of the watched repo |
+| `SONAR_PROJECT_KEY` | Project key of the watched app (e.g. `Iamritupatil_sedena-demo-shop`) |
 | `SONAR_ORG` | SonarQube Cloud organization |
-| `OMEGA_MODEL` | Small model for the Investigator and Reporter, as `vendor:model` |
-| `TIRION_MODEL_KEY` | The only key passed to Tirion |
+| `OMEGA_MODEL` | Model for Investigator and Reporter, as `vendor:model` (e.g. `google:gemini-4-hydrogen`) |
+| `GEMINI_API_KEY` | Google Gemini API key used by Omega (and Tirion if not stored) |
+| `TIRION_MODEL` | Model passed to headless Tirion (`--build-base-model`) |
+| `TIRION_PROVIDER` | Tirion provider profile (`google` for Gemini models) |
 | `TELEGRAM_BOT_TOKEN` | Bot that sends the morning report |
 | `TELEGRAM_CHAT_ID` | Where the report goes |
 | `NIGHT_BUDGET_USD` | Spending cap per night (default `3`) |
-| `INGEST_PORT` | Port for `/ingest` (default `8787`) |
+| `INGEST_PORT` | Port for `/ingest` and the court dashboard (`/` and `/report`, default `8787`) |
 
 </details>
 
@@ -221,9 +224,9 @@ It starts the demo shop and Sedena in fast mode, triggers one real bug, and kill
 
 > [!IMPORTANT]
 > So you know exactly what you are looking at:
-> - Sedena watched **[sedena-demo-shop](https://github.com/iamritupatil/sedena-demo-shop)**, a small Express + TypeScript shop API with its own SonarQube Cloud project.
-> - **The traffic was simulated:** a script played shoppers all night with varied inputs.
-> - **The bugs were written into the shop on purpose**, as real code paths that real requests trigger. Only bug patterns SonarQube actually flags were kept. The full list: [docs/how-the-night-was-run.md](docs/how-the-night-was-run.md).
+> - Sedena watched **[demo-shop/](demo-shop/)**, a small Express + TypeScript shop API inside this repository with its own SonarQube Cloud project ([`Iamritupatil_sedena-demo-shop`](https://sonarcloud.io/project/overview?id=Iamritupatil_sedena-demo-shop)).
+> - **The traffic was simulated:** `demo-shop/scripts/traffic.ts` played shoppers all night with varied inputs.
+> - **The bugs were written into `demo-shop/` on purpose**, as real code paths that real requests trigger, using patterns SonarQube flags.
 > - **The agents' work was real and unscripted.** No result in the log was written by hand.
 
 **Run window:** <start> to <end> IST, <date>, untouched · **Log:** [runs/](runs/) · **Real-world check:** <one real alert from a personal app, and what happened>
@@ -258,12 +261,12 @@ It starts the demo shop and Sedena in fast mode, triggers one real bug, and kill
 | Requirement | Where to see it |
 | --- | --- |
 | Built with Tirion | Video 0:15–0:40 · commit history |
-| SonarQube quality gate passing on `main` | Badge at the top · [SonarQube project](<SONAR_PROJECT_URL>) |
-| Agents run on Omega | `src/workflows/` · `src/agents/` |
+| SonarQube quality gate passing on `main` | Badge at the top · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena) |
+| Agents run on Omega | `src/workflow/` · `src/report/` · `src/runner.ts` |
 | 6+ hours unattended, with a log | [runs/](runs/) |
 | Pull-the-plug test | `scripts/pull-the-plug.sh` · video 1:35–2:05 |
 | Agents read SonarQube and act on it | Investigator and Sweeper |
-| Every code change through Tirion, nothing merged until SonarQube passes | Fixer · Verifier · branch protection on the demo shop |
+| Every code change through Tirion, nothing merged until SonarQube passes | Fixer · Verifier · PR quality gate checks |
 
 <details>
 <summary><b>🗂️ Repo structure</b></summary>
@@ -272,22 +275,27 @@ It starts the demo shop and Sedena in fast mode, triggers one real bug, and kill
 
 ```text
 src/
-├─ cli.ts               start | status | report
-├─ ingest/              POST /ingest, error fingerprinting
-├─ safety/scrub.ts      masks personal data
-├─ watcher/             new error → incident
-├─ workflows/           incident and sweep-item workflows, checkpoints, resume
-├─ agents/              Investigator and Reporter
-├─ tools/               SonarQube, Tirion, git, GitHub, tests
-├─ verify/              the four checks and the anti-cheat
-├─ ledger/              item states and the run log
-├─ cost/                cost meter and budget cap
-├─ report/              morning report and one-page dashboard
-└─ notify/              Telegram
-test/                   Vitest suite
-scripts/                pull-the-plug.sh · judge-demo.sh
-runs/                   logs of the official night
-docs/                   architecture · how the night was run
+├─ cli.ts               start | status | report | check
+├─ config.ts            loads and validates .env / environment settings
+├─ runner.ts            sequential item queue, sweep trigger, budget cap
+├─ status.ts            `sedena status` summary formatter
+├─ ingest/              POST /ingest + court HTTP routes (GET /, /api/status, /report)
+├─ safety/scrub.ts      masks personal data and tokens
+├─ watcher/             error fingerprinting + new error → incident
+├─ workflow/            incident/sweep Omega workflow + Investigator
+├─ tools/               SonarQube, Tirion headless, git worktree, GitHub, tests
+├─ verify/              checks 1–4 and the anti-cheat scan
+├─ sweep/               queues sibling SonarQube issues by rule
+├─ ledger/              item JSON records and append-only night run log
+├─ cost/                cost meter and NIGHT_BUDGET_USD enforcement
+├─ report/              morning report, court dashboard, Roman edict UI, scheduler, Telegram
+└─ resume/              crash-recovery analyzer
+demo-shop/              watched Express + TypeScript shop with planted bugs + traffic script
+web/                    Astro project website
+test/                   Vitest unit & integration suite
+scripts/                pull-the-plug · judge-demo · start-night (.ps1 and .sh)
+runs/                   run logs and morning reports
+docs/                   architecture, night checklist, specs, and status
 ```
 
 </details>
@@ -302,8 +310,8 @@ docs/                   architecture · how the night was run
 ## 🙏 Tools used
 
 - **Tirion** (main tool): all code in this repo
-- **Claude** (claude.ai): planning, the architecture spec and the first draft of this README
-- <any other tool you used>
+- **Claude** (claude.ai): planning, architecture specs, and the initial draft of this README
+- **Framer**: website design
 
 ## 📄 License
 

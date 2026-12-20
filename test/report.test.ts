@@ -136,6 +136,8 @@ describe("reporter", () => {
     expect(second.telegram.status).toBe("already_sent");
     expect(telegramCalls).toHaveLength(1);
     expect(telegramCalls[0]!.url).toBe("https://api.telegram.org/botbot-tok/sendMessage");
+    expect(telegramCalls[0]!.text).toMatch(/^📜 ACTA DIURNA · 2026-12-21/);
+    expect(telegramCalls[0]!.text).toContain("http://localhost:8787/report");
 
     // `sedena report` CLI produces the same layout from the test ledger and does not resend.
     const cliOut = execFileSync(process.execPath, ["src/cli.ts", "report", "--runs-dir", runsDir, "--date", "2026-12-21"], { encoding: "utf8" });

@@ -357,6 +357,8 @@ export async function generateReport(
     readonly budgetUsd?: number;
     readonly model?: ModelProvider;
     readonly telegram?: TelegramConfig;
+    readonly reportUrl?: string;
+    readonly ingestPort?: number;
     readonly now?: () => Date;
   } = {}
 ): Promise<ReportResult> {
@@ -379,6 +381,8 @@ export async function generateReport(
   await writeFile(tmp, markdown);
   await rename(tmp, file);
 
-  const telegram = await sendReportOnce(runsDir, facts.date, file, markdown, options.telegram, { log, ...(options.now ? { now: options.now } : {}) });
+  const reportUrl = options.reportUrl ?? `http://localhost:${options.ingestPort ?? 8787}/report`;
+  const telegramText = `📜 ACTA DIURNA · ${facts.date}\n${reportUrl}\n\n${markdown}`;
+  const telegram = await sendReportOnce(runsDir, facts.date, file, telegramText, options.telegram, { log, ...(options.now ? { now: options.now } : {}) });
   return { date: facts.date, file, markdown, facts, telegram };
 }

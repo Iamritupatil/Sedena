@@ -56,10 +56,16 @@ The three pillars: Omega runs the night (workflows, checkpoints, resume, schedul
 - Useful Tirion commands: /model, /effort, /clear, /compact, /context, /diff, /sessions, /resume, /cost, /config, /worktree new <name>, /side <question>, Esc twice = stop a turn.
 
 ## Status (20 Dec 2026)
-- ✅ Website complete (web/), pushed. SonarQube connected; quality gate not computed yet (set New Code = 30 days, push again).
-- ✅ Spec 00 spike: Omega checkpoint resume after kill -9 works (createWorkflowCheckpointer + FileWorkflowRunStore, app.runWorkflow on the same thread). Tirion headless works: `tirion --cd <cwd> --prompt - --mode build --access workspace --quiet [--build-base-model <model>]`.
-- ⏳ Next: spec 01 (demo shop in demo-shop/), 01b (two SonarQube projects), 02 core loop, 03 Verifier, 04 Sweeper, 05 resume, 06 report, 07 night scripts, 08 court dashboard + Roman edict.
-- Known notes from the spike: Omega saves only between steps (each step must be safe to repeat); the Fixer's worktree must reuse demo-shop's installed node_modules because the Tirion worker has no network; Vitest and Tirion child processes run outside Tirion's sandbox (approve the card).
+- ✅ **Build complete (Specs 00–08 + Website):**
+  - `web/` (Astro website) complete.
+  - `demo-shop/` (Express + TypeScript shop with 4 planted bugs + `scripts/traffic.ts` `FAST=1` mode): 2 test files, 8 tests passing.
+  - `src/` (Watcher, Investigator, Fixer, Verifier + anti-cheat, Sweeper, Crash-safe Omega checkpoints/resume, Cost meter + `NIGHT_BUDGET_USD`, Reporter + 07:00 scheduler + Telegram `📜 ACTA DIURNA`, Court live dashboard `GET /` + Roman edict UI `GET /report`, CLI `start | status | report | check`): `tsc --noEmit` clean, 22 test files, 109 tests passing.
+  - `scripts/*.ps1` and `scripts/*.sh`: `kill-test`, `pull-the-plug`, `judge-demo`, `start-night` (all `.ps1` verified under Windows PowerShell 5.1).
+  - `.github/workflows/sonarqube.yml`: configured with the two case-sensitive SonarCloud project keys (`Iamritupatil_Sedena` excluding `demo-shop/**`, and the demo-shop SonarCloud project scanning `demo-shop/`).
+- ⏳ **Next (before submission):**
+  - Update `.env` `GITHUB_TOKEN` with `Contents: Read and write` + `Pull requests: Read and write` on `Iamritupatil/Sedena` (and trigger SonarCloud analysis on the demo-shop project / set `SONAR_PROJECT_KEY` appropriately).
+  - Run the 6-hour official night shift (`runs/`), fill real numbers + video/PR links into `README.md`, record the <= 3 min demo video, and submit.
+- Known notes from build & live practice run: Omega saves checkpoints between steps (each step is idempotent); Fixer worktrees junction/symlink `demo-shop/node_modules` because Tirion has no network; `SEDENA_INGEST_URL` is stripped in `runTirion` and `runTests` so worktree tests never report to live `/ingest`; Vitest and headless Tirion must run outside Tirion's Windows OS sandbox (`spawn EPERM` inside it).
 
 ## Schedule
 - Sun 20 Dec: specs 01, 01b, 02.

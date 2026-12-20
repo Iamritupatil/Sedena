@@ -56,7 +56,9 @@ function optionalReportOptions() {
   const telegram: TelegramConfig | undefined = botToken && chatId ? { botToken, chatId } : undefined;
   const rawBudget = Number(process.env["NIGHT_BUDGET_USD"]);
   const budgetUsd = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : 3;
-  return { ...(model ? { model } : {}), ...(telegram ? { telegram } : {}), budgetUsd };
+  const rawPort = Number(process.env["INGEST_PORT"]);
+  const ingestPort = Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : 8787;
+  return { ...(model ? { model } : {}), ...(telegram ? { telegram } : {}), budgetUsd, ingestPort };
 }
 
 async function report(): Promise<void> {
@@ -131,7 +133,8 @@ async function start(): Promise<void> {
       const result = await watcher.handle(report);
       console.log(result.kind === "opened" ? `sedena: new incident ${result.id}` : `sedena: repeat of ${result.id} (x${result.count})`);
     },
-    (err) => console.error(`sedena: watcher error: ${scrub(String(err))}`)
+    (err) => console.error(`sedena: watcher error: ${scrub(String(err))}`),
+    { runsDir, budgetUsd: config.nightBudgetUsd }
   );
 
   await log.append({ event: "sedena.started", pid: process.pid, watched: config.watchedRepoDir, ingestPort: config.ingestPort });
@@ -142,7 +145,13 @@ async function start(): Promise<void> {
   const stopSchedule = startMorningSchedule({
     runsDir,
     onDue: async (date) => {
-      const res = await generateReport(runsDir, { date, budgetUsd: config.nightBudgetUsd, ...(reportModel ? { model: reportModel } : {}), ...(telegram ? { telegram } : {}) });
+      const res = await generateReport(runsDir, {
+        date,
+        budgetUsd: config.nightBudgetUsd,
+        ingestPort: config.ingestPort,
+        ...(reportModel ? { model: reportModel } : {}),
+        ...(telegram ? { telegram } : {})
+      });
       console.log(`sedena: morning report written to ${res.file} (telegram: ${res.telegram.status})`);
     },
     onError: (err) => console.error(`sedena: morning report error: ${scrub(String(err))}`)
@@ -154,6 +163,7 @@ async function start(): Promise<void> {
   console.log(`sedena: watching ${config.watchedRepoDir}`);
   console.log(`sedena: investigator: ${config.investigator === "omega" ? `Omega agent on ${config.omegaModel}` : "Tirion headless, plan mode (no model key configured)"}`);
   console.log(`sedena: POST http://localhost:${config.ingestPort}/ingest (set SEDENA_INGEST_URL=http://localhost:${config.ingestPort} in the shop)`);
+  console.log(`sedena: court dashboard http://localhost:${config.ingestPort}/ (report at /report)`);
   console.log(`sedena: ledger and run log in ${runsDir}`);
 
   // Items left unfinished (or waiting) by an earlier process continue from their last Omega checkpoint.

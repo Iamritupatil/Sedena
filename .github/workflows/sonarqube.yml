@@ -1,6 +1,6 @@
 # One repo, two SonarQube Cloud projects (spec 01b):
-#   iamritupatil_sedena            everything except demo-shop/ (its quality gate must pass)
-#   iamritupatil_sedena-demo-shop  only demo-shop/ (its planted bugs are the point)
+#   Iamritupatil_Sedena            everything except demo-shop/ (its quality gate must pass)
+#   Iamritupatil_sedena-demo-shop  only demo-shop/ (its planted bugs are the point)
 name: SonarQube
 
 on:
@@ -27,7 +27,7 @@ jobs:
         with:
           args: >
             -Dsonar.organization=iamritupatil
-            -Dsonar.projectKey=iamritupatil_sedena
+            -Dsonar.projectKey=Iamritupatil_Sedena
             -Dsonar.host.url=https://sonarcloud.io
             -Dsonar.sources=.
             -Dsonar.exclusions=demo-shop/**,**/node_modules/**,**/dist/**,web/dist/**,runs/**
@@ -40,7 +40,7 @@ jobs:
           projectBaseDir: demo-shop
           args: >
             -Dsonar.organization=iamritupatil
-            -Dsonar.projectKey=iamritupatil_sedena-demo-shop
+            -Dsonar.projectKey=Iamritupatil_sedena-demo-shop
             -Dsonar.host.url=https://sonarcloud.io
             -Dsonar.sources=src,scripts
             -Dsonar.tests=test
