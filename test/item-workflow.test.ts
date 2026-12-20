@@ -165,6 +165,31 @@ describe("item workflow: incident", () => {
     expect(item.evidence["verify_1"]).toMatchObject({ failsOnBase: { status: "not_checked" }, passesOnFix: { status: "not_checked" }, reasons: ["no reproducing test was written"] });
   });
 
+  it("matches SonarQube issues indexed under the repository root app subfolder", async () => {
+    const shop = setupShop();
+    await openIncident(shop.ledger);
+    const github = fakeGitHub();
+    const sonar = fakeSonar({
+      issues: [sonarIssue("AX-SUB", "shop/src/cart.ts", 2)],
+      commitOf: (pr) => git(shop.repo, "rev-parse", github.branchOf.get(pr)!)
+    });
+    const result = await runItem(ID, {
+      ledger: shop.ledger,
+      log: shop.log,
+      appDir: shop.appDir,
+      investigator,
+      sonar: sonar.sonar,
+      github: github.gh,
+      runTirion: fakeTirion(["fix"]).run,
+      runTests: fakeTests(),
+      gate: FAST_GATE
+    });
+    expect(result).toEqual({ status: "succeeded", state: "pr_opened" });
+    expect((await shop.ledger.get(ID))!.evidence["investigate"]).toMatchObject({
+      sonar: { status: "found", issueKey: "AX-SUB", file: "shop/src/cart.ts" }
+    });
+  });
+
   it("marks the item failed with the reason when a step breaks", async () => {
     const shop = setupShop();
     await openIncident(shop.ledger);

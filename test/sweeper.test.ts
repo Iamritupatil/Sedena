@@ -66,6 +66,35 @@ describe("queueSiblings", () => {
     expect(await queueSiblings(ID, { ledger: w.ledger, log: w.log, sonar: w.sonar.sonar })).toEqual([]);
   });
 
+  it("strips the repo appPath prefix when SonarQube indexes from the repo root and skips issues outside it", async () => {
+    const w = world(["fix"]);
+    await openIncident(w.ledger);
+    await w.ledger.update(ID, () => ({
+      state: "pr_opened",
+      evidence: { investigate: { diagnosis: DIAGNOSIS, sonar: { status: "found", issueKey: "AX1", ruleKey: "typescript:S3981", file: "shop/src/cart.ts", message: "m", createdDaysAgo: 1 } } }
+    }));
+    const sonar = fakeSonar({
+      issues: [
+        sonarIssue("AX1", "shop/src/cart.ts", 2),
+        sonarIssue("AX2", "shop/src/checkout.ts", 2),
+        sonarIssue("AX-OTHER", "scripts/helper.ts", 5)
+      ]
+    });
+
+    const ids = await queueSiblings(ID, { ledger: w.ledger, log: w.log, sonar: sonar.sonar, appPath: "shop" });
+
+    expect(ids).toEqual([`${ID}-sweep-1`]);
+    expect(await w.ledger.get(`${ID}-sweep-1`)).toMatchObject({
+      issueKey: "AX2",
+      evidence: {
+        investigate: {
+          diagnosis: { files: ["src/checkout.ts"], lines: [{ file: "src/checkout.ts", start: 2, end: 2 }] },
+          sonar: { status: "found", issueKey: "AX2", file: "shop/src/checkout.ts" }
+        }
+      }
+    });
+  });
+
   it("queues nothing for an incident that did not pass, had no rule key, or when SonarQube is missing or failing", async () => {
     const w = world(["fix"]);
     await openIncident(w.ledger);

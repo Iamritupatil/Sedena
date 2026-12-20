@@ -3,8 +3,8 @@ import { spawn } from "node:child_process";
 
 export interface ExecOptions {
   readonly cwd: string;
-  /** Extra environment variables, merged over the current process environment. */
-  readonly env?: Readonly<Record<string, string>>;
+  /** Extra environment variables, merged over the current process environment. Undefined values remove inherited keys. */
+  readonly env?: Readonly<Record<string, string | undefined>>;
   /** Text written to the program's stdin, which is then closed. */
   readonly input?: string;
 }
@@ -20,9 +20,13 @@ export type Exec = (command: string, args: readonly string[], options: ExecOptio
 /** Runs a program without a shell and collects its output. A program killed by a signal reports exit code 1. */
 export const execProcess: Exec = (command, args, options) =>
   new Promise((resolve, reject) => {
+    const env: Record<string, string | undefined> = { ...process.env, ...options.env };
+    for (const [key, val] of Object.entries(env)) {
+      if (val === undefined) delete env[key];
+    }
     const child = spawn(command, args, {
       cwd: options.cwd,
-      env: { ...process.env, ...options.env },
+      env,
       stdio: ["pipe", "pipe", "pipe"],
       windowsHide: true
     });

@@ -288,7 +288,19 @@ function itemTools(deps: ItemDeps) {
       .map((l) => ({ file: insideApp(appDir, l.file), start: Math.min(l.start, l.end), end: Math.max(l.start, l.end) }))
       .filter((l): l is Diagnosis["lines"][number] => l.file !== undefined && files.includes(l.file));
     const diagnosis: Diagnosis = { cause: scrub(raw.cause), files, lines };
-    const sonar = await lookupIssue(deps.sonar, lines.map((l) => ({ file: l.file, fromLine: l.start, toLine: l.end })), deps.now);
+    let appPath = "";
+    try {
+      const repoRoot = resolve(await execOk(exec, "git", ["rev-parse", "--show-toplevel"], { cwd: appDir }));
+      appPath = relative(repoRoot, appDir).replaceAll("\\", "/");
+    } catch {
+      appPath = "";
+    }
+    const appRanges = lines.map((l) => ({ file: l.file, fromLine: l.start, toLine: l.end }));
+    let sonar = await lookupIssue(deps.sonar, appRanges, deps.now);
+    if (sonar.status === "not_checked" && appPath && deps.sonar && appRanges.length > 0) {
+      const prefixed = await lookupIssue(deps.sonar, appRanges.map((r) => ({ ...r, file: `${appPath}/${r.file}` })), deps.now);
+      if (prefixed.status === "found") sonar = prefixed;
+    }
     const cost = await recordCost(
       ledger.runsDir,
       { who: "investigator", itemId: item.id, ...(answer.model ? { model: answer.model } : {}), usage: answer.usage },
@@ -317,10 +329,16 @@ function itemTools(deps: ItemDeps) {
         ...(deps.tirionModel ? { model: deps.tirionModel } : {}),
         ...(deps.tirionProvider ? { providerProfile: deps.tirionProvider } : {})
       });
-      const parsedCost = parseTirionCost(tirion.output);
+      const parsedCost = tirion.costUsd ?? parseTirionCost(tirion.output);
       const cost = await recordCost(
         ledger.runsDir,
-        { who: "fixer", itemId: item.id, ...(deps.tirionModel ? { model: deps.tirionModel } : {}), ...(parsedCost !== undefined ? { costUsd: parsedCost } : {}) },
+        {
+          who: "fixer",
+          itemId: item.id,
+          ...(deps.tirionModel ? { model: deps.tirionModel } : {}),
+          ...(tirion.usage ? { usage: tirion.usage } : {}),
+          ...(parsedCost !== undefined ? { costUsd: parsedCost } : {})
+        },
         { ledger, log, ...(deps.now ? { now: deps.now } : {}) }
       );
       const evidence: FixEvidence & { attempt: number; costUsd: number } = { attempt: n, branch, worktree: wt.path, worktreeApp, appPath, base: wt.base, tirionOutput: tail(tirion.output), durationMs: tirion.durationMs, costUsd: cost.usd };

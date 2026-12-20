@@ -51,17 +51,22 @@ function Stop-Proc($p) {
 }
 
 try {
-  $env:PORT = "$ShopPort"
-  $env:SEDENA_INGEST_URL = "http://localhost:$ingestPort"
-  $shop = Start-Process -FilePath $node -WorkingDirectory $shopDir -PassThru -NoNewWindow `
-    -ArgumentList "src/server.ts" `
-    -RedirectStandardOutput (Join-Path $runs "shop.out.log") -RedirectStandardError (Join-Path $runs "shop.err.log")
-  Write-Host "start-night: shop started in $shopDir on http://localhost:$ShopPort (pid $($shop.Id))"
-
   $sedena = Start-Process -FilePath $node -PassThru -NoNewWindow `
     -ArgumentList "src/cli.ts start --runs-dir `"$runs`"" `
     -RedirectStandardOutput (Join-Path $runs "sedena.out.log") -RedirectStandardError (Join-Path $runs "sedena.err.log")
   Write-Host "start-night: sedena started (pid $($sedena.Id))"
+
+  $prevIngestUrl = $env:SEDENA_INGEST_URL
+  try {
+    $env:PORT = "$ShopPort"
+    $env:SEDENA_INGEST_URL = "http://localhost:$ingestPort"
+    $shop = Start-Process -FilePath $node -WorkingDirectory $shopDir -PassThru -NoNewWindow `
+      -ArgumentList "src/server.ts" `
+      -RedirectStandardOutput (Join-Path $runs "shop.out.log") -RedirectStandardError (Join-Path $runs "shop.err.log")
+    Write-Host "start-night: shop started in $shopDir on http://localhost:$ShopPort (pid $($shop.Id))"
+  } finally {
+    $env:SEDENA_INGEST_URL = $prevIngestUrl
+  }
 
   # Wait briefly for shop to listen before starting traffic.
   $deadline = (Get-Date).AddSeconds(20)
@@ -79,7 +84,8 @@ try {
   $traffic = Start-Process -FilePath $node -WorkingDirectory $shopDir -PassThru -NoNewWindow `
     -ArgumentList "scripts/traffic.ts --base http://localhost:$ShopPort" `
     -RedirectStandardOutput (Join-Path $runs "traffic.out.log") -RedirectStandardError (Join-Path $runs "traffic.err.log")
-  Write-Host "start-night: traffic started (pid $($traffic.Id), FAST=$($isFast ? '1' : '0'))"
+  $fastLabel = if ($isFast) { "1" } else { "0" }
+  Write-Host "start-night: traffic started (pid $($traffic.Id), FAST=$fastLabel)"
   Write-Host "start-night: run log is $runLog"
   Write-Host "start-night: check progress anytime with: node src/cli.ts status --runs-dir `"$runs`""
 

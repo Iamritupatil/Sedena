@@ -24,6 +24,16 @@ describe("cost meter", () => {
       usd: 0.42,
       source: "reported"
     });
+    expect(priceCall({ model: "google:gemini-4-hydrogen", usage: { inputTokens: 1_000_000, outputTokens: 100_000 } })).toEqual({
+      usd: 2.25,
+      source: "omega_price_table",
+      inputTokens: 1_000_000,
+      outputTokens: 100_000
+    });
+    expect(priceCall({ model: "gemini-4-hydrogen", usage: { inputTokens: 500_000, outputTokens: 0 } })).toMatchObject({
+      usd: 0.75,
+      source: "omega_price_table"
+    });
     expect(priceCall({ model: "unknown:m" })).toEqual({ usd: 0, source: "unknown" });
   });
 

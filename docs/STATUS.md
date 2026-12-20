@@ -1,41 +1,37 @@
 # Status (20 Dec 2026)
 
-Nothing is committed or pushed, and no GitHub login on this machine was used. Unit tests and demo scripts use local fakes for GitHub, SonarQube, Telegram, models and headless Tirion (real git, real worktrees, real Omega checkpoints and real `demo-shop` HTTP crashes).
+Nothing is committed or pushed.
 
-## Done
+## What works
 
-| Item | What was built |
-| --- | --- |
-| Gemini switch & scrub fix | **Investigator:** `@future-agi/omega-core` routes `google:<model>` (and `gemini:<model>`) to `https://generativelanguage.googleapis.com/v1beta/openai` using `GEMINI_API_KEY` (with `GOOGLE_API_KEY` as alias). `src/config.ts` (`modelKeyVars`) now maps `google:`/`gemini:` to `["GEMINI_API_KEY", "GOOGLE_API_KEY"]`, and `src/cli.ts` keeps `GEMINI_API_KEY` and `GOOGLE_API_KEY` in sync. **Fixer:** `src/tools/tirion.ts` (`tirionArgs`) passes `--build-provider-profile` and `--build-base-model` from `TIRION_MODEL` / `TIRION_PROVIDER` (defaulting to `google` for Gemini models, stripping any `google:` prefix). Verified via `tirion providers show google` (`+ ok`), `tirion auth status` (`google + ok stored (User)`) and `tirion providers models google` (`gemini-2.5-flash`, `gemini-4-hydrogen`, etc.). **GitGuardian fix:** `test/scrub.test.ts` now builds the fake JWT at runtime using `Buffer.from(...).toString("base64url")`. Docs updated: `.env.example`, `docs/PLAN.md`, `docs/specs/02-core-loop.md`. |
-| Spec 05 · Resume | `src/workflow/item.ts` and `src/runner.ts` log `pid` on every workflow/step event, emit `workflow.resumed` when Omega resumes a `running` checkpoint, and sweep any `pr_opened` incident whose `swept` flag was not yet set before a crash. `src/tools/github.ts` accepts `GITHUB_API_URL` / `GITHUB_GIT_REMOTE` and `src/tools/tirion.ts` runs `.mjs` scripts via Node for local harnesses. `src/resume/analyze.ts` verifies skipped done items, resumed steps, non-repeated steps and zero duplicate PRs. Added `scripts/pull-the-plug.ps1`, `scripts/pull-the-plug.sh`, `scripts/pull-the-plug-world.ts`, `scripts/pull-the-plug-report.ts`. |
-| Spec 06 · Reporter & budget | `src/cost/meter.ts` prices calls from reported USD or Omega's built-in price table (`accrueSpend` / `modelListPrice`), records entries to `runs/costs.jsonl` and `item.costUsd`, and enforces `NIGHT_BUDGET_USD` in `Runner` (unstarted items wait as `"waiting"`, running items finish their current step). `src/report/reporter.ts` computes all counts, checks (`"not checked"` when unrun), rejections, restarts and uptime/idle time directly from the ledger and run log, optionally lets `OMEGA_MODEL` phrase a 1–2 sentence lead, and writes `runs/report-YYYY-MM-DD.md`. `src/report/telegram.ts` records `"sent"` atomically in `runs/report-state.json` so restarts never resend. `src/report/scheduler.ts` schedules the 07:00 local-time report with Omega's `planOmegaDurableTaskSchedule` / `runDueOmegaDurableTaskSchedules`. Added `sedena report`. |
-| Spec 07 · Night scripts & status | `src/status.ts` + `sedena status` report uptime, heartbeats, items by state and spend vs budget; `sedena check` validates config without printing secrets. Added `scripts/start-night.ps1` + `.sh` (config check, shop, Sedena, traffic, `FAST=1` 15-minute mode + end report), `scripts/judge-demo.ps1` + `.sh`, and `docs/NIGHT.md`. |
+- **Windows PowerShell 5.1 scripts (`scripts/*.ps1`)**: All four scripts (`judge-demo.ps1`, `kill-test.ps1`, `pull-the-plug.ps1`, `start-night.ps1`) parse with zero errors under Windows PowerShell `5.1.26100.7920` via `[System.Management.Automation.Language.Parser]::ParseFile`.
+- **Config & test suites**:
+  - `node src/cli.ts check` passes (`watched: E:\projects\Sedena\demo-shop`, `githubRepo: Iamritupatil/Sedena`, `investigator: omega (google:gemini-4-hydrogen)`, `fixer model: gemini-4-hydrogen on google`, `budget: $3.00`, `ingestPort: 8787`).
+  - `npm run typecheck` (`tsc --noEmit`), root `npm test` (21 files, 108 tests), and `npm --prefix demo-shop test` (2 files, 8 tests) all pass outside the OS sandbox.
+- **Live `FAST=1` pipeline (`runs/practice2`)**:
+  - `scripts/start-night.ps1 -Fast -RunsDir runs/practice2` started Sedena, `demo-shop`, and `traffic.ts` (`FAST=1`). `SEDENA_INGEST_URL` is now cleared in `scripts/start-night.ps1`, `runTirion`, and `runTests` (`execProcess`) so Vitest runs in worktrees do not report test crashes back to Sedena's ingest server.
+  - **Ingest & deduplication**: Bug A (`POST /cart/total` with an empty cart) opened incident `inc-f1832a5497f0` and grouped repeats (`x7`).
+  - **Investigate (`omega` on `google:gemini-4-hydrogen`)**: Diagnosed `src/routes/cart.ts` (`9-12, 16`) and recorded `$0.002723` (`1,235` input / `116` output tokens) using the `google:gemini-4-hydrogen` rate entry added in `src/cost/meter.ts`.
+  - **Fix (`tirion` headless on `gemini-4-hydrogen`, `google` profile)**: Created worktree `../Sedena-worktrees/sedena-inc-f1832a5497f0` with linked `demo-shop/node_modules`, wrote reproducing test `test/sedena-inc-f1832a5497f0.test.ts`, fixed `src/routes/cart.ts`, committed `ab77efd930bf92179680de80f776cafe60fba7f5`, and recorded `$0.137119` (`287,832` input / `10,062` output tokens) from Tirion's `--result-file`.
+  - **Verify (Checks 1–3 + anti-cheat)**: `failsOnBase` passed (reproduced `500` on base), `passesOnFix` passed, `fullSuite` passed (3 files, 9 tests), and anti-cheat scan was clean.
+  - **Report**: `node src/cli.ts report --runs-dir runs/practice2` wrote `runs/practice2/report-2026-12-20.md` (`$0.1406` total spend across investigator, fixer, and reporter).
+- **Subfolder SonarQube mapping**: `src/workflow/item.ts`, `src/sweep/sweeper.ts`, and `src/cli.ts` now support SonarQube projects indexed at the git repo root (`demo-shop/...`) while keeping `appDir`-relative diagnosis paths for Fixer and Verifier.
 
-## Verification
+## PR link(s)
 
-- `npx tsc --noEmit`: clean (exit 0).
-- `npx vitest run`: **104 passed, 0 failed** (21 test files).
-- `scripts/pull-the-plug.ps1` **run 3 times in a row**: **3/3 PASS**:
-  - Run 1 (pids `8648 -> 720`): `inc-02745dfae50d` & `inc-02745dfae50d-sweep-1` finished before kill and skipped on restart; `inc-02745dfae50d-sweep-2` killed in `checking_gate`, resumed at `gate_1 -> pr_opened (PR #3)`; `fix_1`, `verify_1`, `pr_1` not re-run (`PR #3 reused`); `PRs created=3, Tirion build calls=3, plan calls=1`.
-  - Run 2 (pids `20484 -> 6628`): identical verdict — `PASS - nothing repeated, 0 duplicate PRs`, `PRs created=3, Tirion build calls=3, plan calls=1`.
-  - Run 3 (pids `11068 -> 14820`): identical verdict — `PASS - nothing repeated, 0 duplicate PRs`, `PRs created=3, Tirion build calls=3, plan calls=1`.
-- `scripts/judge-demo.ps1`: **PASS** (real `demo-shop` crash -> `/ingest` -> `Stop-Process -Force` mid-sweep -> resume -> `sedena status` -> `sedena report`).
+- None opened on `Iamritupatil/Sedena` — blocked at `pr_1` (`git push`) by `GITHUB_TOKEN` permissions.
 
-## Blocked / not done
+## What's still broken
 
-- **Live PR run on `Iamritupatil/Sedena`:** `.env` does not exist on disk (`GITHUB_TOKEN` not set), so the live run was skipped.
-- **2-hour `FAST=1` practice run & live 07:00 check:** automated tests and `judge-demo.ps1` cover the components and `FAST=1` flow, while a 2-hour live run and live SonarQube Cloud check 4 still require `.env` tokens.
-- On this Windows machine, Vitest, Tirion and local servers must run outside Tirion's OS sandbox (`spawn` returns `EPERM` inside it).
-
-## What you need to do
-
-1. Create `.env` from `.env.example` with these Gemini lines (fill in your keys; keep `GITHUB_TOKEN` and `SONAR_TOKEN` filled in):
-   ```dotenv
-   OMEGA_MODEL=google:gemini-2.5-flash
-   GEMINI_API_KEY=
-   TIRION_MODEL=gemini-2.5-flash
-   TIRION_PROVIDER=google
-   ```
-   (Tirion also already has a stored credential for the `google` provider profile via `tirion auth status`.)
-2. Run `node src/cli.ts check` to verify `.env`.
-3. Run a practice night (`powershell -File scripts/start-night.ps1 -Fast -RunsDir runs/practice`) or trigger bug A live against `sedena start`, then review and commit your changes (plus `git add -f runs/night-*.jsonl runs/report-*.md` after the official night).
+1. **`GITHUB_TOKEN` in `.env` cannot push branches or open PRs on `Iamritupatil/Sedena` (blocker)**:
+   - `pr_1` failed with HTTP `403`: `remote: Permission to Iamritupatil/Sedena.git denied to Iamritupatil.`
+   - GitHub REST API checks confirmed the token is a fine-grained PAT for `Iamritupatil` without `contents: write` (`POST /git/refs` -> `403 Resource not accessible by personal access token`) or `pull_requests: write` (`POST /pulls` -> `403 Resource not accessible by personal access token`).
+   - Fix in `.env`: set `GITHUB_TOKEN` to a token for `Iamritupatil/Sedena` with **Contents: Read and write** and **Pull requests: Read and write**.
+2. **`SONAR_PROJECT_KEY` in `.env` points to an unanalyzed project**:
+   - The configured project key (`iamritupatil_sedena-demo-shop`) returns `404` / `0` issues (`Iamritupatil_sedena-demo-shop` has no `lastAnalysisDate`).
+   - The analyzed project in org `iamritupatil` is `Iamritupatil_Sedena` (last analyzed `2026-12-20T16:48:40+0000`), which has 15 open issues under `demo-shop/src/` (including `typescript:S3981` and `typescript:S6959` on `demo-shop/src/routes/cart.ts`).
+   - Fix in `.env`: set `SONAR_PROJECT_KEY=Iamritupatil_Sedena` so Sonar lookup, Sweeper sibling queuing, and Check 4 quality gate polling work live.
+3. **Windows OS sandbox `spawn EPERM`**:
+   - Vitest's default `forks` pool and nested headless `tirion` fail inside Tirion's Windows sandbox (`spawn EPERM` / `Access is denied` on `E:\Tirion\home\workspaces`); `npm test`, `sedena start`, and `scripts/start-night.ps1` must run outside the sandbox.
+4. **Telegram notifications**:
+   - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are not set in `.env`, so morning report delivery remains `not_checked`.

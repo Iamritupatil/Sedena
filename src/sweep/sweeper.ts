@@ -11,6 +11,8 @@ export interface SweepDeps {
   readonly ledger: Ledger;
   readonly log: RunLog;
   readonly sonar?: Pick<SonarClient, "issuesByRule">;
+  /** App folder relative to the git repository root (forward slashes), when SonarQube indexes from repo root. */
+  readonly appPath?: string;
   readonly now?: () => Date;
 }
 
@@ -42,9 +44,13 @@ export async function queueSiblings(incidentId: string, deps: SweepDeps): Promis
   }
   let n = items.filter((i) => i.parentId === incidentId).length;
   const now = (deps.now ?? (() => new Date()))();
+  const prefix = deps.appPath ? `${deps.appPath.replace(/\/+$/, "")}/` : "";
+  const scoped = Boolean(prefix) && found.file.startsWith(prefix);
   const created: string[] = [];
   for (const issue of issues) {
     if (known.has(issue.key) || issue.line === undefined) continue;
+    if (scoped && !issue.file.startsWith(prefix)) continue;
+    const localFile = prefix && issue.file.startsWith(prefix) ? issue.file.slice(prefix.length) : issue.file;
     known.add(issue.key);
     const id = `${incidentId}-sweep-${++n}`;
     const sonar: SonarLookup = {
@@ -57,11 +63,11 @@ export async function queueSiblings(incidentId: string, deps: SweepDeps): Promis
       ...(found.rule ? { rule: found.rule } : {})
     };
     const evidence: DiagnosisEvidence = {
-      diagnosis: { cause: `SonarQube rule ${issue.rule} flags ${issue.file}:${issue.line}: ${issue.message}`, files: [issue.file], lines: [{ file: issue.file, start: issue.line, end: issue.endLine ?? issue.line }] },
+      diagnosis: { cause: `SonarQube rule ${issue.rule} flags ${localFile}:${issue.line}: ${issue.message}`, files: [localFile], lines: [{ file: localFile, start: issue.line, end: issue.endLine ?? issue.line }] },
       sonar
     };
     await ledger.create({ id, kind: "sweep", state: "queued", parentId: incidentId, issueKey: issue.key, evidence: { investigate: evidence } });
-    await log.append({ event: "sweep.queued", id, parent: incidentId, issue: issue.key, rule: issue.rule, file: issue.file, line: issue.line });
+    await log.append({ event: "sweep.queued", id, parent: incidentId, issue: issue.key, rule: issue.rule, file: localFile, line: issue.line });
     created.push(id);
   }
   return created;

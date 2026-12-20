@@ -9,7 +9,7 @@
  * Settings come from environment variables, or from .env in the current folder (see .env.example).
  */
 import { existsSync } from "node:fs";
-import { resolve } from "node:path";
+import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createProviderFromModel } from "@future-agi/omega-core";
 import { loadConfig, modelKeyVars } from "./config.ts";
@@ -23,6 +23,7 @@ import { Runner } from "./runner.ts";
 import { scrub } from "./safety/scrub.ts";
 import { formatStatus } from "./status.ts";
 import { queueSiblings } from "./sweep/sweeper.ts";
+import { execOk, execProcess } from "./tools/exec.ts";
 import { GitHubClient } from "./tools/github.ts";
 import { SonarClient } from "./tools/sonar.ts";
 import { runTests } from "./tools/tests.ts";
@@ -107,11 +108,19 @@ async function start(): Promise<void> {
     runTests: (dir, file) => runTests(dir, file)
   };
 
+  let appPath = "";
+  try {
+    const repoRoot = resolve(await execOk(execProcess, "git", ["rev-parse", "--show-toplevel"], { cwd: config.watchedRepoDir }));
+    appPath = relative(repoRoot, config.watchedRepoDir).replaceAll("\\", "/");
+  } catch {
+    appPath = "";
+  }
+
   const runner = new Runner({
     ledger,
     log,
     run: (id) => runItem(id, deps),
-    sweep: (incidentId) => queueSiblings(incidentId, { ledger, log, sonar }),
+    sweep: (incidentId) => queueSiblings(incidentId, { ledger, log, sonar, appPath }),
     budgetLeft: () => hasBudgetLeft(runsDir, config.nightBudgetUsd)
   });
   const enqueue = (id: string) => runner.enqueue(id);

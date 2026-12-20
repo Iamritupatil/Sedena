@@ -38,6 +38,16 @@ export function parseTirionCost(output: string): number | undefined {
   return undefined;
 }
 
+interface ModelPrice {
+  readonly inputPerMillionUsd: number;
+  readonly outputPerMillionUsd: number;
+  readonly cacheReadPerMillionUsd?: number;
+}
+
+const EXTRA_MODEL_PRICES: Readonly<Record<string, ModelPrice>> = {
+  "google:gemini-4-hydrogen": { inputPerMillionUsd: 1.5, outputPerMillionUsd: 7.5, cacheReadPerMillionUsd: 0.15 }
+};
+
 /** Prices a call from reported USD, else Omega's list price table. Returns 0 with source "unknown" when unpriced. */
 export function priceCall(input: { readonly model?: string; readonly usage?: Partial<ModelUsage> | null; readonly costUsd?: number }): {
   readonly usd: number;
@@ -59,6 +69,18 @@ export function priceCall(input: { readonly model?: string; readonly usage?: Par
     if (matchedId) {
       const spend = accrueSpend(ZERO_SPEND, usage, matchedId);
       return { usd: spend.usd, source: "omega_price_table", ...(inputTokens !== undefined ? { inputTokens } : {}), ...(outputTokens !== undefined ? { outputTokens } : {}) };
+    }
+    const extraId = candidates.find((id) => EXTRA_MODEL_PRICES[id] !== undefined);
+    if (extraId) {
+      const price = EXTRA_MODEL_PRICES[extraId]!;
+      const cached = Math.min(inputTokens ?? 0, usage.cacheReadInputTokens ?? 0);
+      const uncached = Math.max(0, (inputTokens ?? 0) - cached);
+      const usd =
+        (uncached * price.inputPerMillionUsd +
+          cached * (price.cacheReadPerMillionUsd ?? price.inputPerMillionUsd) +
+          (outputTokens ?? 0) * price.outputPerMillionUsd) /
+        1_000_000;
+      return { usd, source: "omega_price_table", ...(inputTokens !== undefined ? { inputTokens } : {}), ...(outputTokens !== undefined ? { outputTokens } : {}) };
     }
   }
   return { usd: 0, source: "unknown", ...(inputTokens !== undefined ? { inputTokens } : {}), ...(outputTokens !== undefined ? { outputTokens } : {}) };

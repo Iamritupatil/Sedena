@@ -79,6 +79,37 @@ describe("runTirion", () => {
     expect((await runTirion({ cwd: repo, prompt: "x" }, { exec, bin: "tirion" })).diff).toBe("");
   });
 
+  it("clears SEDENA_INGEST_URL and reads cost and usage from --result-file when written", async () => {
+    const repo = scratchRepo();
+    const calls: Call[] = [];
+    const exec: Exec = async (command, args, options) => {
+      calls.push({ command, args, options });
+      if (command === "git") return execProcess(command, args, options);
+      const rfIdx = args.indexOf("--result-file");
+      expect(rfIdx).toBeGreaterThan(-1);
+      writeFileSync(
+        args[rfIdx + 1]!,
+        JSON.stringify({
+          usage: {
+            turn: {
+              input_tokens: 2000,
+              output_tokens: 300,
+              reasoning_output_tokens: 100,
+              cached_input_tokens: 500,
+              estimated_usd_micros: 12345
+            }
+          }
+        })
+      );
+      return { exitCode: 0, stdout: "done", stderr: "" };
+    };
+    const result = await runTirion({ cwd: repo, prompt: "x" }, { exec, bin: "tirion" });
+    const tirionCall = calls.find((c) => c.command === "tirion");
+    expect(tirionCall?.options.env).toEqual({ SEDENA_INGEST_URL: undefined });
+    expect(result.costUsd).toBe(0.012345);
+    expect(result.usage).toEqual({ inputTokens: 2000, outputTokens: 300, reasoningTokens: 100, cacheReadInputTokens: 500 });
+  });
+
   it("refuses a directory that is not a git repository, before starting Tirion", async () => {
     const { exec, calls } = fakeTirion(() => {});
     const notRepo = join(scratchRepo(), "..");
