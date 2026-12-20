@@ -36,6 +36,10 @@ describe("tirionArgs", () => {
   it("leaves the model to Tirion's default when none is given", () => {
     expect(tirionArgs({ cwd: "/w" })).not.toContain("--build-base-model");
   });
+
+  it("runs read-only plan mode on request, where the Build model flag does not apply", () => {
+    expect(tirionArgs({ cwd: "/w", mode: "plan", model: "m" })).toEqual(["--cd", "/w", "--prompt", "-", "--mode", "plan", "--access", "workspace", "--quiet"]);
+  });
 });
 
 describe("runTirion", () => {
@@ -50,6 +54,7 @@ describe("runTirion", () => {
     expect(tirionCall?.options.cwd).toBe(repo);
     expect(tirionCall?.args).toContain("m1");
     expect(result.exitCode).toBe(0);
+    expect(result.output).toBe("done");
     expect(result.durationMs).toBe(3_500);
     expect(result.diff).toContain("+++ b/add.ts");
     expect(result.diff).toContain("+export const add");

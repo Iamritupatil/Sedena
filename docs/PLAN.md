@@ -21,7 +21,7 @@
 ```
 tirion --cd <cwd> --prompt - --mode build --access workspace --quiet [--build-base-model <model>]
 ```
-The prompt goes on stdin. `--build-base-model` picks the model. `runTirion` builds the diff in a temporary git index against the commit HEAD pointed at before the run (`git diff --cached --binary`, untracked files included).
+The prompt goes on stdin. `--build-base-model` picks the model. The Investigator uses the same helper with `--mode plan` (read-only) when no model key is configured; there is no plan-mode model flag, so it runs on Tirion's default model and its answer is read from stdout. `runTirion` builds the diff in a temporary git index against the commit HEAD pointed at before the run (`git diff --cached --binary`, untracked files included).
 
 ### How Omega checkpoints are stored
 - They live in a single file, `runs/omega-workflow-runs.json`, written by `FileWorkflowRunStore`. It holds one run record per run, and `metadata.threadId` ties a record to its thread.

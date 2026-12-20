@@ -8,6 +8,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "sedena": "node src/cli.ts",
     "spike": "node src/spike/run.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"

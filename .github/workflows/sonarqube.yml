@@ -1,0 +1,47 @@
+# One repo, two SonarQube Cloud projects (spec 01b):
+#   iamritupatil_sedena            everything except demo-shop/ (its quality gate must pass)
+#   iamritupatil_sedena-demo-shop  only demo-shop/ (its planted bugs are the point)
+name: SonarQube
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  sonarqube:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # full history for blame and the new-code period
+
+      - name: Scan Sedena
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=iamritupatil
+            -Dsonar.projectKey=iamritupatil_sedena
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.sources=.
+            -Dsonar.exclusions=demo-shop/**,**/node_modules/**,**/dist/**,web/dist/**,runs/**
+
+      - name: Scan Sedena demo shop
+        uses: SonarSource/sonarqube-scan-action@v9.0.0
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          projectBaseDir: demo-shop
+          args: >
+            -Dsonar.organization=iamritupatil
+            -Dsonar.projectKey=iamritupatil_sedena-demo-shop
+            -Dsonar.host.url=https://sonarcloud.io
+            -Dsonar.sources=src,scripts
+            -Dsonar.tests=test
+            -Dsonar.exclusions=**/node_modules/**

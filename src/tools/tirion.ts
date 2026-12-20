@@ -3,7 +3,9 @@
  *
  * The command (prompt on stdin, so length and quoting never matter):
  *
- *     tirion --cd <cwd> --prompt - --mode build --access workspace --quiet [--build-base-model <model>]
+ *     tirion --cd <cwd> --prompt - --mode build|plan --access workspace --quiet [--build-base-model <model>]
+ *
+ * Plan mode is read-only: the Investigator uses it to get an answer (stdout) without edits.
  *
  * The diff is everything that changed against the commit HEAD pointed at before the run, untracked files included.
  * It is built in a throwaway git index, so the worktree's own index is never touched.
@@ -16,14 +18,18 @@ import { execOk, execProcess, type Exec } from "./exec.ts";
 export interface RunTirionOptions {
   readonly cwd: string;
   readonly prompt: string;
-  /** Model for the Build role, passed as --build-base-model. Absent: Tirion's configured default. */
+  /** Model for the Build role, passed as --build-base-model (build mode only). Absent: Tirion's configured default. */
   readonly model?: string;
+  /** "build" (default) edits files; "plan" is read-only and only answers. */
+  readonly mode?: "build" | "plan";
 }
 
 export interface TirionResult {
   readonly exitCode: number;
   /** `git diff --binary` of every change against the starting commit; empty when nothing changed. */
   readonly diff: string;
+  /** Tirion's answer (stdout). */
+  readonly output: string;
   readonly durationMs: number;
 }
 
@@ -34,14 +40,15 @@ export interface TirionDeps {
   readonly bin?: string;
 }
 
-export function tirionArgs(options: Pick<RunTirionOptions, "cwd" | "model">): string[] {
+export function tirionArgs(options: Pick<RunTirionOptions, "cwd" | "model" | "mode">): string[] {
+  const mode = options.mode ?? "build";
   return [
     "--cd", options.cwd,
     "--prompt", "-",
-    "--mode", "build",
+    "--mode", mode,
     "--access", "workspace",
     "--quiet",
-    ...(options.model ? ["--build-base-model", options.model] : [])
+    ...(options.model && mode === "build" ? ["--build-base-model", options.model] : [])
   ];
 }
 
@@ -70,5 +77,5 @@ export async function runTirion(options: RunTirionOptions, deps: TirionDeps = {}
   const run = await exec(bin, tirionArgs(options), { cwd: options.cwd, input: options.prompt });
   const durationMs = now() - started;
   const diff = await diffSince(exec, options.cwd, startCommit);
-  return { exitCode: run.exitCode, diff, durationMs };
+  return { exitCode: run.exitCode, diff, output: run.stdout, durationMs };
 }
