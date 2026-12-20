@@ -1,0 +1,25 @@
+{
+  "name": "sedena-demo-shop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The small shop API Sedena watches. Its bugs are planted on purpose (see docs/BUGS.md).",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "traffic": "node scripts/traffic.ts"
+  },
+  "dependencies": {
+    "express": "5.3.0"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}
