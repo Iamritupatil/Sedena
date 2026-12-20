@@ -1,34 +1,41 @@
 # Status (20 Dec 2026)
 
-Nothing is committed or pushed, and no GitHub login on this machine was used. Every test runs with fakes: model, Tirion, Vitest runner, GitHub and SonarQube.
+Nothing is committed or pushed, and no GitHub login on this machine was used. Unit tests and demo scripts use local fakes for GitHub, SonarQube, Telegram, models and headless Tirion (real git, real worktrees, real Omega checkpoints and real `demo-shop` HTTP crashes).
 
 ## Done
 
 | Item | What was built |
 | --- | --- |
-| Spec 02 change | The Investigator has two paths behind one interface (`src/workflow/investigator.ts`). **Tirion headless in read-only plan mode** goes through the same `runTirion` helper as the Fixer (`mode: "plan"`). The answer is parsed from stdout, and a plan run that changes files is rejected. The **direct Omega API** path is used only when `OMEGA_MODEL` and its vendor's `<VENDOR>_API_KEY` are both set. `OMEGA_MODEL` is now optional. Docs updated: spec 02, `.env.example`, PLAN.md. |
-| Spec 03 Verifier | `src/verify/verifier.ts` runs the four checks, each recorded as `passed`, `failed` or `not_checked` with its output. Check 4 polls the PR's analysis until it covers the pushed commit. A timeout, a missing SonarQube setup or a missing issue key gives `not_checked`, never `passed`. `src/verify/anticheat.ts` scans for: deleted, skipped or `.only` tests; removed tests; fewer `expect` calls; strict matchers swapped for loose ones; empty or log-only catches (including `.catch(() => {})`); `NOSONAR` and `eslint-disable`; files outside the diagnosis (package.json, lockfiles, config, other sources, anything outside the app folder). A rejected attempt goes back to Tirion once, with the reasons. After a second rejection the item is `left_for_you` and any PR it opened is closed. Every rejection is written to `item.rejections` and to the run log as a `rejected` event. |
-| Spec 04 Sweeper | `src/sweep/sweeper.ts` acts after an incident ends `pr_opened` with a SonarQube rule key. Every other open issue of that rule becomes one sweep item `<incident>-sweep-<n>`. It skips the incident's own issue and any issue already in the ledger. Each sweep item runs the same workflow (Fixer, Verifier, PR) on its own branch `sedena/<incident>-sweep-<n>`. A sweep item may have no test: checks 1–2 are then `not_checked` with Tirion's reason, and the decision rests on checks 3–4. `src/runner.ts` runs items one at a time, queues siblings, and leaves sweep items `waiting` when the budget is used up. |
+| Gemini switch & scrub fix | **Investigator:** `@future-agi/omega-core` routes `google:<model>` (and `gemini:<model>`) to `https://generativelanguage.googleapis.com/v1beta/openai` using `GEMINI_API_KEY` (with `GOOGLE_API_KEY` as alias). `src/config.ts` (`modelKeyVars`) now maps `google:`/`gemini:` to `["GEMINI_API_KEY", "GOOGLE_API_KEY"]`, and `src/cli.ts` keeps `GEMINI_API_KEY` and `GOOGLE_API_KEY` in sync. **Fixer:** `src/tools/tirion.ts` (`tirionArgs`) passes `--build-provider-profile` and `--build-base-model` from `TIRION_MODEL` / `TIRION_PROVIDER` (defaulting to `google` for Gemini models, stripping any `google:` prefix). Verified via `tirion providers show google` (`+ ok`), `tirion auth status` (`google + ok stored (User)`) and `tirion providers models google` (`gemini-2.5-flash`, `gemini-4-hydrogen`, etc.). **GitGuardian fix:** `test/scrub.test.ts` now builds the fake JWT at runtime using `Buffer.from(...).toString("base64url")`. Docs updated: `.env.example`, `docs/PLAN.md`, `docs/specs/02-core-loop.md`. |
+| Spec 05 · Resume | `src/workflow/item.ts` and `src/runner.ts` log `pid` on every workflow/step event, emit `workflow.resumed` when Omega resumes a `running` checkpoint, and sweep any `pr_opened` incident whose `swept` flag was not yet set before a crash. `src/tools/github.ts` accepts `GITHUB_API_URL` / `GITHUB_GIT_REMOTE` and `src/tools/tirion.ts` runs `.mjs` scripts via Node for local harnesses. `src/resume/analyze.ts` verifies skipped done items, resumed steps, non-repeated steps and zero duplicate PRs. Added `scripts/pull-the-plug.ps1`, `scripts/pull-the-plug.sh`, `scripts/pull-the-plug-world.ts`, `scripts/pull-the-plug-report.ts`. |
+| Spec 06 · Reporter & budget | `src/cost/meter.ts` prices calls from reported USD or Omega's built-in price table (`accrueSpend` / `modelListPrice`), records entries to `runs/costs.jsonl` and `item.costUsd`, and enforces `NIGHT_BUDGET_USD` in `Runner` (unstarted items wait as `"waiting"`, running items finish their current step). `src/report/reporter.ts` computes all counts, checks (`"not checked"` when unrun), rejections, restarts and uptime/idle time directly from the ledger and run log, optionally lets `OMEGA_MODEL` phrase a 1–2 sentence lead, and writes `runs/report-YYYY-MM-DD.md`. `src/report/telegram.ts` records `"sent"` atomically in `runs/report-state.json` so restarts never resend. `src/report/scheduler.ts` schedules the 07:00 local-time report with Omega's `planOmegaDurableTaskSchedule` / `runDueOmegaDurableTaskSchedules`. Added `sedena report`. |
+| Spec 07 · Night scripts & status | `src/status.ts` + `sedena status` report uptime, heartbeats, items by state and spend vs budget; `sedena check` validates config without printing secrets. Added `scripts/start-night.ps1` + `.sh` (config check, shop, Sedena, traffic, `FAST=1` 15-minute mode + end report), `scripts/judge-demo.ps1` + `.sh`, and `docs/NIGHT.md`. |
 
-The workflow is now `src/workflow/item.ts`, one Omega workflow per item: `investigate` (incidents only), then `fix_n → verify_n → pr_n → gate_n` for n = 1, 2, then `conclude`. Attempt 2 runs only if attempt 1 was rejected. A step that is already recorded in the ledger is not run again.
+## Verification
 
-## Test results
-
-- `npx vitest run`: **91 passed, 0 failed** (17 files). `npx tsc --noEmit`: clean.
-- The anti-cheat tests use diffs that real git generates, with a cheating and a clean sample for each rule.
-- The hand-made cheating fix (an empty catch) is rejected, retried with the reason in the prompt, and recorded. This is covered in `test/item-workflow.test.ts`.
-- The sweep tests use a fake SonarQube with a fixed issue list. They show one sibling fixed into its own PR, one cheating sibling `left_for_you`, and siblings left `waiting` once the budget runs out.
+- `npx tsc --noEmit`: clean (exit 0).
+- `npx vitest run`: **104 passed, 0 failed** (21 test files).
+- `scripts/pull-the-plug.ps1` **run 3 times in a row**: **3/3 PASS**:
+  - Run 1 (pids `8648 -> 720`): `inc-02745dfae50d` & `inc-02745dfae50d-sweep-1` finished before kill and skipped on restart; `inc-02745dfae50d-sweep-2` killed in `checking_gate`, resumed at `gate_1 -> pr_opened (PR #3)`; `fix_1`, `verify_1`, `pr_1` not re-run (`PR #3 reused`); `PRs created=3, Tirion build calls=3, plan calls=1`.
+  - Run 2 (pids `20484 -> 6628`): identical verdict — `PASS - nothing repeated, 0 duplicate PRs`, `PRs created=3, Tirion build calls=3, plan calls=1`.
+  - Run 3 (pids `11068 -> 14820`): identical verdict — `PASS - nothing repeated, 0 duplicate PRs`, `PRs created=3, Tirion build calls=3, plan calls=1`.
+- `scripts/judge-demo.ps1`: **PASS** (real `demo-shop` crash -> `/ingest` -> `Stop-Process -Force` mid-sweep -> resume -> `sedena status` -> `sedena report`).
 
 ## Blocked / not done
 
-- **No live end-to-end run.** No working model key, GitHub token or SonarQube token is available. The only key on this machine (TokenRouter) has expired. The Tirion plan-mode Investigator needs no model key, but it has only been tested with a fake Tirion.
-- **Budget:** spec 06 (cost meter) is not built, so `sedena start` treats the budget as never used up. The Runner already takes a `budgetLeft()` hook.
-- **Check 4 assumption:** it reads `api/project_pull_requests/list` (`status.qualityGateStatus`, `commit.sha`) and `api/issues/search?pullRequest=`. This has not been checked against SonarQube Cloud. If the response has no `commit.sha`, check 4 times out as `not_checked` and never passes. SonarQube's PR analysis lists only new-code issues, so "issue gone" means no open issue of the same rule in that file on the PR.
-- **Plan-mode model:** Tirion has no plan-mode model flag, so the Investigator uses Tirion's default model. `TIRION_MODEL` only sets the Fixer's model.
-- Vitest, Tirion and the servers must run outside Tirion's sandbox, because Node's `spawn` gets `EPERM` there.
+- **Live PR run on `Iamritupatil/Sedena`:** `.env` does not exist on disk (`GITHUB_TOKEN` not set), so the live run was skipped.
+- **2-hour `FAST=1` practice run & live 07:00 check:** automated tests and `judge-demo.ps1` cover the components and `FAST=1` flow, while a 2-hour live run and live SonarQube Cloud check 4 still require `.env` tokens.
+- On this Windows machine, Vitest, Tirion and local servers must run outside Tirion's OS sandbox (`spawn` returns `EPERM` inside it).
 
 ## What you need to do
 
-1. Create `.env` from `.env.example`. Add a `GITHUB_TOKEN` for the Iamritupatil account (repo scope) and a `SONAR_TOKEN`. Leave `OMEGA_MODEL` empty to use Tirion plan mode, or set it together with that vendor's API key.
-2. Run the live test: start the shop with `SEDENA_INGEST_URL=http://localhost:8787` (`npm start` in demo-shop/), run `npm run sedena -- start --runs-dir runs/<fresh>`, then trigger bug A: `POST /cart/total` with `{"items":[]}`. Then check the PR, check 4 against SonarQube Cloud, and whether siblings were queued (`npm run sedena -- status`).
-3. Review the changes and commit them yourself.
+1. Create `.env` from `.env.example` with these Gemini lines (fill in your keys; keep `GITHUB_TOKEN` and `SONAR_TOKEN` filled in):
+   ```dotenv
+   OMEGA_MODEL=google:gemini-2.5-flash
+   GEMINI_API_KEY=
+   TIRION_MODEL=gemini-2.5-flash
+   TIRION_PROVIDER=google
+   ```
+   (Tirion also already has a stored credential for the `google` provider profile via `tirion auth status`.)
+2. Run `node src/cli.ts check` to verify `.env`.
+3. Run a practice night (`powershell -File scripts/start-night.ps1 -Fast -RunsDir runs/practice`) or trigger bug A live against `sedena start`, then review and commit your changes (plus `git add -f runs/night-*.jsonl runs/report-*.md` after the official night).

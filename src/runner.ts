@@ -51,9 +51,9 @@ export class Runner {
     try {
       const item = await ledger.get(id);
       if (!item) return;
-      if (item.kind === "sweep" && !(await this.deps.budgetLeft())) {
+      if (item.stepsDone.length === 0 && !(await this.deps.budgetLeft())) {
         await ledger.update(id, () => ({ state: "waiting" }));
-        await log.append({ event: "sweep.waiting", id, reason: "the night's budget is used up" });
+        await log.append({ event: "budget.exhausted", id, kind: item.kind, reason: "the night's budget is used up" });
         this.print(`${id}: waiting for the next night (budget used up)`);
         return;
       }
@@ -62,12 +62,21 @@ export class Runner {
       const after = await ledger.get(id);
       this.print(`${id}: workflow ${result.status}, state ${result.state}${after?.prUrl ? `, ${after.prUrl}` : ""}`);
       if (item.kind === "incident" && result.state === "pr_opened") {
-        for (const sibling of await this.deps.sweep(id)) this.enqueue(sibling);
+        await this.sweepIncident(id);
       }
     } catch (err) {
       const message = scrub((err as Error).stack ?? String(err));
       this.print(`${id}: workflow error: ${message}`);
       await log.append({ event: "workflow.error", id, error: message }).catch(() => undefined);
     }
+  }
+
+  /** Queues siblings for a passed incident (once), safe to call again on restart. */
+  async sweepIncident(id: string): Promise<void> {
+    const item = await this.deps.ledger.get(id);
+    if (!item || item.kind !== "incident" || item.state !== "pr_opened" || item.evidence["swept"]) return;
+    const siblings = await this.deps.sweep(id);
+    await this.deps.ledger.update(id, (i) => ({ evidence: { ...i.evidence, swept: true } }));
+    for (const sibling of siblings) this.enqueue(sibling);
   }
 }

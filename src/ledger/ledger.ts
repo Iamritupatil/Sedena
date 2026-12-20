@@ -22,6 +22,7 @@ export interface ItemRecord {
   readonly count?: number;
   readonly error?: { readonly type: string; readonly message: string; readonly stack: string; readonly url?: string; readonly service: string };
   readonly prUrl?: string;
+  readonly costUsd?: number;
   /** Sweep items: the incident they come from and the SonarQube issue they fix. */
   readonly parentId?: string;
   readonly issueKey?: string;

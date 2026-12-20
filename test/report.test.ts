@@ -1,0 +1,172 @@
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { functionModel } from "@future-agi/omega-core/testing";
+import { recordCost } from "../src/cost/meter.ts";
+import { Ledger, RunLog } from "../src/ledger/ledger.ts";
+import { generateReport } from "../src/report/reporter.ts";
+import { checkMorningSchedule, nextDailySlot } from "../src/report/scheduler.ts";
+import type { Fetch } from "../src/tools/sonar.ts";
+
+const tmpRuns = () => join(mkdtempSync(join(tmpdir(), "sedena-report-")), "runs");
+
+describe("reporter", () => {
+  it("builds the full layout with exact numbers from the ledger, shows 'not checked', and sends Telegram once", async () => {
+    const runsDir = tmpRuns();
+    const ledger = new Ledger(runsDir, () => new Date("2026-12-21T06:55:00Z"));
+    const log = new RunLog(runsDir, () => new Date("2026-12-21T06:55:00Z"));
+
+    await ledger.create({
+      id: "inc-1",
+      kind: "incident",
+      state: "pr_opened",
+      count: 4,
+      prUrl: "https://github.com/o/shop/pull/10",
+      error: { type: "TypeError", message: "Reduce of empty array", stack: "s", url: "/cart/total", service: "shop-api" },
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "length < 0", files: ["src/routes/cart.ts"], lines: [] },
+          sonar: { status: "found", issueKey: "AX1", ruleKey: "typescript:S3981", file: "src/routes/cart.ts", message: "m", createdDaysAgo: 12 }
+        },
+        fix_1: { number: 10 },
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "not_checked", output: "timed out" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-1-sweep-1",
+      kind: "sweep",
+      state: "pr_opened",
+      parentId: "inc-1",
+      issueKey: "AX2",
+      prUrl: "https://github.com/o/shop/pull/11",
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "sibling", files: ["src/routes/checkout.ts"], lines: [] },
+          sonar: { status: "found", issueKey: "AX2", ruleKey: "typescript:S3981", file: "src/routes/checkout.ts", message: "m", createdDaysAgo: 12 }
+        },
+        fix_1: {},
+        verify_1: {
+          failsOnBase: { status: "not_checked", output: "no crash" },
+          passesOnFix: { status: "not_checked", output: "no crash" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        pr_1: { number: 11 },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-1-sweep-2",
+      kind: "sweep",
+      state: "left_for_you",
+      parentId: "inc-1",
+      issueKey: "AX3",
+      rejections: [{ step: "verify_1", reasons: ["anti-cheat (empty_catch): adds an empty catch"], at: "2026-12-21T02:00:00Z" }],
+      evidence: {
+        conclude: { outcome: "left_for_you", because: ["check 3 failed: full suite fails"] }
+      }
+    });
+
+    await log.append({ event: "sedena.started", pid: 100 });
+    await log.append({ event: "heartbeat", pid: 100 });
+    await log.append({ event: "step.started", id: "inc-1-sweep-1", step: "fix_1", pid: 100 });
+    await log.append({ event: "step.finished", id: "inc-1-sweep-1", step: "fix_1", pid: 100, skipped: null });
+    await log.append({ event: "step.started", id: "inc-1-sweep-1", step: "pr_1", pid: 100 });
+    await log.append({ event: "step.finished", id: "inc-1-sweep-1", step: "pr_1", pid: 100, skipped: null });
+    await log.append({ event: "sedena.started", pid: 200 });
+    await log.append({ event: "workflow.resumed", id: "inc-1-sweep-1", pid: 200, next: ["gate_1"] });
+    await log.append({ event: "step.started", id: "inc-1-sweep-1", step: "gate_1", pid: 200 });
+    await log.append({ event: "step.finished", id: "inc-1-sweep-1", step: "gate_1", pid: 200, skipped: null });
+
+    await recordCost(runsDir, { who: "investigator", itemId: "inc-1", costUsd: 0.12 });
+    await recordCost(runsDir, { who: "fixer", itemId: "inc-1-sweep-1", costUsd: 0.35 });
+
+    const telegramCalls: Array<{ url: string; chatId: string; text: string }> = [];
+    const fakeFetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { chat_id: string; text: string };
+      telegramCalls.push({ url: String(input), chatId: body.chat_id, text: body.text });
+      return new Response(JSON.stringify({ ok: true, result: { message_id: 42 } }), { status: 200 });
+    }) as Fetch;
+
+    const model = functionModel({ id: "fake:reporter", respond: () => "Quiet night with 1 fire put out and 1 prevented." });
+    const first = await generateReport(runsDir, {
+      date: "2026-12-21",
+      budgetUsd: 3,
+      model,
+      telegram: { botToken: "bot-tok", chatId: "12345", fetch: fakeFetch },
+      now: () => new Date("2026-12-21T07:00:00Z")
+    });
+
+    expect(first.file).toBe(join(runsDir, "report-2026-12-21.md"));
+    const md = readFileSync(first.file, "utf8");
+    expect(md).toContain("Quiet night with 1 fire put out and 1 prevented.");
+    expect(md).toContain("## 🔥 Fires put out (1)");
+    expect(md).toContain("4 error(s)");
+    expect(md).toContain("SonarQube flagged this line 12 day(s) before it broke");
+    expect(md).toContain("SonarQube PR gate: not checked");
+    expect(md).toContain("## 🛡️ Fires prevented (1 of 2 found)");
+    expect(md).toContain("test fails on base: not checked");
+    expect(md).toContain("## 🙋 Left for you (1)");
+    expect(md).toContain("check 3 failed: full suite fails");
+    expect(md).toContain("## 🕵️ Caught myself (1)");
+    expect(md).toContain("anti-cheat (empty_catch)");
+    expect(md).toContain("## 🔌 Restarts (1)");
+    expect(md).toContain("pr_1 for inc-1-sweep-1 (PR #11 reused)");
+    expect(md).toContain("## 💸 Cost and idle time");
+    expect(md).toContain("$0.4700 / $3.00 budget");
+    expect(md).toContain("## 👉 Needs you");
+    expect(md).toContain("https://github.com/o/shop/pull/10");
+
+    // Telegram received exactly one message; a second run does not send again.
+    expect(first.telegram).toEqual({ status: "sent", messageId: 42 });
+    const second = await generateReport(runsDir, {
+      date: "2026-12-21",
+      budgetUsd: 3,
+      telegram: { botToken: "bot-tok", chatId: "12345", fetch: fakeFetch },
+      now: () => new Date("2026-12-21T07:01:00Z")
+    });
+    expect(second.telegram.status).toBe("already_sent");
+    expect(telegramCalls).toHaveLength(1);
+    expect(telegramCalls[0]!.url).toBe("https://api.telegram.org/botbot-tok/sendMessage");
+
+    // `sedena report` CLI produces the same layout from the test ledger and does not resend.
+    const cliOut = execFileSync(process.execPath, ["src/cli.ts", "report", "--runs-dir", runsDir, "--date", "2026-12-21"], { encoding: "utf8" });
+    expect(cliOut).toContain("## 🔥 Fires put out (1)");
+    expect(cliOut).toContain("telegram: already_sent");
+
+    // Without Telegram configured on a fresh date, status is not_checked.
+    const cliFresh = execFileSync(process.execPath, ["src/cli.ts", "report", "--runs-dir", runsDir, "--date", "2026-12-22"], { encoding: "utf8" });
+    expect(cliFresh).toContain("telegram: not_checked");
+  });
+
+  it("schedules the morning report once per day at 07:00 local time via Omega", async () => {
+    const runsDir = tmpRuns();
+    const before = new Date(2026, 11, 21, 6, 59, 0);
+    const slot = nextDailySlot(before, 7, 0);
+    expect(slot.getHours()).toBe(7);
+    expect(slot.getDate()).toBe(21);
+
+    const ran: string[] = [];
+    const early = await checkMorningSchedule({ runsDir, nextTarget: slot, onDue: async (d) => void ran.push(d), now: () => before });
+    expect(early.ran).toBe(false);
+
+    const at7 = new Date(2026, 11, 21, 7, 0, 5);
+    const due = await checkMorningSchedule({ runsDir, nextTarget: slot, onDue: async (d) => void ran.push(d), now: () => at7 });
+    expect(due.ran).toBe(true);
+    expect(ran).toEqual(["2026-12-21"]);
+    expect(due.nextTarget.getDate()).toBe(22);
+
+    // Calling again on the same day never fires twice.
+    const sameDay = await checkMorningSchedule({ runsDir, nextTarget: slot, onDue: async (d) => void ran.push(d), now: () => new Date(2026, 11, 21, 7, 5, 0) });
+    expect(sameDay.ran).toBe(false);
+    expect(ran).toEqual(["2026-12-21"]);
+  });
+});

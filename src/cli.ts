@@ -2,7 +2,9 @@
  * Sedena's command line.
  *
  *     node src/cli.ts start    ingest server + Watcher + item workflow runner (incidents, then their sweep items)
- *     node src/cli.ts status   items and their states, from the ledger
+ *     node src/cli.ts status   uptime, heartbeats, items by state, spend vs budget
+ *     node src/cli.ts report   write runs/report-YYYY-MM-DD.md and send it once to Telegram
+ *     node src/cli.ts check    validate config from .env / environment without printing secrets
  *
  * Settings come from environment variables, or from .env in the current folder (see .env.example).
  */
@@ -10,11 +12,16 @@ import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { createProviderFromModel } from "@future-agi/omega-core";
-import { loadConfig } from "./config.ts";
+import { loadConfig, modelKeyVars } from "./config.ts";
+import { hasBudgetLeft } from "./cost/meter.ts";
 import { createIngestServer } from "./ingest/server.ts";
 import { Ledger, RunLog } from "./ledger/ledger.ts";
+import { generateReport } from "./report/reporter.ts";
+import { localDateString, startMorningSchedule } from "./report/scheduler.ts";
+import type { TelegramConfig } from "./report/telegram.ts";
 import { Runner } from "./runner.ts";
 import { scrub } from "./safety/scrub.ts";
+import { formatStatus } from "./status.ts";
 import { queueSiblings } from "./sweep/sweeper.ts";
 import { GitHubClient } from "./tools/github.ts";
 import { SonarClient } from "./tools/sonar.ts";
@@ -26,29 +33,62 @@ import { omegaInvestigator, tirionInvestigator } from "./workflow/investigator.t
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { "runs-dir": { type: "string", default: "runs" } }
+  options: { "runs-dir": { type: "string", default: "runs" }, date: { type: "string" } }
 });
 const command = positionals[0];
 const runsDir = resolve(values["runs-dir"]);
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
+function syncGeminiKeys(): void {
+  if (process.env["GEMINI_API_KEY"] && !process.env["GOOGLE_API_KEY"]) process.env["GOOGLE_API_KEY"] = process.env["GEMINI_API_KEY"];
+  if (process.env["GOOGLE_API_KEY"] && !process.env["GEMINI_API_KEY"]) process.env["GEMINI_API_KEY"] = process.env["GOOGLE_API_KEY"];
+}
+
+function optionalReportOptions() {
+  syncGeminiKeys();
+  const omegaModel = process.env["OMEGA_MODEL"]?.trim();
+  const hasKey = omegaModel?.includes(":") && modelKeyVars(omegaModel).some((k) => Boolean(process.env[k]?.trim()));
+  const model = hasKey && omegaModel ? createProviderFromModel(omegaModel) : undefined;
+  const botToken = process.env["TELEGRAM_BOT_TOKEN"]?.trim();
+  const chatId = process.env["TELEGRAM_CHAT_ID"]?.trim();
+  const telegram: TelegramConfig | undefined = botToken && chatId ? { botToken, chatId } : undefined;
+  const rawBudget = Number(process.env["NIGHT_BUDGET_USD"]);
+  const budgetUsd = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : 3;
+  return { ...(model ? { model } : {}), ...(telegram ? { telegram } : {}), budgetUsd };
+}
+
+async function report(): Promise<void> {
+  const date = values.date ?? localDateString(new Date());
+  const opts = optionalReportOptions();
+  const res = await generateReport(runsDir, { date, ...opts });
+  console.log(res.markdown.trimEnd());
+  console.log(`sedena report: wrote ${res.file} (telegram: ${res.telegram.status})`);
+}
+
 async function status(): Promise<void> {
-  const items = await new Ledger(runsDir).list();
-  if (items.length === 0) {
-    console.log(`sedena status: no items in ${runsDir}`);
-    return;
-  }
-  console.log(`sedena status: ${items.length} item(s) in ${runsDir}`);
-  for (const item of items) {
-    console.log(
-      [item.id.padEnd(24), item.kind.padEnd(9), item.state.padEnd(14), `x${item.count ?? 1}`.padEnd(6), `steps: ${item.stepsDone.join(",") || "-"}`.padEnd(40), item.updatedAt, item.prUrl ?? ""].join(" ").trimEnd()
-    );
-    if (item.error) console.log(`    ${item.error.type}: ${item.error.message}`);
-  }
+  const rawBudget = Number(process.env["NIGHT_BUDGET_USD"]);
+  const budgetUsd = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : 3;
+  console.log(await formatStatus(runsDir, budgetUsd));
+}
+
+function check(): void {
+  syncGeminiKeys();
+  const config = loadConfig();
+  console.log(`sedena check: ok`);
+  console.log(`  watched:      ${config.watchedRepoDir}`);
+  console.log(`  githubRepo:   ${config.githubRepo}`);
+  console.log(`  investigator: ${config.investigator === "omega" ? `omega (${config.omegaModel})` : "tirion (plan mode)"}`);
+  console.log(`  fixer model:  ${config.tirionModel ?? "(tirion default)"}${config.tirionProvider ? ` on ${config.tirionProvider}` : ""}`);
+  console.log(`  budget:       $${config.nightBudgetUsd.toFixed(2)}`);
+  console.log(`  ingestPort:   ${config.ingestPort}`);
+  console.log(`  telegram:     ${config.telegramBotToken && config.telegramChatId ? "configured" : "not configured"}`);
 }
 
 async function start(): Promise<void> {
+  // Keep GEMINI_API_KEY (Omega's primary Google key) and GOOGLE_API_KEY (Tirion's env source) in sync.
+  syncGeminiKeys();
+
   const config = loadConfig();
   const ledger = new Ledger(runsDir);
   const log = new RunLog(runsDir);
@@ -63,6 +103,7 @@ async function start(): Promise<void> {
     github: new GitHubClient({ token: config.githubToken, repo: config.githubRepo }),
     runTirion: (options) => runTirion(options),
     ...(config.tirionModel ? { tirionModel: config.tirionModel } : {}),
+    ...(config.tirionProvider ? { tirionProvider: config.tirionProvider } : {}),
     runTests: (dir, file) => runTests(dir, file)
   };
 
@@ -71,8 +112,7 @@ async function start(): Promise<void> {
     log,
     run: (id) => runItem(id, deps),
     sweep: (incidentId) => queueSiblings(incidentId, { ledger, log, sonar }),
-    // Spec 06 adds the cost meter; until then the budget is never used up.
-    budgetLeft: () => true
+    budgetLeft: () => hasBudgetLeft(runsDir, config.nightBudgetUsd)
   });
   const enqueue = (id: string) => runner.enqueue(id);
 
@@ -87,6 +127,17 @@ async function start(): Promise<void> {
 
   await log.append({ event: "sedena.started", pid: process.pid, watched: config.watchedRepoDir, ingestPort: config.ingestPort });
   const stopHeartbeat = log.startHeartbeat();
+  const telegram: TelegramConfig | undefined =
+    config.telegramBotToken && config.telegramChatId ? { botToken: config.telegramBotToken, chatId: config.telegramChatId } : undefined;
+  const reportModel = config.investigator === "omega" && config.omegaModel ? createProviderFromModel(config.omegaModel) : undefined;
+  const stopSchedule = startMorningSchedule({
+    runsDir,
+    onDue: async (date) => {
+      const res = await generateReport(runsDir, { date, budgetUsd: config.nightBudgetUsd, ...(reportModel ? { model: reportModel } : {}), ...(telegram ? { telegram } : {}) });
+      console.log(`sedena: morning report written to ${res.file} (telegram: ${res.telegram.status})`);
+    },
+    onError: (err) => console.error(`sedena: morning report error: ${scrub(String(err))}`)
+  });
   await new Promise<void>((ok, fail) => {
     server.once("error", fail);
     server.listen(config.ingestPort, ok);
@@ -97,13 +148,19 @@ async function start(): Promise<void> {
   console.log(`sedena: ledger and run log in ${runsDir}`);
 
   // Items left unfinished (or waiting) by an earlier process continue from their last Omega checkpoint.
+  // Done incidents whose siblings were not queued before a crash are swept first.
   for (const item of await ledger.list()) {
-    if (!DONE_STATES.has(item.state)) enqueue(item.id);
+    if (item.kind === "incident" && item.state === "pr_opened" && !item.evidence["swept"]) {
+      await runner.sweepIncident(item.id);
+    } else if (!DONE_STATES.has(item.state)) {
+      enqueue(item.id);
+    }
   }
 
   const stop = () => {
     console.log("sedena: stopping");
     stopHeartbeat();
+    stopSchedule();
     server.close();
     void log.append({ event: "sedena.stopped", pid: process.pid }).finally(() => process.exit(0));
   };
@@ -113,7 +170,9 @@ async function start(): Promise<void> {
 
 if (command === "start") await start();
 else if (command === "status") await status();
+else if (command === "report") await report();
+else if (command === "check") check();
 else {
-  console.error("usage: node src/cli.ts <start|status> [--runs-dir runs]");
+  console.error("usage: node src/cli.ts <start|status|report|check> [--runs-dir runs] [--date YYYY-MM-DD]");
   process.exitCode = 2;
 }

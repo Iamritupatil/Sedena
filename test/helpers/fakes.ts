@@ -108,22 +108,34 @@ export function fakeGitHub(existing?: PullRequest) {
   const calls: string[] = [];
   const bodies: string[] = [];
   const branchOf = new Map<number, string>();
+  const pulls = new Map<string, PullRequest>();
   let next = 1;
+  if (existing) {
+    branchOf.set(existing.number, `sedena/${ID}`);
+    pulls.set(`sedena/${ID}`, existing);
+  }
   const gh: ItemDeps["github"] = {
     pushBranch: async (_cwd, branch) => void calls.push(`push ${branch}`),
-    findPullRequest: async (branch) => (calls.push(`find ${branch}`), existing),
+    findPullRequest: async (branch) => (calls.push(`find ${branch}`), pulls.get(branch)),
     defaultBranch: async () => "main",
     createPullRequest: async (input) => {
       const number = next++;
       calls.push(`create ${input.head}`);
       bodies.push(input.body);
       branchOf.set(number, input.head);
-      return { number, url: `https://github.com/o/shop/pull/${number}`, state: "open" };
+      const pr = { number, url: `https://github.com/o/shop/pull/${number}`, state: "open" };
+      pulls.set(input.head, pr);
+      return pr;
     },
     updatePullRequestBody: async (n, body) => (calls.push(`update ${n}`), bodies.push(body), { number: n, url: `https://github.com/o/shop/pull/${n}`, state: "open" }),
-    closePullRequest: async (n) => (calls.push(`close ${n}`), { number: n, url: `https://github.com/o/shop/pull/${n}`, state: "closed" })
+    closePullRequest: async (n) => {
+      calls.push(`close ${n}`);
+      const branch = branchOf.get(n);
+      const closed = { number: n, url: `https://github.com/o/shop/pull/${n}`, state: "closed" };
+      if (branch) pulls.set(branch, closed);
+      return closed;
+    }
   };
-  if (existing) branchOf.set(existing.number, `sedena/${ID}`);
   return { gh, calls, bodies, branchOf };
 }
 

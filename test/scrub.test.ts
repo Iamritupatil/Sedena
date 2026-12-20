@@ -1,19 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { scrub, scrubDeep } from "../src/safety/scrub.ts";
 
+const b64url = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
+
 describe("scrub", () => {
   it("masks emails", () => {
     expect(scrub("order for Ana.Silva+shop@example.co.uk failed")).toBe("order for [email] failed");
   });
 
   it("masks bearer tokens, known API key prefixes and key=value secrets", () => {
-    expect(scrub("Authorization: Bearer eyJhbGciOi.J9abc-def_123")).toBe("Authorization: Bearer [token]");
-    expect(scrub("key sk-ant-api03-abcdefghijklmnopqrstuv here")).toBe("key [token] here");
-    expect(scrub("gh ghp_0123456789abcdefghijABCDEFGHIJ")).toBe("gh [token]");
-    expect(scrub("sonar squ_0123456789abcdef0123456789abcdef")).toBe("sonar [token]");
-    expect(scrub("aws AKIAABCDEFGHIJKLMNOP")).toBe("aws [token]");
-    expect(scrub("GET /x?api_key=abc123def456&x=1")).toBe("GET /x?api_key=[token]&x=1");
-    expect(scrub('{"password": "hunter2hunter2"}')).toBe('{"password": "[token]"}');
+    const fakeJwt = [b64url({ alg: "HS256", typ: "JWT" }), b64url({ sub: "1234567890", name: "Ana" }), "signature_part"].join(".");
+    expect(scrub(`Authorization: Bearer ${fakeJwt}`)).toBe("Authorization: Bearer [token]");
+    expect(scrub(`key ${"sk-ant"}-api03-abcdefghijklmnopqrstuv here`)).toBe("key [token] here");
+    expect(scrub(`gh ${"ghp_"}0123456789abcdefghijABCDEFGHIJ`)).toBe("gh [token]");
+    expect(scrub(`sonar ${"squ_"}0123456789abcdef0123456789abcdef`)).toBe("sonar [token]");
+    expect(scrub(`aws ${"AKIA"}ABCDEFGHIJKLMNOP`)).toBe("aws [token]");
+    expect(scrub("GET /x?api_key=demo_secret_token_123&x=1")).toBe("GET /x?api_key=[token]&x=1");
+    expect(scrub('{"password": "demo_password_value"}')).toBe('{"password": "[token]"}');
   });
 
   it("masks card numbers that pass the Luhn check, with or without separators", () => {

@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../src/config.ts";
+import { loadConfig, modelKeyVar, modelKeyVars } from "../src/config.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "sedena-config-"));
 const full = {
@@ -12,8 +12,8 @@ const full = {
   SONAR_TOKEN: "s",
   SONAR_ORG: "org",
   SONAR_PROJECT_KEY: "org_shop",
-  OMEGA_MODEL: "anthropic:claude-haiku-4-5",
-  ANTHROPIC_API_KEY: "k"
+  OMEGA_MODEL: "google:gemini-2.5-flash",
+  GEMINI_API_KEY: "k"
 };
 
 describe("loadConfig", () => {
@@ -25,18 +25,27 @@ describe("loadConfig", () => {
   });
 
   it("investigates with Tirion in plan mode when no model key is configured", () => {
-    const { OMEGA_MODEL: _m, ANTHROPIC_API_KEY: _k, ...noModel } = full;
+    const { OMEGA_MODEL: _m, GEMINI_API_KEY: _k, ...noModel } = full;
     expect(loadConfig(noModel)).toMatchObject({ investigator: "tirion" });
     expect(loadConfig(noModel).omegaModel).toBeUndefined();
-    const { ANTHROPIC_API_KEY: _k2, ...noKey } = full;
-    expect(loadConfig(noKey)).toMatchObject({ investigator: "tirion", omegaModel: "anthropic:claude-haiku-4-5" });
-    expect(loadConfig({ ...noKey, OMEGA_MODEL: "claude:claude-haiku-4-5", ANTHROPIC_API_KEY: "k" }).investigator).toBe("omega");
-    expect(loadConfig({ ...noKey, OMEGA_MODEL: "tokenrouter:anthropic/x", TOKENROUTER_API_KEY: "k" }).investigator).toBe("omega");
+    const { GEMINI_API_KEY: _k2, ...noKey } = full;
+    expect(loadConfig(noKey)).toMatchObject({ investigator: "tirion", omegaModel: "google:gemini-2.5-flash" });
+    expect(loadConfig({ ...noKey, GOOGLE_API_KEY: "k" }).investigator).toBe("omega");
+    expect(loadConfig({ ...noKey, OMEGA_MODEL: "gemini:gemini-2.5-flash", GEMINI_API_KEY: "k" }).investigator).toBe("omega");
+    expect(loadConfig({ ...noKey, OMEGA_MODEL: "anthropic:claude-haiku-4-5", ANTHROPIC_API_KEY: "k" }).investigator).toBe("omega");
   });
 
-  it("reads the optional values when set", () => {
-    const config = loadConfig({ ...full, TIRION_MODEL: "m", SONAR_HOST: "https://sq.local/", NIGHT_BUDGET_USD: "5", INGEST_PORT: "9000" });
-    expect(config).toMatchObject({ tirionModel: "m", sonarHost: "https://sq.local", nightBudgetUsd: 5, ingestPort: 9000 });
+  it("maps vendor:model prefixes to the env var names omega-core expects", () => {
+    expect(modelKeyVar("google:gemini-2.5-flash")).toBe("GEMINI_API_KEY");
+    expect(modelKeyVars("google:gemini-2.5-flash")).toEqual(["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
+    expect(modelKeyVars("gemini:gemini-2.5-flash")).toEqual(["GEMINI_API_KEY", "GOOGLE_API_KEY"]);
+    expect(modelKeyVars("claude:claude-haiku-4-5")).toEqual(["ANTHROPIC_API_KEY"]);
+  });
+
+  it("reads the optional values when set and defaults tirionProvider to google for Gemini models", () => {
+    const config = loadConfig({ ...full, TIRION_MODEL: "gemini-2.5-flash", SONAR_HOST: "https://sq.local/", NIGHT_BUDGET_USD: "5", INGEST_PORT: "9000" });
+    expect(config).toMatchObject({ tirionModel: "gemini-2.5-flash", tirionProvider: "google", sonarHost: "https://sq.local", nightBudgetUsd: 5, ingestPort: 9000 });
+    expect(loadConfig({ ...full, TIRION_MODEL: "gemini-2.5-flash", TIRION_PROVIDER: "custom" }).tirionProvider).toBe("custom");
   });
 
   it("fails fast listing every problem", () => {

@@ -150,7 +150,7 @@ describe("item workflow: incident", () => {
     expect(item.state).toBe("left_for_you");
     expect(item.evidence["gate_1"]).toMatchObject({ qualityGate: { status: "failed" }, reasons: [expect.stringContaining("check 4 failed: quality gate ERROR")] });
     expect(item.evidence["gate_2"]).toMatchObject({ qualityGate: { status: "failed" } });
-    expect(github.calls).toEqual([`push sedena/${ID}`, `find sedena/${ID}`, `create sedena/${ID}`, "update 1", `push sedena/${ID}`, `find sedena/${ID}`, `create sedena/${ID}`, "update 2", "close 2"]);
+    expect(github.calls).toEqual([`push sedena/${ID}`, `find sedena/${ID}`, `create sedena/${ID}`, "update 1", `push sedena/${ID}`, `find sedena/${ID}`, "update 1", "update 1", "close 1"]);
   });
 
   it("counts a failing Tirion run as a rejected attempt", async () => {

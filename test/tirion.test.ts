@@ -26,10 +26,14 @@ function fakeTirion(edit: (cwd: string) => void, exitCode = 0): { exec: Exec; ca
 const clock = (...times: number[]) => () => times.shift() ?? 0;
 
 describe("tirionArgs", () => {
-  it("runs headless in cwd, reads the prompt from stdin, and picks the model with --build-base-model", () => {
-    expect(tirionArgs({ cwd: "/w", model: "claude-opus-5-5" })).toEqual([
+  it("runs headless in cwd, reads the prompt from stdin, and picks the provider and model", () => {
+    expect(tirionArgs({ cwd: "/w", model: "gemini-2.5-flash", providerProfile: "google" })).toEqual([
       "--cd", "/w", "--prompt", "-", "--mode", "build", "--access", "workspace", "--quiet",
-      "--build-base-model", "claude-opus-5-5"
+      "--build-provider-profile", "google", "--build-base-model", "gemini-2.5-flash"
+    ]);
+    expect(tirionArgs({ cwd: "/w", model: "google:gemini-2.5-flash" })).toEqual([
+      "--cd", "/w", "--prompt", "-", "--mode", "build", "--access", "workspace", "--quiet",
+      "--build-provider-profile", "google", "--build-base-model", "gemini-2.5-flash"
     ]);
   });
 

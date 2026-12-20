@@ -3,7 +3,7 @@
  *
  * The command (prompt on stdin, so length and quoting never matter):
  *
- *     tirion --cd <cwd> --prompt - --mode build|plan --access workspace --quiet [--build-base-model <model>]
+ *     tirion --cd <cwd> --prompt - --mode build|plan --access workspace --quiet [--build-provider-profile <provider>] [--build-base-model <model>]
  *
  * Plan mode is read-only: the Investigator uses it to get an answer (stdout) without edits.
  *
@@ -20,6 +20,8 @@ export interface RunTirionOptions {
   readonly prompt: string;
   /** Model for the Build role, passed as --build-base-model (build mode only). Absent: Tirion's configured default. */
   readonly model?: string;
+  /** Saved provider profile for Build, passed as --build-provider-profile (build mode only). */
+  readonly providerProfile?: string;
   /** "build" (default) edits files; "plan" is read-only and only answers. */
   readonly mode?: "build" | "plan";
 }
@@ -40,15 +42,22 @@ export interface TirionDeps {
   readonly bin?: string;
 }
 
-export function tirionArgs(options: Pick<RunTirionOptions, "cwd" | "model" | "mode">): string[] {
+export function tirionArgs(options: Pick<RunTirionOptions, "cwd" | "model" | "providerProfile" | "mode">): string[] {
   const mode = options.mode ?? "build";
+  let providerProfile = options.providerProfile;
+  let model = options.model;
+  if (model && /^(?:google|gemini):/i.test(model)) {
+    providerProfile ??= "google";
+    model = model.slice(model.indexOf(":") + 1);
+  }
   return [
     "--cd", options.cwd,
     "--prompt", "-",
     "--mode", mode,
     "--access", "workspace",
     "--quiet",
-    ...(options.model && mode === "build" ? ["--build-base-model", options.model] : [])
+    ...(providerProfile && mode === "build" ? ["--build-provider-profile", providerProfile] : []),
+    ...(model && mode === "build" ? ["--build-base-model", model] : [])
   ];
 }
 
@@ -74,7 +83,9 @@ export async function runTirion(options: RunTirionOptions, deps: TirionDeps = {}
 
   const startCommit = await execOk(exec, "git", ["rev-parse", "--verify", "HEAD^{commit}"], { cwd: options.cwd });
   const started = now();
-  const run = await exec(bin, tirionArgs(options), { cwd: options.cwd, input: options.prompt });
+  const rawArgs = tirionArgs(options);
+  const [command, args] = /\.[cm]?[jt]s$/i.test(bin) ? [process.execPath, [bin, ...rawArgs]] : [bin, rawArgs];
+  const run = await exec(command, args, { cwd: options.cwd, input: options.prompt });
   const durationMs = now() - started;
   const diff = await diffSince(exec, options.cwd, startCommit);
   return { exitCode: run.exitCode, diff, output: run.stdout, durationMs };

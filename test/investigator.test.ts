@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { createProviderFromModel } from "@future-agi/omega-core";
 import { functionModel } from "@future-agi/omega-core/testing";
 import type { RunTirionOptions, TirionResult } from "../src/tools/tirion.ts";
 import { omegaInvestigator, parseDiagnosis, tirionInvestigator } from "../src/workflow/investigator.ts";
@@ -48,5 +49,10 @@ describe("omegaInvestigator", () => {
     const result = await omegaInvestigator(model)("Error: TypeError", "/app");
     expect(result).toMatchObject({ diagnosis: D, via: "omega" });
     expect(JSON.stringify(model.requests[0]!.messages)).toContain("Structured output contract");
+  });
+
+  it("builds a Google Gemini provider from google:<model> with GEMINI_API_KEY", () => {
+    const provider = createProviderFromModel("google:gemini-2.5-flash", { env: { GEMINI_API_KEY: "test-key" } });
+    expect(provider.id).toBe("google:gemini-2.5-flash");
   });
 });

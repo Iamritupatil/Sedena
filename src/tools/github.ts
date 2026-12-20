@@ -6,6 +6,8 @@ export interface GitHubOptions {
   readonly token: string;
   /** owner/name */
   readonly repo: string;
+  readonly apiBaseUrl?: string;
+  readonly gitRemoteUrl?: string;
   readonly fetch?: Fetch;
   readonly exec?: Exec;
 }
@@ -36,7 +38,8 @@ export class GitHubClient {
   }
 
   private async api<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const res = await this.fetch(`https://api.github.com${path}`, {
+    const base = (this.options.apiBaseUrl ?? process.env["GITHUB_API_URL"] ?? "https://api.github.com").replace(/\/+$/, "");
+    const res = await this.fetch(`${base}${path}`, {
       method,
       headers: {
         authorization: `Bearer ${this.options.token}`,
@@ -58,7 +61,8 @@ export class GitHubClient {
    */
   async pushBranch(cwd: string, branch: string): Promise<void> {
     const basic = Buffer.from(`x-access-token:${this.options.token}`).toString("base64");
-    await execOk(this.exec, "git", ["push", "--force", `https://github.com/${this.options.repo}.git`, `HEAD:refs/heads/${branch}`], {
+    const remote = this.options.gitRemoteUrl ?? process.env["GITHUB_GIT_REMOTE"] ?? `https://github.com/${this.options.repo}.git`;
+    await execOk(this.exec, "git", ["push", "--force", remote, `HEAD:refs/heads/${branch}`], {
       cwd,
       env: {
         GIT_TERMINAL_PROMPT: "0",

@@ -12,12 +12,14 @@ export interface Config {
   readonly sonarOrg: string;
   readonly sonarProjectKey: string;
   readonly sonarHost: string;
-  /** vendor:model, e.g. anthropic:claude-haiku-4-5. Absent: no direct model API. */
+  /** vendor:model, e.g. google:gemini-2.5-flash. Absent: no direct model API. */
   readonly omegaModel?: string;
-  /** "omega" when OMEGA_MODEL and its vendor's key (<VENDOR>_API_KEY) are set, else "tirion" (plan mode). */
+  /** "omega" when OMEGA_MODEL and its vendor's key are set, else "tirion" (plan mode). */
   readonly investigator: "omega" | "tirion";
   /** Absent: Tirion's configured default. */
   readonly tirionModel?: string;
+  /** Tirion saved provider profile for Build (e.g. "google"). Defaults to "google" for Gemini models. */
+  readonly tirionProvider?: string;
   readonly telegramBotToken?: string;
   readonly telegramChatId?: string;
   readonly nightBudgetUsd: number;
@@ -26,10 +28,19 @@ export interface Config {
 
 type Env = Readonly<Record<string, string | undefined>>;
 
-/** The env var holding the key for a vendor:model id, e.g. anthropic:x -> ANTHROPIC_API_KEY (claude: is anthropic). */
+/**
+ * The env var names holding the API key for a vendor:model id, primary first.
+ * Matches @future-agi/omega-core's MODEL_VENDOR_ROUTES: google/gemini accept GEMINI_API_KEY then GOOGLE_API_KEY.
+ */
+export function modelKeyVars(model: string): string[] {
+  const vendor = model.slice(0, Math.max(0, model.indexOf(":"))).toLowerCase();
+  if (vendor === "google" || vendor === "gemini") return ["GEMINI_API_KEY", "GOOGLE_API_KEY"];
+  if (vendor === "claude" || vendor === "anthropic") return ["ANTHROPIC_API_KEY"];
+  return [`${vendor.toUpperCase().replace(/[^A-Z0-9]/g, "_")}_API_KEY`];
+}
+
 export function modelKeyVar(model: string): string {
-  const vendor = model.slice(0, model.indexOf(":")).toLowerCase();
-  return `${(vendor === "claude" ? "anthropic" : vendor).toUpperCase().replace(/[^A-Z0-9]/g, "_")}_API_KEY`;
+  return modelKeyVars(model)[0]!;
 }
 
 export function loadConfig(env: Env = process.env): Config {
@@ -59,7 +70,10 @@ export function loadConfig(env: Env = process.env): Config {
 
   const omegaModel = value("OMEGA_MODEL");
   if (omegaModel && !omegaModel.includes(":")) problems.push(`OMEGA_MODEL must be vendor:model, got "${omegaModel}"`);
-  const investigator = omegaModel?.includes(":") && value(modelKeyVar(omegaModel)) ? "omega" : "tirion";
+  const investigator = omegaModel?.includes(":") && modelKeyVars(omegaModel).some((k) => Boolean(value(k))) ? "omega" : "tirion";
+
+  const tirionModel = value("TIRION_MODEL");
+  const tirionProvider = value("TIRION_PROVIDER") ?? (tirionModel && /^(?:google:|gemini[:\-])/i.test(tirionModel) ? "google" : undefined);
 
   const sonarHost = value("SONAR_HOST") ?? "https://sonarcloud.io";
   if (!/^https?:\/\//.test(sonarHost)) problems.push(`SONAR_HOST must be an http(s) URL, got "${sonarHost}"`);
@@ -74,7 +88,8 @@ export function loadConfig(env: Env = process.env): Config {
     sonarHost: sonarHost.replace(/\/+$/, ""),
     ...(omegaModel ? { omegaModel } : {}),
     investigator,
-    ...(value("TIRION_MODEL") ? { tirionModel: value("TIRION_MODEL") } : {}),
+    ...(tirionModel ? { tirionModel } : {}),
+    ...(tirionProvider ? { tirionProvider } : {}),
     ...(value("TELEGRAM_BOT_TOKEN") ? { telegramBotToken: value("TELEGRAM_BOT_TOKEN") } : {}),
     ...(value("TELEGRAM_CHAT_ID") ? { telegramChatId: value("TELEGRAM_CHAT_ID") } : {}),
     nightBudgetUsd: number("NIGHT_BUDGET_USD", 3, (n) => Number.isFinite(n) && n > 0, "a positive number of dollars"),

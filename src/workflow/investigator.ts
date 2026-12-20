@@ -6,7 +6,7 @@
  * - `tirionInvestigator`: Tirion headless in read-only plan mode through `runTirion`, its answer parsed here.
  *   Used when no model key is configured.
  */
-import { agent, createOmega, type JsonObject, type ModelProvider } from "@future-agi/omega-core";
+import { agent, createOmega, type JsonObject, type ModelProvider, type ModelUsage } from "@future-agi/omega-core";
 import type { RunTirionOptions, TirionResult } from "../tools/tirion.ts";
 
 export interface Diagnosis {
@@ -19,7 +19,8 @@ export interface Diagnosis {
 export interface Investigation {
   readonly diagnosis: Diagnosis;
   readonly via: "omega" | "tirion";
-  readonly usage?: unknown;
+  readonly model?: string;
+  readonly usage?: ModelUsage | null;
 }
 
 /** Asks for a diagnosis. `appDir` is the app folder the paths are relative to. */
@@ -81,7 +82,7 @@ export function omegaInvestigator(model: ModelProvider): Investigator {
   const app = createOmega({ providers: [model], agents: [investigator] });
   return async (prompt) => {
     const answer = await app.runJson<Diagnosis>("investigator", prompt, { output: DIAGNOSIS_SCHEMA, maxRepairs: 1 });
-    return { diagnosis: parseDiagnosis(JSON.stringify(answer.value)), via: "omega", usage: answer.usage ?? null };
+    return { diagnosis: parseDiagnosis(JSON.stringify(answer.value)), via: "omega", model: model.id, usage: answer.usage ?? null };
   };
 }
 

@@ -23,6 +23,7 @@ import {
   toolStep,
   type JsonObject
 } from "@future-agi/omega-core";
+import { parseTirionCost, recordCost } from "../cost/meter.ts";
 import type { ItemRecord, Ledger, RunLog } from "../ledger/ledger.ts";
 import { scrub } from "../safety/scrub.ts";
 import { execOk, execProcess, type Exec } from "../tools/exec.ts";
@@ -46,6 +47,7 @@ export interface ItemDeps {
   readonly github: Pick<GitHubClient, "pushBranch" | "findPullRequest" | "createPullRequest" | "updatePullRequestBody" | "closePullRequest" | "defaultBranch">;
   readonly runTirion: (options: RunTirionOptions) => Promise<TirionResult>;
   readonly tirionModel?: string;
+  readonly tirionProvider?: string;
   readonly runTests: (dir: string, testFile?: string) => Promise<TestRun>;
   readonly gate?: GateOptions;
   readonly exec?: Exec;
@@ -246,7 +248,7 @@ function itemTools(deps: ItemDeps) {
         if (!current) throw new Error(`no ledger item ${itemId}`);
         if (current.stepsDone.includes(name)) return { step: name, alreadyDone: true };
         const item = await ledger.update(itemId, () => ({ state }));
-        await log.append({ event: "step.started", id: itemId, step: name });
+        await log.append({ event: "step.started", id: itemId, step: name, pid: process.pid });
         try {
           const evidence = await work(item);
           const reasons = evidence.reasons ?? [];
@@ -254,14 +256,14 @@ function itemTools(deps: ItemDeps) {
           if (reasons.length > 0) {
             const at = (deps.now?.() ?? new Date()).toISOString();
             await ledger.update(itemId, (i) => ({ rejections: [...(i.rejections ?? []), { step: name, reasons: reasons.map(scrub), at }] }));
-            await log.append({ event: "rejected", id: itemId, step: name, reasons });
+            await log.append({ event: "rejected", id: itemId, step: name, pid: process.pid, reasons });
           }
-          await log.append({ event: "step.finished", id: itemId, step: name, skipped: evidence.skipped ?? null, outcome: evidence.outcome ?? null });
+          await log.append({ event: "step.finished", id: itemId, step: name, pid: process.pid, skipped: evidence.skipped ?? null, outcome: evidence.outcome ?? null });
           return { step: name, skipped: evidence.skipped ?? null, reasons };
         } catch (err) {
           const message = scrub((err as Error).message);
           await ledger.update(itemId, (i) => ({ state: "failed", evidence: { ...i.evidence, [`${name}_error`]: message } }));
-          await log.append({ event: "step.failed", id: itemId, step: name, error: message });
+          await log.append({ event: "step.failed", id: itemId, step: name, pid: process.pid, error: message });
           throw err;
         }
       }
@@ -287,7 +289,12 @@ function itemTools(deps: ItemDeps) {
       .filter((l): l is Diagnosis["lines"][number] => l.file !== undefined && files.includes(l.file));
     const diagnosis: Diagnosis = { cause: scrub(raw.cause), files, lines };
     const sonar = await lookupIssue(deps.sonar, lines.map((l) => ({ file: l.file, fromLine: l.start, toLine: l.end })), deps.now);
-    return { diagnosis, sonar, via: answer.via, usage: (answer.usage ?? null) as JsonObject | null };
+    const cost = await recordCost(
+      ledger.runsDir,
+      { who: "investigator", itemId: item.id, ...(answer.model ? { model: answer.model } : {}), usage: answer.usage },
+      { ledger, log, ...(deps.now ? { now: deps.now } : {}) }
+    );
+    return { diagnosis, sonar, via: answer.via, usage: (answer.usage ?? null) as JsonObject | null, costUsd: cost.usd };
   });
 
   const fix = (n: number) =>
@@ -304,8 +311,19 @@ function itemTools(deps: ItemDeps) {
 
       const testFile = testFileFor(item.id);
       const prompt = fixPrompt(item, found, testFile, n > 1 ? attemptReasons(item, n - 1) : []);
-      const tirion = await deps.runTirion({ cwd: worktreeApp, prompt, ...(deps.tirionModel ? { model: deps.tirionModel } : {}) });
-      const evidence: FixEvidence & { attempt: number } = { attempt: n, branch, worktree: wt.path, worktreeApp, appPath, base: wt.base, tirionOutput: tail(tirion.output), durationMs: tirion.durationMs };
+      const tirion = await deps.runTirion({
+        cwd: worktreeApp,
+        prompt,
+        ...(deps.tirionModel ? { model: deps.tirionModel } : {}),
+        ...(deps.tirionProvider ? { providerProfile: deps.tirionProvider } : {})
+      });
+      const parsedCost = parseTirionCost(tirion.output);
+      const cost = await recordCost(
+        ledger.runsDir,
+        { who: "fixer", itemId: item.id, ...(deps.tirionModel ? { model: deps.tirionModel } : {}), ...(parsedCost !== undefined ? { costUsd: parsedCost } : {}) },
+        { ledger, log, ...(deps.now ? { now: deps.now } : {}) }
+      );
+      const evidence: FixEvidence & { attempt: number; costUsd: number } = { attempt: n, branch, worktree: wt.path, worktreeApp, appPath, base: wt.base, tirionOutput: tail(tirion.output), durationMs: tirion.durationMs, costUsd: cost.usd };
       if (tirion.exitCode !== 0) return { ...evidence, reasons: [`Tirion exited ${tirion.exitCode} after ${Math.round(tirion.durationMs / 1000)} s`] };
 
       await commitAll(exec, wt.path, `fix: ${diagnosis(found)} (sedena ${item.id}, attempt ${n})`.slice(0, 200));
@@ -419,9 +437,22 @@ export async function runItem(itemId: string, deps: ItemDeps): Promise<{ status:
     maxCheckpoints: Infinity
   });
   const app = createOmega({ tools: itemTools(deps) });
-  await deps.log.append({ event: "workflow.started", id: itemId, kind: item.kind });
+  const latest = await app.getWorkflowState(itemId, { checkpointer });
+  if (latest?.status === "running") {
+    await deps.log.append({
+      event: "workflow.resumed",
+      id: itemId,
+      kind: item.kind,
+      pid: process.pid,
+      checkpointId: latest.checkpointId,
+      next: latest.nextNodeIds,
+      stepsDone: item.stepsDone
+    });
+  } else {
+    await deps.log.append({ event: "workflow.started", id: itemId, kind: item.kind, pid: process.pid });
+  }
   const output = await app.runWorkflow(itemWorkflow(item), {}, { threadId: itemId, checkpointer });
   const after = await deps.ledger.get(itemId);
-  await deps.log.append({ event: "workflow.finished", id: itemId, status: output.status, state: after?.state });
+  await deps.log.append({ event: "workflow.finished", id: itemId, pid: process.pid, status: output.status, state: after?.state });
   return { status: output.status, state: after?.state ?? "unknown" };
 }

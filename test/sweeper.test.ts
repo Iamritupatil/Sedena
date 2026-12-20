@@ -117,7 +117,7 @@ describe("Sweeper end to end", () => {
 
   it("leaves sweep items waiting when the night's budget is used up", async () => {
     let calls = 0;
-    const w = world(["fix"], () => ++calls <= 1);
+    const w = world(["fix"], () => ++calls <= 2);
     await openIncident(w.ledger);
     w.runner.enqueue(ID);
     await w.runner.idle();
