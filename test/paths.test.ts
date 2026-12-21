@@ -1,6 +1,6 @@
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, parse, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { costsFile } from "../src/cost/meter.ts";
 import { Ledger, RunLog } from "../src/ledger/ledger.ts";
@@ -30,16 +30,32 @@ describe("safety/paths", () => {
     expect(() => resolveWithin("   ", "ok.json")).toThrow(/non-empty/);
   });
 
-  it("validates root directories outside cwd while rejecting null bytes and empty strings", () => {
+  it("validates root directories outside cwd while rejecting traversal, roots, system dirs, null bytes, and empty strings", () => {
     expect(resolveRootDir(tmpdir())).toBe(resolve(tmpdir()));
+    expect(resolveRootDir(join(tmpdir(), "sedena-tmp-runs"))).toBe(resolve(join(tmpdir(), "sedena-tmp-runs")));
     expect(resolveRootDir("runs")).toBe(resolve("runs"));
+    expect(resolveRootDir(join(process.cwd(), "runs"))).toBe(resolve("runs"));
     if (process.platform === "win32") {
       expect(resolveRootDir("E:\\sedena-6h-backup")).toBe(resolve("E:\\sedena-6h-backup"));
     } else {
       expect(resolveRootDir("/tmp/sedena-6h-backup")).toBe(resolve("/tmp/sedena-6h-backup"));
     }
+
+    expect(() => resolveRootDir("../runs")).toThrow(/\.\./);
+    expect(() => resolveRootDir("runs/../other")).toThrow(/\.\./);
+    expect(() => resolveRootDir(parse(tmpdir()).root)).toThrow(/filesystem root/);
     expect(() => resolveRootDir("runs\0evil")).toThrow(/null byte/);
     expect(() => resolveRootDir("")).toThrow(/non-empty/);
+    expect(() => resolveRootDir("   ")).toThrow(/non-empty/);
+
+    if (process.platform === "win32") {
+      const winDir = process.env["SystemRoot"] ?? "C:\\Windows";
+      expect(() => resolveRootDir(join(winDir, "Temp", "sedena"))).toThrow(/system directory/);
+      expect(() => resolveRootDir(winDir.toLowerCase())).toThrow(/system directory/);
+    } else {
+      expect(() => resolveRootDir("/etc/sedena")).toThrow(/system directory/);
+      expect(() => resolveRootDir("/proc/self")).toThrow(/system directory/);
+    }
   });
 
   it("validates single filename segments and verified directory entries", () => {

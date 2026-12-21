@@ -2,7 +2,8 @@
  * Safe path resolution helpers: rejects null bytes, normalizes with path.resolve,
  * and guarantees child segments stay within their base directory.
  */
-import { basename, dirname, isAbsolute, posix, relative, resolve, win32 } from "node:path";
+import { tmpdir } from "node:os";
+import { basename, dirname, isAbsolute, parse, posix, relative, resolve, win32 } from "node:path";
 
 function assertNoNullBytes(value: string, label: string): void {
   if (value.includes("\0")) {
@@ -26,20 +27,63 @@ export function safeBasename(name: string): string {
   return name;
 }
 
-/** Validates a root directory (e.g. --runs-dir) against null bytes and resolves it cleanly. */
-export function resolveRootDir(dir: string): string {
-  if (typeof dir !== "string" || dir.trim().length === 0) {
+function isSensitiveSystemDir(resolved: string): boolean {
+  if (process.platform === "win32") {
+    const lower = resolved.toLowerCase();
+    const systemDirs = new Set<string>();
+    for (const envVar of ["SystemRoot", "WINDIR"]) {
+      const val = process.env[envVar]?.trim();
+      if (val) systemDirs.add(resolve(val).toLowerCase());
+    }
+    const driveRoot = parse(resolved).root.toLowerCase();
+    if (driveRoot) systemDirs.add(`${driveRoot}windows`);
+    for (const sys of systemDirs) {
+      if (lower === sys || lower.startsWith(`${sys}\\`) || lower.startsWith(`${sys}/`)) {
+        return true;
+      }
+    }
+    return false;
+  }
+  const posixSystemDirs = ["/etc", "/proc", "/sys", "/dev", "/boot"];
+  return posixSystemDirs.some((sys) => resolved === sys || resolved.startsWith(`${sys}/`));
+}
+
+/** Validates a root directory (e.g. --runs-dir) against null bytes, traversal, roots, and OS system dirs. */
+export function resolveRootDir(rawDir: string): string {
+  if (typeof rawDir !== "string" || rawDir.trim().length === 0) {
     throw new Error("directory path must be a non-empty string");
   }
-  assertNoNullBytes(dir, "directory path");
-  const resolved = resolve(dir);
-  assertNoNullBytes(resolved, "directory path");
-  const parent = dirname(resolved);
-  const name = basename(resolved);
-  if (name && resolved !== parent) {
-    return resolveWithin(parent, name);
+  assertNoNullBytes(rawDir, "directory path");
+  if (rawDir.split(/[\\/]+/).some((segment) => segment === "..")) {
+    throw new Error(`directory path must not contain '..' segments: ${rawDir}`);
   }
-  return resolved;
+
+  if (!isAnyAbsolute(rawDir)) {
+    return resolveWithin(process.cwd(), rawDir);
+  }
+
+  const resolved = resolve(rawDir);
+  assertNoNullBytes(resolved, "directory path");
+  if (resolved === parse(resolved).root) {
+    throw new Error(`directory path cannot be a filesystem root: ${resolved}`);
+  }
+  if (isSensitiveSystemDir(resolved)) {
+    throw new Error(`directory path cannot point inside an OS system directory: ${resolved}`);
+  }
+
+  const cwd = resolve(process.cwd());
+  const relCwd = relative(cwd, resolved);
+  if (relCwd === "" || (!relCwd.startsWith("..") && !isAbsolute(relCwd))) {
+    return resolveWithin(cwd, relCwd === "" ? "." : relCwd);
+  }
+
+  const tmp = resolve(tmpdir());
+  const relTmp = relative(tmp, resolved);
+  if (relTmp === "" || (!relTmp.startsWith("..") && !isAbsolute(relTmp))) {
+    return resolveWithin(tmp, relTmp === "" ? "." : relTmp);
+  }
+
+  return resolveWithin(dirname(resolved), safeBasename(basename(resolved)));
 }
 
 /** Resolves `segments` inside `baseDir`, rejecting null bytes, absolute segments, and traversal outside `baseDir`. */
