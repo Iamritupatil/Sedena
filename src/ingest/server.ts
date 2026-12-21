@@ -4,11 +4,19 @@ import { readdir, stat } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { collectCourtStatus, COURT_CSS, renderDashboardHtml, renderEdictHtml } from "../report/court.ts";
+import {
+  handleApproveVerified,
+  handleCustomOrder,
+  handleFixAll,
+  handleLeaveWaiting,
+  isLocalhostRequest,
+  type ActionResponse,
+  type CourtActionDeps
+} from "../report/court-actions.ts";
+import { collectCourtStatus, COURT_CSS, renderCourtroomHtml, renderEdictHtml } from "../report/court.ts";
 import type { ErrorReport } from "../watcher/watcher.ts";
 
-export interface CourtOptions {
-  readonly runsDir: string;
+export interface CourtOptions extends CourtActionDeps {
   readonly budgetUsd?: number;
   readonly courtAssetsDir?: string;
 }
@@ -202,6 +210,88 @@ export function validateReport(body: unknown): { ok: true; report: ErrorReport }
   };
 }
 
+function readJsonBody(
+  req: IncomingMessage,
+  options: { readonly allowEmpty: boolean }
+): Promise<{ readonly ok: true; readonly value: Record<string, unknown> } | { readonly ok: false; readonly status: number; readonly error: string }> {
+  return new Promise((resolvePromise) => {
+    const chunks: Buffer[] = [];
+    let size = 0;
+    let tooBig = false;
+    req.on("data", (chunk: Buffer) => {
+      size += chunk.length;
+      if (size > MAX_BODY) tooBig = true;
+      else chunks.push(chunk);
+    });
+    req.on("end", () => {
+      if (tooBig) {
+        resolvePromise({ ok: false, status: 413, error: `body over ${MAX_BODY} bytes` });
+        return;
+      }
+      const raw = Buffer.concat(chunks).toString("utf8").trim();
+      if (!raw) {
+        if (options.allowEmpty) resolvePromise({ ok: true, value: {} });
+        else resolvePromise({ ok: false, status: 400, error: "body must be a JSON object" });
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw) as unknown;
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          resolvePromise({ ok: false, status: 400, error: "body must be a JSON object" });
+          return;
+        }
+        resolvePromise({ ok: true, value: parsed as Record<string, unknown> });
+      } catch {
+        resolvePromise({ ok: false, status: 400, error: "body is not valid JSON" });
+      }
+    });
+  });
+}
+
+async function handleCourtPost(
+  path: string,
+  req: IncomingMessage,
+  res: ServerResponse,
+  court: CourtOptions,
+  onError: (err: unknown) => void
+): Promise<void> {
+  const replyJson = (status: number, body: unknown) => {
+    res.writeHead(status, { "content-type": "application/json", "cache-control": "no-store" }).end(JSON.stringify(body));
+  };
+  if (!isLocalhostRequest(req)) {
+    replyJson(403, { ok: false, error: "court actions are localhost-only" });
+    return;
+  }
+  if (req.method !== "POST") {
+    replyJson(405, { ok: false, error: "use POST" });
+    return;
+  }
+  const parsed = await readJsonBody(req, { allowEmpty: path !== "/api/court/order" });
+  if (!parsed.ok) {
+    replyJson(parsed.status, { ok: false, error: parsed.error });
+    return;
+  }
+  try {
+    let result: ActionResponse;
+    if (path === "/api/court/fix-all") {
+      result = await handleFixAll(court);
+    } else if (path === "/api/court/approve-verified") {
+      result = await handleApproveVerified(court, parsed.value as { readonly recheckGate?: boolean; readonly itemIds?: readonly string[] });
+    } else if (path === "/api/court/leave") {
+      result = await handleLeaveWaiting(court, parsed.value as { readonly itemIds?: readonly string[] });
+    } else if (path === "/api/court/order") {
+      result = await handleCustomOrder(court, parsed.value as { readonly order?: unknown });
+    } else {
+      replyJson(404, { ok: false, error: "not found" });
+      return;
+    }
+    replyJson(result.status, result.body);
+  } catch (err) {
+    onError(err);
+    replyJson(500, { ok: false, error: "court action failed" });
+  }
+}
+
 export function createIngestServer(
   handle: (report: ErrorReport) => Promise<unknown>,
   onError: (err: unknown) => void = () => {},
@@ -229,7 +319,7 @@ export function createIngestServer(
         });
         return;
       }
-      if (path === "/") return replyText(200, "text/html; charset=utf-8", renderDashboardHtml());
+      if (path === "/court") return replyText(200, "text/html; charset=utf-8", renderCourtroomHtml());
       if (path === "/court.css") return replyText(200, "text/css; charset=utf-8", COURT_CSS);
       if (path === "/sedena-mark.png") {
         void serveStaticFile(req, res, SEDENA_MARK_PATH, "image/png", onError).catch((err) => {
@@ -247,7 +337,7 @@ export function createIngestServer(
           });
         return;
       }
-      if (path === "/report") {
+      if (path === "/" || path === "/report") {
         const date = parsed.searchParams.get("date") ?? undefined;
         void renderEdictHtml(court.runsDir, { ...(court.budgetUsd !== undefined ? { budgetUsd: court.budgetUsd } : {}), ...(date ? { date } : {}) })
           .then((html) => replyText(200, "text/html; charset=utf-8", html))
@@ -257,6 +347,11 @@ export function createIngestServer(
           });
         return;
       }
+    }
+
+    if (court && path.startsWith("/api/court/")) {
+      void handleCourtPost(path, req, res, court, onError);
+      return;
     }
 
     if (path !== "/ingest") return reply(404, { error: "not found" });

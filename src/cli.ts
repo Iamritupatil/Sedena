@@ -145,7 +145,15 @@ async function start(): Promise<void> {
       console.log(result.kind === "opened" ? `sedena: new incident ${result.id}` : `sedena: repeat of ${result.id} (x${result.count})`);
     },
     (err) => console.error(`sedena: watcher error: ${scrub(String(err))}`),
-    { runsDir, budgetUsd: config.nightBudgetUsd }
+    {
+      runsDir,
+      budgetUsd: config.nightBudgetUsd,
+      enqueue,
+      github: deps.github,
+      sonar,
+      ...(deps.gate ? { gate: deps.gate } : {}),
+      log
+    }
   );
 
   await log.append({ event: "sedena.started", pid: process.pid, watched: config.watchedRepoDir, ingestPort: config.ingestPort });
@@ -174,7 +182,7 @@ async function start(): Promise<void> {
   console.log(`sedena: watching ${config.watchedRepoDir}`);
   console.log(`sedena: investigator: ${config.investigator === "omega" ? `Omega agent on ${config.omegaModel}` : "Tirion headless, plan mode (no model key configured)"}`);
   console.log(`sedena: POST http://localhost:${config.ingestPort}/ingest (set SEDENA_INGEST_URL=http://localhost:${config.ingestPort} in the shop)`);
-  console.log(`sedena: court dashboard http://localhost:${config.ingestPort}/ (report at /report)`);
+  console.log(`sedena: morning report http://localhost:${config.ingestPort}/ (courtroom at /court)`);
   console.log(`sedena: ledger and run log in ${runsDir}`);
 
   // Items left unfinished (or waiting) by an earlier process continue from their last Omega checkpoint.

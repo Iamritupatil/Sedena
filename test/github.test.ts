@@ -51,6 +51,24 @@ describe("GitHubClient", () => {
     expect(reqs[1]).toMatchObject({ method: "PATCH", url: "https://api.github.com/repos/o/shop/pulls/9", body: { body: "B2" } });
   });
 
+  it("merges a pull request and throws when GitHub refuses", async () => {
+    const { fetch, reqs } = fakeFetch(() => ({ merged: true, sha: "deadbeef", message: "Pull Request successfully merged" }));
+    const gh = new GitHubClient({ token: "t", repo: "o/shop", fetch });
+    expect(await gh.mergePullRequest(9, { mergeMethod: "squash", commitTitle: "fix: cart" })).toEqual({
+      merged: true,
+      sha: "deadbeef",
+      message: "Pull Request successfully merged"
+    });
+    expect(reqs[0]).toMatchObject({
+      method: "PUT",
+      url: "https://api.github.com/repos/o/shop/pulls/9/merge",
+      body: { merge_method: "squash", commit_title: "fix: cart" }
+    });
+
+    const refuseFetch = (async () => new Response("not mergeable", { status: 405 })) as Fetch;
+    await expect(new GitHubClient({ token: "t", repo: "o/shop", fetch: refuseFetch }).mergePullRequest(9)).rejects.toThrow(/answered 405/);
+  });
+
   it("pushes HEAD to the branch with the token in git's environment, never in the arguments", async () => {
     const calls: Array<{ args: readonly string[]; options: ExecOptions }> = [];
     const exec: Exec = async (_c, args, options) => {
