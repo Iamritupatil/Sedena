@@ -10,7 +10,7 @@ refundsRouter.post("/refunds", (req, res) => {
   const sku: unknown = req.body?.sku;
   const order = orders[orderId];
   if (!order) {
-    new HttpError(404, "order not found");
+    throw new HttpError(404, "order not found");
   }
   if (order.status !== "paid" && order.status !== "partially_refunded") {
     throw new HttpError(409, `order is ${order.status}, not refundable`);
