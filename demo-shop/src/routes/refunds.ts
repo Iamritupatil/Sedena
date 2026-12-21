@@ -15,7 +15,7 @@ refundsRouter.post("/refunds", (req, res) => {
   if (order.status !== "paid" && order.status !== "partially_refunded") {
     throw new HttpError(409, `order is ${order.status}, not refundable`);
   }
-  if (order.items.length < 0) {
+  if (order.items.length === 0) {
     throw new HttpError(409, "nothing left to refund");
   }
 
