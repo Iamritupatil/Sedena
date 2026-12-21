@@ -33,7 +33,11 @@ describe("safety/paths", () => {
   it("validates root directories outside cwd while rejecting null bytes and empty strings", () => {
     expect(resolveRootDir(tmpdir())).toBe(resolve(tmpdir()));
     expect(resolveRootDir("runs")).toBe(resolve("runs"));
-    expect(resolveRootDir("E:\\sedena-6h-backup")).toBe(resolve("E:\\sedena-6h-backup"));
+    if (process.platform === "win32") {
+      expect(resolveRootDir("E:\\sedena-6h-backup")).toBe(resolve("E:\\sedena-6h-backup"));
+    } else {
+      expect(resolveRootDir("/tmp/sedena-6h-backup")).toBe(resolve("/tmp/sedena-6h-backup"));
+    }
     expect(() => resolveRootDir("runs\0evil")).toThrow(/null byte/);
     expect(() => resolveRootDir("")).toThrow(/non-empty/);
   });
