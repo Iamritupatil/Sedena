@@ -3,8 +3,8 @@
  * the same day's morning report twice.
  */
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import type { RunLog } from "../ledger/ledger.ts";
+import { resolveRootDir, resolveWithin } from "../safety/paths.ts";
 import { scrub } from "../safety/scrub.ts";
 import type { Fetch } from "../tools/sonar.ts";
 
@@ -26,7 +26,7 @@ export type TelegramSendResult =
   | { readonly status: "already_sent"; readonly sentAt: string }
   | { readonly status: "not_checked"; readonly reason: string };
 
-export const reportStateFile = (runsDir: string) => join(runsDir, "report-state.json");
+export const reportStateFile = (runsDir: string) => resolveWithin(resolveRootDir(runsDir), "report-state.json");
 
 async function readState(runsDir: string): Promise<Record<string, SentRecord>> {
   try {
@@ -38,9 +38,10 @@ async function readState(runsDir: string): Promise<Record<string, SentRecord>> {
 }
 
 async function writeState(runsDir: string, state: Record<string, SentRecord>): Promise<void> {
-  await mkdir(runsDir, { recursive: true });
-  const file = reportStateFile(runsDir);
-  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  const safeRunsDir = resolveRootDir(runsDir);
+  await mkdir(safeRunsDir, { recursive: true });
+  const file = resolveWithin(safeRunsDir, "report-state.json");
+  const tmp = resolveWithin(safeRunsDir, `report-state.json.${process.pid}.${Date.now()}.tmp`);
   await writeFile(tmp, `${JSON.stringify(state, null, 2)}\n`);
   await rename(tmp, file);
 }

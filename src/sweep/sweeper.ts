@@ -16,6 +16,12 @@ export interface SweepDeps {
   readonly now?: () => Date;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return end === value.length ? value : value.slice(0, end);
+}
+
 /** Creates one sweep item per sibling issue not seen before. Returns the new item ids (none when nothing qualifies). */
 export async function queueSiblings(incidentId: string, deps: SweepDeps): Promise<string[]> {
   const { ledger, log } = deps;
@@ -44,7 +50,7 @@ export async function queueSiblings(incidentId: string, deps: SweepDeps): Promis
   }
   let n = items.filter((i) => i.parentId === incidentId).length;
   const now = (deps.now ?? (() => new Date()))();
-  const prefix = deps.appPath ? `${deps.appPath.replace(/\/+$/, "")}/` : "";
+  const prefix = deps.appPath ? `${stripTrailingSlashes(deps.appPath)}/` : "";
   const scoped = Boolean(prefix) && found.file.startsWith(prefix);
   const created: string[] = [];
   for (const issue of issues) {

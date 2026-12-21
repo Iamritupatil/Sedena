@@ -11,7 +11,6 @@
  * runs/spike-progress.log first, so the kill test can tell when step 3 is in flight.
  */
 import { appendFile, mkdir } from "node:fs/promises";
-import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   FileWorkflowRunStore,
@@ -26,6 +25,7 @@ import {
   type AgentWorkflowStreamEvent,
   type WorkflowThreadStateSnapshot
 } from "@future-agi/omega-core";
+import { resolveRootDir, resolveWithin } from "../safety/paths.ts";
 
 export const STEP_IDS = ["step1", "step2", "step3", "step4", "step5"] as const;
 export type StepId = (typeof STEP_IDS)[number];
@@ -50,10 +50,10 @@ export interface SpikeResult {
   readonly output: AgentWorkflowRunOutput;
 }
 
-export const spikeLogFile = (runsDir: string) => join(runsDir, "spike.log");
-export const progressLogFile = (runsDir: string) => join(runsDir, "spike-progress.log");
+export const spikeLogFile = (runsDir: string) => resolveWithin(resolveRootDir(runsDir), "spike.log");
+export const progressLogFile = (runsDir: string) => resolveWithin(resolveRootDir(runsDir), "spike-progress.log");
 /** Omega's FileWorkflowRunStore file: one JSON document holding every run record and its checkpoints. */
-export const runStoreFile = (runsDir: string) => join(runsDir, "omega-workflow-runs.json");
+export const runStoreFile = (runsDir: string) => resolveWithin(resolveRootDir(runsDir), "omega-workflow-runs.json");
 
 const isStepId = (id: string | undefined): id is StepId => STEP_IDS.includes(id as StepId);
 
@@ -91,7 +91,8 @@ export function finishedSteps(snapshot: WorkflowThreadStateSnapshot | undefined)
 }
 
 export async function runSpike(options: SpikeOptions): Promise<SpikeResult> {
-  const { runsDir, stepMs = DEFAULT_STEP_MS, threadId = DEFAULT_THREAD_ID } = options;
+  const { stepMs = DEFAULT_STEP_MS, threadId = DEFAULT_THREAD_ID } = options;
+  const runsDir = resolveRootDir(options.runsDir);
   await mkdir(runsDir, { recursive: true });
 
   const checkpointer = createWorkflowCheckpointer({

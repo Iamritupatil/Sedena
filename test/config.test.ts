@@ -48,6 +48,11 @@ describe("loadConfig", () => {
     expect(loadConfig({ ...full, TIRION_MODEL: "gemini-2.5-flash", TIRION_PROVIDER: "custom" }).tirionProvider).toBe("custom");
   });
 
+  it("strips long runs of trailing slashes from SONAR_HOST cleanly", () => {
+    const host = `https://sq.local${"/".repeat(20_000)}`;
+    expect(loadConfig({ ...full, SONAR_HOST: host }).sonarHost).toBe("https://sq.local");
+  });
+
   it("fails fast listing every problem", () => {
     const bad = { ...full, GITHUB_TOKEN: "", GITHUB_REPO: "noslash", WATCHED_REPO_DIR: join(dir, "missing"), OMEGA_MODEL: "bare", INGEST_PORT: "x" };
     let message = "";

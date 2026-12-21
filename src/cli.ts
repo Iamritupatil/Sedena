@@ -22,6 +22,7 @@ import { generateReport } from "./report/reporter.ts";
 import { localDateString, startMorningSchedule } from "./report/scheduler.ts";
 import type { TelegramConfig } from "./report/telegram.ts";
 import { Runner } from "./runner.ts";
+import { resolveRootDir, safeBasename } from "./safety/paths.ts";
 import { scrub } from "./safety/scrub.ts";
 import { formatStatus } from "./status.ts";
 import { queueSiblings } from "./sweep/sweeper.ts";
@@ -39,7 +40,7 @@ const { values, positionals } = parseArgs({
   options: { "runs-dir": { type: "string", default: "runs" }, date: { type: "string" } }
 });
 const command = positionals[0];
-const runsDir = resolve(values["runs-dir"]);
+const runsDir = resolveRootDir(values["runs-dir"]);
 
 if (existsSync(".env")) process.loadEnvFile(".env");
 
@@ -64,7 +65,7 @@ function optionalReportOptions() {
 }
 
 async function report(): Promise<void> {
-  const date = values.date ?? localDateString(new Date());
+  const date = values.date ? safeBasename(values.date) : localDateString(new Date());
   const opts = optionalReportOptions();
   const res = await generateReport(runsDir, { date, ...opts });
   console.log(res.markdown.trimEnd());

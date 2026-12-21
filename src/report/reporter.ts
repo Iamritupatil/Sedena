@@ -4,11 +4,11 @@
  * opening line around those numbers. Writes runs/report-YYYY-MM-DD.md and sends it once to Telegram.
  */
 import { mkdir, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
 import { agent, createOmega, type ModelProvider } from "@future-agi/omega-core";
 import { recordCost, summarizeCosts, type CostSummary } from "../cost/meter.ts";
 import { Ledger, RunLog, type ItemRecord } from "../ledger/ledger.ts";
 import { readRunLog, type LogEntry } from "../resume/analyze.ts";
+import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts";
 import { scrub } from "../safety/scrub.ts";
 import type { SonarLookup } from "../tools/sonar.ts";
 import type { CheckResult, LocalChecks } from "../verify/verifier.ts";
@@ -350,7 +350,8 @@ async function phraseLead(model: ModelProvider, facts: ReportFacts, runsDir: str
   return typeof out.content === "string" && out.content.trim() ? out.content.trim() : undefined;
 }
 
-export const reportFileFor = (runsDir: string, date: string) => join(runsDir, `report-${date}.md`);
+export const reportFileFor = (runsDir: string, date: string) =>
+  resolveWithin(resolveRootDir(runsDir), `report-${safeBasename(date)}.md`);
 
 export async function generateReport(
   runsDir: string,
@@ -364,27 +365,29 @@ export async function generateReport(
     readonly now?: () => Date;
   } = {}
 ): Promise<ReportResult> {
-  const ledger = new Ledger(runsDir, options.now);
-  const log = new RunLog(runsDir, options.now);
-  let facts = await collectReportFacts(runsDir, options);
+  const safeRunsDir = resolveRootDir(runsDir);
+  const ledger = new Ledger(safeRunsDir, options.now);
+  const log = new RunLog(safeRunsDir, options.now);
+  let facts = await collectReportFacts(safeRunsDir, options);
   let lead: string | undefined;
   if (options.model) {
     try {
-      lead = await phraseLead(options.model, facts, runsDir, ledger, log);
-      facts = await collectReportFacts(runsDir, options);
+      lead = await phraseLead(options.model, facts, safeRunsDir, ledger, log);
+      facts = await collectReportFacts(safeRunsDir, options);
     } catch {
       lead = undefined;
     }
   }
   const markdown = renderReportMarkdown(facts, lead);
-  const file = reportFileFor(runsDir, facts.date);
-  await mkdir(runsDir, { recursive: true });
-  const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+  const fileName = `report-${safeBasename(facts.date)}.md`;
+  const file = resolveWithin(safeRunsDir, fileName);
+  await mkdir(safeRunsDir, { recursive: true });
+  const tmp = resolveWithin(safeRunsDir, `${fileName}.${process.pid}.${Date.now()}.tmp`);
   await writeFile(tmp, markdown);
   await rename(tmp, file);
 
   const reportUrl = options.reportUrl ?? `http://localhost:${options.ingestPort ?? 8787}/report`;
   const telegramText = `📜 ACTA DIURNA · ${facts.date}\n${reportUrl}\n\n${markdown}`;
-  const telegram = await sendReportOnce(runsDir, facts.date, file, telegramText, options.telegram, { log, ...(options.now ? { now: options.now } : {}) });
+  const telegram = await sendReportOnce(safeRunsDir, facts.date, file, telegramText, options.telegram, { log, ...(options.now ? { now: options.now } : {}) });
   return { date: facts.date, file, markdown, facts, telegram };
 }

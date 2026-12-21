@@ -93,6 +93,9 @@ describe("queueSiblings", () => {
         }
       }
     });
+
+    const idsLong = await queueSiblings(ID, { ledger: w.ledger, log: w.log, sonar: sonar.sonar, appPath: `shop${"/".repeat(20_000)}` });
+    expect(idsLong).toEqual([]);
   });
 
   it("queues nothing for an incident that did not pass, had no rule key, or when SonarQube is missing or failing", async () => {

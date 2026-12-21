@@ -50,6 +50,25 @@ describe("scrub", () => {
     expect(scrub("placed 2026-12-20T22:15:03.120Z, total 2900, qty 3")).toBe("placed 2026-12-20T22:15:03.120Z, total 2900, qty 3");
   });
 
+  it("applies both string-capture rules and Luhn function rules cleanly", () => {
+    expect(scrub("secret: 'top_secret_val' and card 4111-1111-1111-1111 and order 4111-1111-1111-1112")).toBe(
+      "secret: '[token]' and card [card] and order 4111-1111-1111-1112"
+    );
+  });
+
+  it("handles long and boundary inputs in linear time without backtracking stalls", () => {
+    const longAlpha = "a".repeat(30_000);
+    const longDots = "1.2.3.".repeat(5_000);
+    const longAts = "@".repeat(20_000);
+
+    expect(scrub(longAlpha)).toBe(longAlpha);
+    expect(scrub(longDots)).toBe(longDots);
+    expect(scrub(longAts)).toBe(longAts);
+    expect(scrub("host 1.2.3.400, chain 1.2.3.4.5, tag v10.0.0.1, bad a@b..c, good a@b.co")).toBe(
+      "host 1.2.3.400, chain 1.2.3.4.5, tag v10.0.0.1, bad a@b..c, good [email]"
+    );
+  });
+
   it("scrubs every string in a nested value", () => {
     expect(scrubDeep({ a: ["x@y.io", 3], b: { c: "10.1.2.3" } })).toEqual({ a: ["[email]", 3], b: { c: "[ip]" } });
   });

@@ -11,6 +11,8 @@ describe("parseDiagnosis", () => {
     expect(parseDiagnosis(JSON.stringify(D))).toEqual(D);
     expect(parseDiagnosis(`Plan:\n\`\`\`json\n{"draft": true}\n\`\`\`\nFinal:\n\`\`\`json\n${JSON.stringify(D)}\n\`\`\``)).toEqual(D);
     expect(parseDiagnosis(`The cause is clear. ${JSON.stringify(D)} Done.`)).toEqual(D);
+    expect(parseDiagnosis(`\`\`\`json${" ".repeat(20_000)}no-newline\n${JSON.stringify(D)}`)).toEqual(D);
+    expect(() => parseDiagnosis(`\`\`\`json${" ".repeat(20_000)}\nunclosed`)).toThrow(/no JSON object/);
   });
 
   it("rejects answers without JSON or with missing fields", () => {

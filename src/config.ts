@@ -44,6 +44,12 @@ export function modelKeyVar(model: string): string {
   return modelKeyVars(model)[0]!;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return end === value.length ? value : value.slice(0, end);
+}
+
 export function loadConfig(env: Env = process.env): Config {
   const problems: string[] = [];
   const value = (name: string) => env[name]?.trim() || undefined;
@@ -86,7 +92,7 @@ export function loadConfig(env: Env = process.env): Config {
     sonarToken: required("SONAR_TOKEN", "a SonarQube Cloud token"),
     sonarOrg: required("SONAR_ORG", "SonarQube Cloud organization key"),
     sonarProjectKey: required("SONAR_PROJECT_KEY", "SonarQube project key of the shop"),
-    sonarHost: sonarHost.replace(/\/+$/, ""),
+    sonarHost: stripTrailingSlashes(sonarHost),
     ...(omegaModel ? { omegaModel } : {}),
     investigator,
     ...(tirionModel ? { tirionModel } : {}),

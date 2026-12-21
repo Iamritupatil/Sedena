@@ -3,8 +3,8 @@
  * and summarizes real shift metrics computed strictly from the run log and ledger.
  */
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { collectReportFacts } from "../report/reporter.ts";
+import { resolveDirEntry, resolveRootDir } from "../safety/paths.ts";
 import type { CheckResult } from "../verify/verifier.ts";
 import { computeLogEntryHash, GENESIS_HASH, Ledger, type ItemRecord } from "./ledger.ts";
 
@@ -105,15 +105,17 @@ function verifyLogFile(fileName: string, content: string): FileCheckResult {
 }
 
 export async function verifyLogChain(runsDir: string): Promise<LogVerification> {
-  let names: string[];
+  const safeRunsDir = resolveRootDir(runsDir);
+  let dirEntries: string[];
   try {
-    names = (await readdir(runsDir)).filter((n) => /^night-\d{4}-\d{2}-\d{2}\.jsonl$/.test(n)).sort((a, b) => a.localeCompare(b));
+    dirEntries = await readdir(safeRunsDir);
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") {
       return { ok: false, files: [], totalLines: 0, hashedLines: 0, legacyLines: 0, errors: [`runs directory not found: ${runsDir}`] };
     }
     throw err;
   }
+  const names = dirEntries.filter((n) => /^night-\d{4}-\d{2}-\d{2}\.jsonl$/.test(n)).sort((a, b) => a.localeCompare(b));
 
   let totalLines = 0;
   let hashedLines = 0;
@@ -121,7 +123,7 @@ export async function verifyLogChain(runsDir: string): Promise<LogVerification> 
   const errors: string[] = [];
 
   for (const name of names) {
-    const res = verifyLogFile(name, await readFile(join(runsDir, name), "utf8"));
+    const res = verifyLogFile(name, await readFile(resolveDirEntry(safeRunsDir, name, dirEntries), "utf8"));
     totalLines += res.totalLines;
     hashedLines += res.hashedLines;
     legacyLines += res.legacyLines;

@@ -58,9 +58,34 @@ const isLine = (l: unknown): l is Diagnosis["lines"][number] => {
   return typeof v?.["file"] === "string" && Number.isInteger(v["start"]) && Number.isInteger(v["end"]) && (v["start"] as number) >= 1 && (v["end"] as number) >= 1;
 };
 
+function extractJsonFences(text: string): string[] {
+  const blocks: string[] = [];
+  let pos = 0;
+  while (pos < text.length) {
+    const open = text.indexOf("```", pos);
+    if (open === -1) break;
+    let cursor = open + 3;
+    if (text.startsWith("json", cursor)) cursor += 4;
+    while (cursor < text.length && text[cursor] !== "\n" && /\s/.test(text[cursor]!)) {
+      cursor++;
+    }
+    if (cursor >= text.length || text[cursor] !== "\n") {
+      pos = cursor;
+      continue;
+    }
+    const contentStart = cursor + 1;
+    const close = text.indexOf("```", contentStart);
+    if (close === -1) break;
+    const block = text.slice(contentStart, close);
+    if (block.trim().startsWith("{")) blocks.push(block);
+    pos = close + 3;
+  }
+  return blocks;
+}
+
 /** Reads a diagnosis from a free-text answer: the last ```json block, else the outermost {...}. Throws with the reason. */
 export function parseDiagnosis(text: string): Diagnosis {
-  const fenced = [...text.matchAll(/```(?:json)?\s*\n([\s\S]*?)```/g)].map((m) => m[1]!).filter((b) => b.trim().startsWith("{"));
+  const fenced = extractJsonFences(text);
   const candidate = fenced.at(-1) ?? text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
   let value: unknown;
   try {

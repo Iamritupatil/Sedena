@@ -1,6 +1,7 @@
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { get as httpGet, request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -8,7 +9,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { recordCost } from "../src/cost/meter.ts";
 import { createIngestServer, type CourtOptions } from "../src/ingest/server.ts";
 import { Ledger, RunLog } from "../src/ledger/ledger.ts";
-import type { SonarClient } from "../src/tools/sonar.ts";
+import { collectQualityMetrics } from "../src/report/court.ts";
+import { isLocalhostRequest, isLoopbackAddress } from "../src/report/court-actions.ts";
+import type { Fetch, SonarClient } from "../src/tools/sonar.ts";
 import type { ErrorReport } from "../src/watcher/watcher.ts";
 
 const servers: Array<{ close: () => void }> = [];
@@ -151,11 +154,61 @@ describe("court dashboard and Roman edict report", () => {
       restarts: unknown[];
       items: Array<{ id: string; currentStep: string; checks: Record<string, string> }>;
       sweepQueue: Array<{ id: string; file: string }>;
+      liveSummary: {
+        totalRawErrors: number;
+        uniqueIncidents: number;
+        dedupPct: number;
+        prsOpened: number;
+        check4Passed: number;
+        check4Failed: number;
+        check4NotChecked: number;
+        siblingsFound: number;
+        siblingsFixed: number;
+        spendUsd: number;
+        budgetUsd: number;
+        ledgerHashCount: number;
+        ledgerLogOk: boolean;
+      };
+      qualityMetrics: {
+        sedena: { projectKey: string; sonarCoveragePct: number; localLineCoveragePct: number; duplicationsPct: number; hotspotsReviewedPct: number; bugs: number; vulnerabilities: number; codeSmells: number };
+        demoShop: { projectKey: string; sonarCoveragePct: number; openIssues: number; localRoutesCoveragePct: number };
+      };
     };
     expect(statusJson.heartbeats).toBe(2);
     expect(statusJson.budgetUsd).toBe(5);
     expect(statusJson.cost.totalUsd).toBeCloseTo(0.47, 5);
     expect(statusJson.restarts).toHaveLength(1);
+    expect(statusJson.liveSummary).toMatchObject({
+      totalRawErrors: 5,
+      uniqueIncidents: 2,
+      dedupPct: 60,
+      prsOpened: 2,
+      check4Passed: 0,
+      check4Failed: 0,
+      check4NotChecked: 3,
+      siblingsFound: 1,
+      siblingsFixed: 0,
+      budgetUsd: 5,
+      ledgerHashCount: 6,
+      ledgerLogOk: true
+    });
+    expect(statusJson.liveSummary.spendUsd).toBeCloseTo(0.47, 5);
+    expect(statusJson.qualityMetrics.sedena).toMatchObject({
+      projectKey: "Iamritupatil_Sedena",
+      sonarCoveragePct: 80.5,
+      localLineCoveragePct: 85.75,
+      duplicationsPct: 0.0,
+      hotspotsReviewedPct: 100.0,
+      bugs: 2,
+      vulnerabilities: 27,
+      codeSmells: 10
+    });
+    expect(statusJson.qualityMetrics.demoShop).toMatchObject({
+      projectKey: "iamritupatil_Sedena-demo-shop",
+      sonarCoveragePct: 47.6,
+      openIssues: 16,
+      localRoutesCoveragePct: 75.78
+    });
     expect(statusJson.items.find((i) => i.id === "inc-1")).toMatchObject({
       id: "inc-1",
       checks: { failsOnBase: "passed", passesOnFix: "passed", fullSuite: "passed", qualityGate: "not checked", anticheat: "clean" }
@@ -221,6 +274,16 @@ describe("court dashboard and Roman edict report", () => {
     expect(courtHtml).toContain("/court-assets/emperor-throne.mp4");
     expect(courtHtml).toContain("autoplay muted loop playsinline");
     expect(courtHtml).toContain("throne-scrim");
+    expect(courtHtml).toContain("metrics-glass");
+    expect(courtHtml).toContain("LIVE RUN · runs/");
+    expect(courtHtml).toContain("REPO QUALITY");
+    expect(courtHtml).toContain("Iamritupatil_Sedena");
+    expect(courtHtml).toContain("iamritupatil_Sedena-demo-shop");
+    expect(courtHtml).toContain("80.5%");
+    expect(courtHtml).toContain("85.75%");
+    expect(courtHtml).toContain("47.6%");
+    expect(courtHtml).toContain("75.78%");
+    expect(courtHtml).toContain("renderLiveMetrics");
     expect(courtHtml).toContain("command-bar");
     expect(courtHtml).toContain("court-drawer");
     expect(courtHtml).toContain("Details");
@@ -250,6 +313,9 @@ describe("court dashboard and Roman edict report", () => {
     expect(css).toContain("prefers-reduced-motion: reduce");
     expect(css).toContain(".scroll-roller");
     expect(css).toContain(".throne-video");
+    expect(css).toContain("object-position: 28% center");
+    expect(css).toContain(".metrics-glass");
+    expect(css).toContain("backdrop-filter: blur(14px)");
     expect(css).toContain(".throne-scrim");
     expect(css).toContain('url("/sedena-mark.png")');
 
@@ -560,5 +626,54 @@ describe("court dashboard and Roman edict report", () => {
     expect(okOrder.status).toBe(200);
     expect(await okOrder.json()).toMatchObject({ ok: true, saved: true, runnerActive: true });
     expect(readFileSync(join(runsDir, "court-orders.jsonl"), "utf8")).toContain("Merge #21 manually after lunch");
+  });
+
+  it("collects live SonarCloud quality metrics when reachable and falls back gracefully when offline or rate-limited", async () => {
+    const liveFetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      if (url.includes("component=Iamritupatil_Sedena")) {
+        return new Response(
+          JSON.stringify({
+            component: {
+              measures: [
+                { metric: "coverage", value: "84.2" },
+                { metric: "duplicated_lines_density", value: "0.0" },
+                { metric: "security_hotspots_reviewed", value: "100.0" },
+                { metric: "bugs", value: "1" },
+                { metric: "vulnerabilities", value: "0" },
+                { metric: "code_smells", value: "4" }
+              ]
+            }
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes("api/measures/component") && url.includes("demo-shop")) {
+        return new Response(JSON.stringify({ component: { measures: [{ metric: "coverage", value: "74.5" }] } }), { status: 200 });
+      }
+      return new Response(JSON.stringify({ total: 12 }), { status: 200 });
+    }) as Fetch;
+
+    const live = await collectQualityMetrics({ fetch: liveFetch, skipNetwork: false, now: () => 1_700_000_000_000 });
+    expect(live.sedena).toMatchObject({ source: "live_sonarcloud", sonarCoveragePct: 84.2, bugs: 1, vulnerabilities: 0, codeSmells: 4 });
+    expect(live.demoShop).toMatchObject({ source: "live_sonarcloud", sonarCoveragePct: 74.5, openIssues: 12 });
+
+    const failingFetch = (async () => new Response("rate limited", { status: 429 })) as Fetch;
+    const fallback = await collectQualityMetrics({ fetch: failingFetch, skipNetwork: false, now: () => 1_700_000_000_000 });
+    expect(fallback.sedena).toMatchObject({ source: "verified_baseline", sonarCoveragePct: 80.5, bugs: 2, vulnerabilities: 27, codeSmells: 10 });
+    expect(fallback.demoShop).toMatchObject({ source: "verified_baseline", sonarCoveragePct: 47.6, openIssues: 16 });
+  });
+
+  it("validates loopback addresses via octet parsing and ::1 / ::ffff: handling", () => {
+    for (const addr of ["127.0.0.1", "127.0.0.0", "127.255.255.254", "::1", "::ffff:127.0.0.1", "::FFFF:127.42.0.1"]) {
+      expect(isLoopbackAddress(addr)).toBe(true);
+    }
+    for (const addr of ["", "128.0.0.1", "10.0.0.1", "::ffff:10.0.0.1", "127.0.0.256", "127.0.0", "0177.0.0.1", "localhost"]) {
+      expect(isLoopbackAddress(addr)).toBe(false);
+    }
+    const reqFor = (remoteAddress: string) => ({ socket: { remoteAddress }, headers: { host: "localhost:8787" } }) as unknown as IncomingMessage;
+    expect(isLocalhostRequest(reqFor("::ffff:127.1.2.3"))).toBe(true);
+    expect(isLocalhostRequest(reqFor("::1"))).toBe(true);
+    expect(isLocalhostRequest(reqFor("::ffff:10.0.0.1"))).toBe(false);
   });
 });

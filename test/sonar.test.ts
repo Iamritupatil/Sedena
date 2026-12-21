@@ -54,6 +54,22 @@ describe("SonarClient", () => {
     expect(Object.fromEntries(urls[5]!.searchParams)).toMatchObject({ pullRequest: "7", rules: "typescript:S3981", componentKeys: "org_shop:src/routes/cart.ts" });
   });
 
+  it("handles long unclosed tags, empty tags, whitespace runs, and trailing host slashes in linear time", async () => {
+    const edgeHtml = `<>a${"<".repeat(20_000)}b${" ".repeat(20_000)}c\n  \n  d`;
+    const edgeRule = { rule: { key: "typescript:S1", name: "Edge", htmlDesc: edgeHtml } };
+    const { fetch, urls } = fakeFetch(() => ({ body: edgeRule }));
+    const sonar = new SonarClient({
+      host: `https://sonarcloud.io${"/".repeat(20_000)}`,
+      token: "tok",
+      organization: "org",
+      projectKey: "org_shop",
+      fetch
+    });
+    const parsed = await sonar.rule("typescript:S1");
+    expect(parsed.description).toBe(`<>a${"<".repeat(20_000)}b c\nd`);
+    expect(urls[0]!.origin).toBe("https://sonarcloud.io");
+  });
+
   it("throws with the status when SonarQube refuses", async () => {
     const { fetch } = fakeFetch(() => ({ status: 401, body: { errors: [] } }));
     await expect(client(fetch).issuesByRule("x")).rejects.toThrow(/answered 401/);

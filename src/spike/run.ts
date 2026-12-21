@@ -5,8 +5,8 @@
  *
  * Run it again after the process was killed and it continues from the last checkpoint Omega saved.
  */
-import { resolve } from "node:path";
 import { parseArgs } from "node:util";
+import { resolveRootDir } from "../safety/paths.ts";
 import { DEFAULT_STEP_MS, runSpike } from "./workflow.ts";
 
 const { values } = parseArgs({
@@ -16,7 +16,7 @@ const { values } = parseArgs({
   }
 });
 
-const runsDir = resolve(values["runs-dir"]);
+const runsDir = resolveRootDir(values["runs-dir"]);
 const stepMs = Number(values["step-ms"]);
 if (!Number.isFinite(stepMs) || stepMs < 0) throw new Error(`--step-ms must be a number of milliseconds, got ${values["step-ms"]}`);
 

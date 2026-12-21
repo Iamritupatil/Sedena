@@ -3,8 +3,8 @@
  * what resumed and at which step, and which finished steps were NOT repeated.
  */
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { Ledger, type ItemRecord } from "../ledger/ledger.ts";
+import { resolveDirEntry, resolveRootDir } from "../safety/paths.ts";
 
 export interface LogEntry {
   readonly at: string;
@@ -38,16 +38,18 @@ export interface ResumeAnalysis {
 }
 
 export async function readRunLog(runsDir: string): Promise<LogEntry[]> {
-  let names: string[];
+  const safeRunsDir = resolveRootDir(runsDir);
+  let dirEntries: string[];
   try {
-    names = (await readdir(runsDir)).filter((n) => /^night-\d{4}-\d{2}-\d{2}\.jsonl$/.test(n)).sort();
+    dirEntries = await readdir(safeRunsDir);
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === "ENOENT") return [];
     throw err;
   }
+  const names = dirEntries.filter((n) => /^night-\d{4}-\d{2}-\d{2}\.jsonl$/.test(n)).sort((a, b) => a.localeCompare(b));
   const entries: LogEntry[] = [];
   for (const name of names) {
-    const text = await readFile(join(runsDir, name), "utf8");
+    const text = await readFile(resolveDirEntry(safeRunsDir, name, dirEntries), "utf8");
     for (const line of text.split(/\r?\n/)) {
       if (line.trim()) entries.push(JSON.parse(line) as LogEntry);
     }

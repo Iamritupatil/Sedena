@@ -82,6 +82,13 @@ describe("GitHubClient", () => {
     expect(calls[0]!.options.env).toMatchObject({ GIT_CONFIG_COUNT: "2", GIT_CONFIG_KEY_1: "credential.helper", GIT_CONFIG_VALUE_1: "", GIT_TERMINAL_PROMPT: "0" });
   });
 
+  it("strips long trailing slashes from apiBaseUrl", async () => {
+    const { fetch, reqs } = fakeFetch(() => ({ default_branch: "main" }));
+    const gh = new GitHubClient({ token: "t", repo: "o/shop", apiBaseUrl: `https://gh.local${"/".repeat(20_000)}`, fetch });
+    expect(await gh.defaultBranch()).toBe("main");
+    expect(reqs[0]!.url).toBe("https://gh.local/repos/o/shop");
+  });
+
   it("throws with the status when GitHub refuses", async () => {
     const f = (async () => new Response("bad", { status: 422 })) as Fetch;
     await expect(new GitHubClient({ token: "t", repo: "o/shop", fetch: f }).defaultBranch()).rejects.toThrow(/answered 422/);

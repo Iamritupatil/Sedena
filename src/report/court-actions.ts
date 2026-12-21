@@ -7,8 +7,8 @@
  */
 import { appendFile, mkdir } from "node:fs/promises";
 import type { IncomingMessage } from "node:http";
-import { join } from "node:path";
 import { Ledger, RunLog, type ItemRecord } from "../ledger/ledger.ts";
+import { resolveRootDir, resolveWithin } from "../safety/paths.ts";
 import { scrub } from "../safety/scrub.ts";
 import type { GitHubClient } from "../tools/github.ts";
 import type { SonarClient } from "../tools/sonar.ts";
@@ -53,10 +53,27 @@ function originHostname(rawUrl: string): string | undefined {
   }
 }
 
+/** Returns true for IPv6 loopback (::1) or IPv4 127.0.0.0/8 (with optional ::ffff: prefix). */
+export function isLoopbackAddress(addr: string): boolean {
+  const normalized = addr.trim().toLowerCase();
+  if (normalized === "::1") return true;
+  const ipv4 = normalized.startsWith("::ffff:") ? normalized.slice("::ffff:".length) : normalized;
+  const parts = ipv4.split(".");
+  if (parts.length !== 4) return false;
+  const octets: number[] = [];
+  for (const part of parts) {
+    if (!/^(?:0|[1-9]\d{0,2})$/.test(part)) return false;
+    const n = Number(part);
+    if (n < 0 || n > 255) return false;
+    octets.push(n);
+  }
+  return octets[0] === 127;
+}
+
 /** Rejects non-loopback sockets, non-localhost Host headers, and cross-site Origin/Referer headers. */
 export function isLocalhostRequest(req: IncomingMessage): boolean {
   const remote = req.socket?.remoteAddress;
-  if (remote && remote !== "127.0.0.1" && remote !== "::1" && remote !== "::ffff:127.0.0.1") {
+  if (remote && !isLoopbackAddress(remote)) {
     return false;
   }
   const hostHeader = req.headers.host;
@@ -330,8 +347,9 @@ export async function handleCustomOrder(deps: CourtActionDeps, payload: { readon
   const runnerActive = Boolean(deps.enqueue);
   const record = { at, order: clean, runnerActive };
 
-  await mkdir(deps.runsDir, { recursive: true });
-  await appendFile(join(deps.runsDir, "court-orders.jsonl"), `${JSON.stringify(record)}\n`);
+  const safeRunsDir = resolveRootDir(deps.runsDir);
+  await mkdir(safeRunsDir, { recursive: true });
+  await appendFile(resolveWithin(safeRunsDir, "court-orders.jsonl"), `${JSON.stringify(record)}\n`);
   await runLogFor(deps).append({ event: "court.order", order: clean, runnerActive });
 
   const message = runnerActive

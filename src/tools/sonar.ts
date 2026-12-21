@@ -49,17 +49,68 @@ interface RawIssue {
   creationDate: string;
 }
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return end === value.length ? value : value.slice(0, end);
+}
+
+function replaceHtmlTags(html: string): string {
+  let out = "";
+  let i = 0;
+  while (i < html.length) {
+    const open = html.indexOf("<", i);
+    if (open === -1) {
+      out += html.slice(i);
+      break;
+    }
+    const close = html.indexOf(">", open + 1);
+    if (close === -1) {
+      out += html.slice(i);
+      break;
+    }
+    if (close === open + 1) {
+      out += html.slice(i, close + 1);
+      i = close + 1;
+    } else {
+      out += `${html.slice(i, open)} `;
+      i = close + 1;
+    }
+  }
+  return out;
+}
+
+function collapseNewlineWhitespace(text: string): string {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    if (/\s/.test(text[i]!)) {
+      const start = i;
+      let hasNewline = false;
+      while (i < text.length && /\s/.test(text[i]!)) {
+        if (text[i] === "\n") hasNewline = true;
+        i++;
+      }
+      out += hasNewline ? "\n" : text.slice(start, i);
+    } else {
+      const start = i;
+      while (i < text.length && !/\s/.test(text[i]!)) i++;
+      out += text.slice(start, i);
+    }
+  }
+  return out;
+}
+
 const stripHtml = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&amp;/g, "&")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\s*\n\s*/g, "\n")
-    .trim();
+  collapseNewlineWhitespace(
+    replaceHtmlTags(html)
+      .replace(/&lt;/g, "<")
+      .replace(/&gt;/g, ">")
+      .replace(/&quot;/g, '"')
+      .replace(/&#39;/g, "'")
+      .replace(/&amp;/g, "&")
+      .replace(/[ \t]+/g, " ")
+  ).trim();
 
 export class SonarClient {
   private readonly options: SonarOptions;
@@ -71,7 +122,7 @@ export class SonarClient {
   }
 
   private async get<T>(path: string, params: Record<string, string>): Promise<T> {
-    const url = new URL(path, `${this.options.host.replace(/\/+$/, "")}/`);
+    const url = new URL(path, `${stripTrailingSlashes(this.options.host)}/`);
     for (const [k, v] of Object.entries(params)) url.searchParams.set(k, v);
     const res = await this.fetch(url, { headers: { authorization: `Bearer ${this.options.token}`, accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
     if (!res.ok) throw new Error(`SonarQube ${path} answered ${res.status}: ${(await res.text()).slice(0, 300)}`);

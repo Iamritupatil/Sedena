@@ -46,6 +46,9 @@ describe("fingerprint", () => {
       { fn: "<anonymous>", file: "src/routes/cart.ts", line: 16 },
       { fn: "next", file: "src/app.ts", line: 15 }
     ]);
+
+    const longNonFrame = `Error: x\n    at ${"a ".repeat(10_000)}no-line\n    at ${":".repeat(20_000)}\n    at /opt/app/demo-shop/src/app.ts:9:3`;
+    expect(appFrames(longNonFrame, "/opt/app/demo-shop")).toEqual([{ fn: "<anonymous>", file: "src/app.ts", line: 9 }]);
   });
 
   it("is the same for the same error with other numbers, and differs for another place", () => {

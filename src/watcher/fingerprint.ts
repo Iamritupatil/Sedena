@@ -35,7 +35,49 @@ export function normalizeMessage(message: string): string {
     .trim();
 }
 
-const FRAME = /^\s*at\s+(?:(.*?)\s+\()?(.+?):(\d+):\d+\)?\s*$/;
+function isAsciiDigits(value: string): boolean {
+  if (value.length === 0) return false;
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 48 || code > 57) return false;
+  }
+  return true;
+}
+
+function parseStackFrame(line: string): { readonly fn?: string; readonly file: string; readonly line: number } | undefined {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith("at") || trimmed.length < 3 || !/\s/.test(trimmed[2]!)) return undefined;
+  const afterAt = trimmed.slice(2);
+  const leadingSpaces = afterAt.length - afterAt.trimStart().length;
+  const rest = afterAt.slice(leadingSpaces);
+  if (rest.length === 0) return undefined;
+
+  const body = rest.endsWith(")") ? rest.slice(0, -1) : rest;
+  const colColon = body.lastIndexOf(":");
+  if (colColon === -1 || !isAsciiDigits(body.slice(colColon + 1))) return undefined;
+  const lineColon = body.lastIndexOf(":", colColon - 1);
+  if (lineColon === -1) return undefined;
+  const lineStr = body.slice(lineColon + 1, colColon);
+  if (!isAsciiDigits(lineStr)) return undefined;
+
+  const location = body.slice(0, lineColon);
+  if (location.length === 0) return undefined;
+
+  if (location.startsWith("(") && location.length > 1 && leadingSpaces >= 2) {
+    return { fn: "", file: location.slice(1), line: Number(lineStr) };
+  }
+  for (let i = 1; i < location.length - 1; i++) {
+    if (location[i] === "(" && /\s/.test(location[i - 1]!)) {
+      return {
+        fn: location.slice(0, i).trim(),
+        file: location.slice(i + 1),
+        line: Number(lineStr)
+      };
+    }
+  }
+  return { file: location, line: Number(lineStr) };
+}
+
 const isWinAbs = (p: string) => /^[A-Za-z]:[\\/]/.test(p) || p.startsWith("\\\\");
 const isOutside = (rel: string) => rel === "" || rel === ".." || rel.startsWith("../") || rel.startsWith("..\\");
 
@@ -69,11 +111,11 @@ function relativeToApp(rawFile: string, appDir: string): string | undefined {
 export function appFrames(stack: string, appDir: string, limit = 3): StackFrame[] {
   const frames: StackFrame[] = [];
   for (const line of stack.split(/\r?\n/)) {
-    const m = FRAME.exec(line);
+    const m = parseStackFrame(line);
     if (!m) continue;
-    const rel = relativeToApp(m[2]!, appDir);
+    const rel = relativeToApp(m.file, appDir);
     if (!rel) continue;
-    frames.push({ fn: m[1]?.trim() || "<anonymous>", file: rel, line: Number(m[3]) });
+    frames.push({ fn: m.fn || "<anonymous>", file: rel, line: m.line });
     if (frames.length === limit) break;
   }
   return frames;

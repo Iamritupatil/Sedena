@@ -4,7 +4,7 @@
  */
 import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts";
 import { scrubDeep } from "../safety/scrub.ts";
 
 export type ItemKind = "incident" | "sweep";
@@ -38,17 +38,17 @@ export class Ledger {
   private readonly locks = new Map<string, Promise<unknown>>();
 
   constructor(runsDir: string, now: () => Date = () => new Date()) {
-    this.runsDir = runsDir;
+    this.runsDir = resolveRootDir(runsDir);
     this.now = now;
   }
 
   get itemsDir(): string {
-    return join(this.runsDir, "items");
+    return resolveWithin(this.runsDir, "items");
   }
 
   private itemFile(id: string): string {
-    if (!/^[\w.-]+$/.test(id)) throw new Error(`invalid item id: ${id}`);
-    return join(this.itemsDir, `${id}.json`);
+    if (!/^[\w.-]+$/.test(id) || id === "." || id === "..") throw new Error(`invalid item id: ${id}`);
+    return resolveWithin(this.itemsDir, `${safeBasename(id)}.json`);
   }
 
   async get(id: string): Promise<ItemRecord | undefined> {
@@ -103,9 +103,10 @@ export class Ledger {
   }
 
   private async write(item: ItemRecord): Promise<void> {
-    await mkdir(this.itemsDir, { recursive: true });
+    const dir = this.itemsDir;
+    await mkdir(dir, { recursive: true });
     const file = this.itemFile(item.id);
-    const tmp = `${file}.${process.pid}.${Date.now()}.tmp`;
+    const tmp = resolveWithin(dir, `${safeBasename(item.id)}.json.${process.pid}.${Date.now()}.tmp`);
     await writeFile(tmp, `${JSON.stringify(item, null, 2)}\n`);
     await rename(tmp, file);
   }
@@ -152,19 +153,20 @@ export class RunLog {
   private queue: Promise<void> = Promise.resolve();
 
   constructor(runsDir: string, now: () => Date = () => new Date()) {
-    this.runsDir = runsDir;
+    this.runsDir = resolveRootDir(runsDir);
     this.now = now;
   }
 
   fileFor(date: Date): string {
-    return join(this.runsDir, `night-${date.toISOString().slice(0, 10)}.jsonl`);
+    return resolveWithin(this.runsDir, `night-${date.toISOString().slice(0, 10)}.jsonl`);
   }
 
   private async prevHashFor(file: string): Promise<string> {
     const cached = this.lastHashes.get(file);
     if (cached !== undefined) return cached;
     try {
-      const raw = await readFile(file, "utf8");
+      const safeFile = resolveWithin(this.runsDir, safeBasename(file.slice(this.runsDir.length + 1)));
+      const raw = await readFile(safeFile, "utf8");
       const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
       const lastRaw = lines.at(-1);
       if (lastRaw) {
@@ -180,8 +182,9 @@ export class RunLog {
   async append(event: RunLogEvent): Promise<void> {
     const run = this.queue.then(async () => {
       const at = this.now();
-      const file = this.fileFor(at);
-      await mkdir(this.runsDir, { recursive: true });
+      const dir = resolveRootDir(this.runsDir);
+      const file = resolveWithin(dir, `night-${at.toISOString().slice(0, 10)}.jsonl`);
+      await mkdir(dir, { recursive: true });
       const prevHash = await this.prevHashFor(file);
       const scrubbed = scrubDeep({ at: at.toISOString(), ...event }) as Record<string, unknown>;
       const { hash: _ignoredHash, prevHash: _ignoredPrev, ...rest } = scrubbed;

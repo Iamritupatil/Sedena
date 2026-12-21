@@ -26,6 +26,12 @@ interface RawPull {
 
 const toPull = (p: RawPull): PullRequest => ({ number: p.number, url: p.html_url, state: p.state });
 
+function stripTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return end === value.length ? value : value.slice(0, end);
+}
+
 export class GitHubClient {
   private readonly options: GitHubOptions;
   private readonly fetch: Fetch;
@@ -38,7 +44,7 @@ export class GitHubClient {
   }
 
   private async api<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const base = (this.options.apiBaseUrl ?? process.env["GITHUB_API_URL"] ?? "https://api.github.com").replace(/\/+$/, "");
+    const base = stripTrailingSlashes(this.options.apiBaseUrl ?? process.env["GITHUB_API_URL"] ?? "https://api.github.com");
     const res = await this.fetch(`${base}${path}`, {
       method,
       headers: {

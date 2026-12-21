@@ -3,9 +3,9 @@
  * USD), appends entries to runs/costs.jsonl, updates item.costUsd in the ledger, and checks NIGHT_BUDGET_USD.
  */
 import { appendFile, mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { accrueSpend, modelListPrice, ZERO_SPEND, type ModelUsage } from "@future-agi/omega-core";
 import type { Ledger, RunLog } from "../ledger/ledger.ts";
+import { resolveRootDir, resolveWithin } from "../safety/paths.ts";
 
 export type CostActor = "investigator" | "fixer" | "reporter";
 
@@ -27,7 +27,7 @@ export interface CostSummary {
   readonly entries: readonly CostEntry[];
 }
 
-export const costsFile = (runsDir: string) => join(runsDir, "costs.jsonl");
+export const costsFile = (runsDir: string) => resolveWithin(resolveRootDir(runsDir), "costs.jsonl");
 
 /** Extracts a USD cost if a Tirion stdout snippet reports one; otherwise undefined. */
 export function parseTirionCost(output: string): number | undefined {
@@ -102,8 +102,9 @@ export async function recordCost(
     usd: Number(priced.usd.toFixed(6)),
     source: priced.source
   };
-  await mkdir(runsDir, { recursive: true });
-  await appendFile(costsFile(runsDir), `${JSON.stringify(entry)}\n`);
+  const safeRunsDir = resolveRootDir(runsDir);
+  await mkdir(safeRunsDir, { recursive: true });
+  await appendFile(resolveWithin(safeRunsDir, "costs.jsonl"), `${JSON.stringify(entry)}\n`);
   if (input.itemId && deps.ledger) {
     await deps.ledger.update(input.itemId, (item) => ({ costUsd: Number(((item.costUsd ?? 0) + entry.usd).toFixed(6)) })).catch(() => undefined);
   }
