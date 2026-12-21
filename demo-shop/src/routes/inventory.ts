@@ -10,7 +10,7 @@ inventoryRouter.post("/inventory/reserve", (req, res) => {
   lines.forEach((line, i) => {
     if (line.qty === 0) delete lines[i];
   });
-  if (lines.length < 0) {
+  if (lines.length === 0) {
     throw new HttpError(400, "nothing to reserve");
   }
   for (const line of lines) {
