@@ -9,7 +9,8 @@ webhooksRouter.post("/webhooks/payment", express.text({ type: "*/*" }), (req, re
   let event;
   try {
     event = JSON.parse(req.body);
-  } catch (err) {
+  } catch {
+    throw new HttpError(400, "invalid JSON");
   }
   const order = orders[String(event.data.orderId)];
   if (!order) {
