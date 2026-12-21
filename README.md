@@ -207,7 +207,7 @@ It starts the demo shop and Sedena in fast mode, triggers one real bug, and kill
 | `GITHUB_REPO` | `owner/name` of the watched repo |
 | `WATCHED_REPO_DIR` | Local path to the watched app folder (e.g. `demo-shop`) |
 | `SONAR_TOKEN` | SonarQube Cloud token |
-| `SONAR_PROJECT_KEY` | Project key of the watched app (e.g. `iamritupatil_Sedena-demo-shop`) |
+| `SONAR_PROJECT_KEY` | Project key of the watched app (e.g. `Iamritupatil_sedena-demo-shop`) |
 | `SONAR_ORG` | SonarQube Cloud organization |
 | `OMEGA_MODEL` | Model for Investigator and Reporter, as `vendor:model` (e.g. `google:gemini-4-hydrogen`) |
 | `GEMINI_API_KEY` | Google Gemini API key used by Omega (and Tirion if not stored) |
@@ -224,7 +224,7 @@ It starts the demo shop and Sedena in fast mode, triggers one real bug, and kill
 
 > [!IMPORTANT]
 > So you know exactly what you are looking at:
-> - Sedena watched **[demo-shop/](demo-shop/)**, a small Express + TypeScript shop API inside this repository with its own SonarQube Cloud project ([`iamritupatil_Sedena-demo-shop`](https://sonarcloud.io/project/overview?id=iamritupatil_Sedena-demo-shop)).
+> - Sedena watched **[demo-shop/](demo-shop/)**, a small Express + TypeScript shop API inside this repository with its own SonarQube Cloud project ([`Iamritupatil_sedena-demo-shop`](https://sonarcloud.io/project/overview?id=Iamritupatil_sedena-demo-shop)).
 > - **The traffic was simulated:** `demo-shop/scripts/traffic.ts` played shoppers all night with varied inputs.
 > - **The bugs were written into `demo-shop/` on purpose**, as real code paths that real requests trigger, using patterns SonarQube flags.
 > - **The agents' work was real and unscripted.** No result in the log was written by hand.

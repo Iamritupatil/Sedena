@@ -14,7 +14,7 @@ Nothing is committed or pushed.
   - **Cost meter & Reporter (`Scriba`, `src/cost/meter.ts`, `src/report/`)**: `costs.jsonl`, `NIGHT_BUDGET_USD` cap, `google:gemini-4-hydrogen` fallback pricing, `sedena report`, 07:00 scheduler, idempotent Telegram delivery (`📜 ACTA DIURNA` header + `/report` link).
   - **The Court UI (`Spec 08`, `src/report/court.ts`)**: Live dashboard on `GET /` (polling `GET /api/status` every 5s) and Roman edict UI on `GET /report` (sealed parchment scroll, 1.5s unroll animation with `prefers-reduced-motion`, `"Hear the herald"` via `window.speechSynthesis`, `"The watch ends. Vale."` + PR links) served alongside `POST /ingest`.
 - **PowerShell 5.1 & Bash scripts (`scripts/*.ps1`, `scripts/*.sh`)**: All four `.ps1` scripts pass `[System.Management.Automation.Language.Parser]::ParseFile` on Windows PowerShell `5.1.26100.7920`.
-- **CI & Docs**: `.github/workflows/sonarqube.yml` updated to exact case-sensitive SonarCloud keys (`Iamritupatil_Sedena` and `iamritupatil_Sedena-demo-shop`); `README.md` updated with MIT license, SonarQube Cloud link, AI tools credit (Tirion, Claude, Framer), simulated-traffic/planted-bugs disclosure, and overnight metric placeholders.
+- **CI & Docs**: `.github/workflows/sonarqube.yml` updated to exact case-sensitive SonarCloud keys (`Iamritupatil_Sedena` and `Iamritupatil_sedena-demo-shop`); `README.md` updated with MIT license, SonarQube Cloud link, AI tools credit (Tirion, Claude, Framer), simulated-traffic/planted-bugs disclosure, and overnight metric placeholders.
 
 ## Verification
 
@@ -33,7 +33,7 @@ Nothing is committed or pushed.
 1. **`GITHUB_TOKEN` in `.env` lacks write permissions**:
    - Fine-grained PAT for `Iamritupatil` returns `403 Resource not accessible by personal access token` on `git push` (`contents: write`) and `POST /pulls` (`pull_requests: write`). Update `.env` with a token holding **Contents: Read and write** and **Pull requests: Read and write** on `Iamritupatil/Sedena`.
 2. **`SONAR_PROJECT_KEY` in `.env`**:
-   - Updated to `iamritupatil_Sedena-demo-shop` to match the SonarQube Cloud project for `demo-shop/` (while `Iamritupatil_Sedena` scans the rest of the repository).
+   - Currently points to `iamritupatil_sedena-demo-shop` (unanalyzed, `404`/`0` issues; the CI workflow now targets `Iamritupatil_sedena-demo-shop` for `demo-shop/` once pushed/analyzed, while `Iamritupatil_Sedena` is already analyzed with 15 open issues under `demo-shop/src/`).
 3. **Windows OS sandbox**:
    - Vitest `forks` pool and nested headless `tirion` require running outside Tirion's Windows sandbox (`spawn EPERM` / `Access is denied` inside it).
 4. **Telegram**:
