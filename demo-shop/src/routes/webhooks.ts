@@ -13,7 +13,7 @@ webhooksRouter.post("/webhooks/payment", express.text({ type: "*/*" }), (req, re
   }
   const order = orders[String(event.data.orderId)];
   if (!order) {
-    new HttpError(404, "order not found");
+    throw new HttpError(404, "order not found");
   }
   if (event.type === "payment.succeeded") {
     order.status = "paid";
