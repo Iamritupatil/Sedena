@@ -42,6 +42,9 @@ jobs:
             -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
             -Dsonar.exclusions=demo-shop/**,**/node_modules/**,**/dist/**,web/**,runs/**,coverage/**
 
+      - name: Install demo-shop dependencies and generate coverage
+        run: npm --prefix demo-shop ci && npm --prefix demo-shop run test:coverage
+
       - name: Scan Sedena demo shop
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
@@ -54,4 +57,5 @@ jobs:
             -Dsonar.host.url=https://sonarcloud.io
             -Dsonar.sources=src,scripts
             -Dsonar.tests=test
-            -Dsonar.exclusions=**/node_modules/**
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.exclusions=**/node_modules/**,**/coverage/**
