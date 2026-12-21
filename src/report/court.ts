@@ -1,10 +1,11 @@
 /**
- * Spec 08 · The court: live dashboard (`GET /`, `GET /api/status`) and the Roman edict morning report
- * (`GET /report`, `GET /court.css`), reading solely from existing ledger, run-log, cost, and report files.
+ * Spec 08 · The court: dignified morning report first (`GET /`, `GET /report`), full-screen emperor courtroom
+ * (`GET /court`, `/court-assets/emperor-throne.mp4`), `GET /api/status`, and `GET /court.css`, using `web/`'s
+ * palette, fonts, borders, `/sedena-mark.png`, and office names (Vigil, Quaestor, Faber, Censor, Aedile, Scriba).
  */
 import { readdir, readFile } from "node:fs/promises";
 import { Ledger, type ItemRecord } from "../ledger/ledger.ts";
-import { readRunLog } from "../resume/analyze.ts";
+import { readRunLog, type LogEntry } from "../resume/analyze.ts";
 import { scrub } from "../safety/scrub.ts";
 import type { CheckResult, LocalChecks } from "../verify/verifier.ts";
 import type { DiagnosisEvidence } from "../workflow/item.ts";
@@ -15,6 +16,7 @@ export type DisplayCheckStatus = "passed" | "failed" | "not checked";
 
 export interface CourtStage {
   readonly name: "investigate" | "fix" | "verify" | "pr" | "gate";
+  readonly office: "Quaestor" | "Faber" | "Censor" | "PR" | "Gate";
   readonly status: "done" | "active" | "failed" | "pending" | "skipped";
 }
 
@@ -28,6 +30,7 @@ export interface CourtItem {
   readonly summary: string;
   readonly currentStep: string;
   readonly steps: readonly CourtStage[];
+  readonly sonarStatus: string;
   readonly checks: {
     readonly failsOnBase: DisplayCheckStatus;
     readonly passesOnFix: DisplayCheckStatus;
@@ -62,8 +65,39 @@ export interface CourtStatus {
   }[];
 }
 
-export const COURT_CSS = `/* Sedena court stylesheet (tokens from web/src/styles/global.css) */
+export const COURT_CSS = `/* Sedena court stylesheet (tokens, typography, rails, and grid geometry from web/src/styles/global.css) */
 :root {
+  color-scheme: light;
+  --bg: rgb(224, 224, 224);
+  --dark: rgb(25, 26, 30);
+  --accent: rgb(58, 59, 63);
+  --border: rgb(148, 152, 158);
+  --dark-60: rgba(25, 26, 30, 0.6);
+  --dark-4: rgba(25, 26, 30, 0.04);
+  --surface-inverse: rgb(25, 26, 30);
+  --on-inverse: rgb(224, 224, 224);
+  --light-60: rgba(224, 224, 224, 0.6);
+  --light-18: rgba(224, 224, 224, 0.18);
+  --parchment: rgb(244, 237, 222);
+  --parchment-roll: rgb(229, 217, 192);
+  --parchment-finial: rgb(140, 114, 78);
+  --parchment-ink: rgb(25, 26, 30);
+  --parchment-muted: rgb(74, 71, 64);
+  --parchment-border: rgb(176, 166, 145);
+  --parchment-tint: rgba(25, 26, 30, 0.035);
+  --ok: #246b42;
+  --bad: #a83232;
+  --warn: #8c6514;
+  --font-serif: "Times New Roman", Times, serif;
+  --font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --max-w: 1600px;
+  --pad-x: 60px;
+  --nav-h: 80px;
+  --bar-pad-x: 80px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-theme="dark"] {
   color-scheme: dark;
   --bg: rgb(18, 19, 22);
   --dark: rgb(228, 228, 228);
@@ -71,184 +105,568 @@ export const COURT_CSS = `/* Sedena court stylesheet (tokens from web/src/styles
   --border: rgb(64, 67, 74);
   --dark-60: rgba(0, 0, 0, 0.6);
   --dark-4: rgba(228, 228, 228, 0.05);
-  --surface-inverse: rgb(25, 26, 30);
-  --on-inverse: rgb(224, 224, 224);
-  --parchment: #f4ecd8;
-  --parchment-ink: #1e1b16;
-  --parchment-muted: #5a5143;
-  --parchment-border: #cbbca0;
-  --seal: #8b1e1e;
-  --seal-edge: #5f1111;
+  --surface-inverse: rgb(18, 19, 22);
+  --on-inverse: rgb(228, 228, 228);
   --ok: #5ec47f;
   --bad: #e36d6d;
-  --font-serif: "Times New Roman", Times, serif;
-  --font-sans: "Geist Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --warn: #e8c468;
 }
-* { box-sizing: border-box; margin: 0; }
+@media (max-width: 1199.98px) {
+  :root { --pad-x: 32px; --bar-pad-x: 32px; }
+}
+@media (max-width: 809.98px) {
+  :root { --pad-x: 16px; --nav-h: 64px; --bar-pad-x: 16px; }
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; }
+html { scroll-padding-top: var(--nav-h); }
 body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: var(--bg);
   color: var(--dark);
   font-family: var(--font-sans);
-  line-height: 1.5;
-  padding: 28px 24px 64px;
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-a { color: inherit; }
-.wrap { max-width: 1120px; margin: 0 auto; }
-.topbar {
+main { flex: 1 0 auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; padding: 0; border: 0; background: none; cursor: pointer; }
+ul, ol { padding: 0; list-style: none; }
+:focus-visible { outline: 2px solid var(--dark); outline-offset: 3px; }
+::selection { background: var(--dark); color: var(--bg); }
+
+/* Page rails (matching web/src/styles/global.css) */
+.rails {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--max-w);
+  margin-inline: auto;
+  pointer-events: none;
+}
+.rails::before, .rails::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.rails::before { left: var(--pad-x); }
+.rails::after { right: var(--pad-x); }
+
+/* Navbar */
+.navbar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1000;
+  height: var(--nav-h);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.navbar-inner {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: var(--max-w);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--bar-pad-x);
+}
+.navbar-left { display: flex; flex: 1; }
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--dark);
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.brand-mark {
+  display: inline-block;
+  flex-shrink: 0;
+  width: 32px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: url("/sedena-mark.png") center / contain no-repeat;
+  mask: url("/sedena-mark.png") center / contain no-repeat;
+}
+.navbar-links { display: flex; gap: 20px; }
+.navbar-link {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--dark);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+.navbar-link:hover { opacity: 0.6; }
+.navbar-link[aria-current="page"] { border-bottom-color: var(--dark); }
+.navbar-right { display: flex; flex: 1; justify-content: flex-end; align-items: center; gap: 10px; }
+
+.theme-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--dark);
+  color: var(--dark);
+  transition: background-color 0.2s ease;
+}
+.theme-toggle:hover { background: var(--dark-4); }
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle .icon-sun, :root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+
+@media (max-width: 809.98px) {
+  .navbar-links { display: none; }
+}
+
+/* Typography & bracketed labels */
+.label { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.label-s {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+.mono { font-family: var(--font-mono); font-size: 12px; }
+.h1, .h2, .h3, .h4 { font-family: var(--font-serif); font-weight: 400; }
+.h1 { font-size: 56px; line-height: 1.08; letter-spacing: -0.03em; color: var(--dark); }
+.h2 { font-size: 40px; line-height: 1.08; letter-spacing: -0.03em; color: var(--dark); }
+.h4 { font-size: 24px; line-height: 1.2; letter-spacing: -0.03em; color: var(--dark); }
+.body-m { font-family: var(--font-sans); font-size: 16px; line-height: 1.45; color: var(--accent); }
+.text-dark { color: var(--dark); }
+
+/* Two-box rolling buttons matching web/src/components/Button.astro */
+.btn { display: inline-flex; gap: 2px; flex-shrink: 0; vertical-align: top; }
+.btn-box { display: inline-flex; align-items: center; justify-content: center; height: 44px; }
+.btn-main { padding: 0 20px; }
+.btn-arrow { width: 44px; }
+.btn-text { font-family: var(--font-sans); font-weight: 500; font-size: 15px; line-height: 1; letter-spacing: -0.02em; }
+.btn--primary-dark .btn-box { background: var(--dark); color: var(--bg); }
+.btn--secondary-light .btn-box { background: transparent; border: 1px solid var(--dark); color: var(--dark); }
+.btn--parchment .btn-box { background: var(--parchment-ink); color: var(--parchment); }
+.btn--parchment-outline .btn-box { background: transparent; border: 1px solid var(--parchment-ink); color: var(--parchment-ink); }
+.btn-roll { display: block; height: 16px; overflow: hidden; }
+.btn-roll-track { display: flex; flex-direction: column; gap: 20px; transition: transform 0.45s var(--ease-out); }
+.btn-roll-copy { display: block; height: 16px; white-space: nowrap; }
+.btn-arrow-clip { display: block; width: 16px; height: 16px; overflow: hidden; }
+.btn-arrow-track { display: flex; gap: 20px; transform: translateX(-36px); transition: transform 0.45s var(--ease-out); }
+.btn-arrow-track svg { flex-shrink: 0; width: 16px; height: 16px; }
+.btn:focus-visible .btn-roll-track { transform: translateY(-36px); }
+.btn:focus-visible .btn-arrow-track { transform: translateX(0); }
+@media (hover: hover) {
+  .btn:hover .btn-roll-track { transform: translateY(-36px); }
+  .btn:hover .btn-arrow-track { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-roll-track, .btn-arrow-track { transition: none; }
+}
+
+.navbar--court {
+  background: rgba(18, 19, 22, 0.72);
+  backdrop-filter: blur(8px);
+}
+.tag { font-family: var(--font-mono); font-size: 11px; padding: 3px 8px; border: 1px solid var(--border); text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent); }
+.tag--ok { color: var(--ok); border-color: var(--ok); }
+.tag--bad { color: var(--bad); border-color: var(--bad); }
+.tag--warn { color: var(--warn); border-color: var(--warn); }
+
+/* Full-screen courtroom (/court): video clearly visible with subtle bottom gradient scrim only */
+.courtroom-page {
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(68, 72, 82, 0.35) 0%, transparent 65%),
+    linear-gradient(180deg, rgb(22, 23, 27) 0%, rgb(14, 15, 18) 100%);
+  color: rgb(228, 228, 228);
+}
+.throne-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 24%, rgba(68, 72, 82, 0.35) 0%, transparent 65%),
+    linear-gradient(180deg, rgb(22, 23, 27) 0%, rgb(14, 15, 18) 100%);
+}
+.throne-video {
+  position: absolute;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  opacity: 1;
+}
+.throne-video[hidden], .throne-video.is-fallback { display: none; }
+.throne-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(12, 13, 16, 0.32) 0%, transparent 18%, transparent 62%, rgba(12, 13, 16, 0.86) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .throne-video { opacity: 0.92; }
+}
+
+/* Slim bottom/right command bar */
+.command-dock {
+  position: fixed;
+  right: var(--pad-x);
+  bottom: 24px;
+  z-index: 40;
+  width: min(680px, calc(100vw - 2 * var(--pad-x)));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.command-bar {
+  background: rgba(18, 19, 22, 0.88);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.command-bar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.command-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.command-count { font-family: var(--font-serif); font-size: 20px; color: rgb(228, 228, 228); letter-spacing: -0.02em; }
+.command-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cmd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  color: rgb(228, 228, 228);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  background: rgba(228, 228, 228, 0.05);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.cmd-btn:hover { background: rgba(228, 228, 228, 0.14); border-color: rgb(228, 228, 228); }
+.cmd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.cmd-btn--primary { background: rgb(228, 228, 228); color: rgb(18, 19, 22); border-color: rgb(228, 228, 228); }
+.cmd-btn--primary:hover { background: rgb(206, 206, 206); border-color: rgb(206, 206, 206); }
+.order-form { display: flex; gap: 8px; align-items: center; }
+.order-form[hidden] { display: none; }
+.order-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  background: rgba(12, 13, 16, 0.85);
+  border: 1px solid var(--border);
+  color: rgb(228, 228, 228);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.command-feedback {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  min-height: 16px;
+}
+.command-feedback--ok { color: var(--ok); }
+.command-feedback--bad { color: var(--bad); }
+.court-drawer {
+  background: rgba(18, 19, 22, 0.94);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  max-height: 46vh;
+  overflow-y: auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.court-drawer[hidden] { display: none; }
+.drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.drawer-item:last-child { border-bottom: 0; padding-bottom: 0; }
+.drawer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.drawer-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.drawer-links a { font-family: var(--font-mono); font-size: 11px; color: rgb(228, 228, 228); text-decoration: underline; }
+
+/* Main container inside rails */
+.court-wrap {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--nav-h) var(--pad-x) 0;
+}
+
+/* Court footer strip */
+.court-footer {
+  position: relative;
+  z-index: 10;
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  border-top: 1px solid var(--border);
+}
+.court-footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: 18px var(--bar-pad-x);
+}
+.court-footer .label-s { color: var(--light-60); }
+.court-footer-links { display: flex; gap: 20px; }
+.court-footer-links a { color: var(--on-inverse); }
+.court-footer-links a:hover { opacity: 0.7; }
+
+/* Roman edict scroll (/ and /report) */
+.court-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 36px 20px 64px;
+}
+.stage-head {
+  width: min(880px, 100%);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 16px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 24px;
   flex-wrap: wrap;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
 }
-.brand { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; }
-.nav { display: flex; gap: 12px; font-family: var(--font-mono); font-size: 12px; }
-.nav a {
-  text-decoration: none;
-  padding: 6px 12px;
-  border: 1px solid var(--border);
-  color: var(--accent);
+.stage-head-meta { display: flex; flex-direction: column; gap: 4px; }
+
+/* Parchment scroll rollers */
+.scroll-roller {
+  position: relative;
+  height: 20px;
+  background: linear-gradient(180deg, var(--parchment-roll) 0%, rgb(249, 244, 232) 45%, rgb(208, 194, 165) 100%);
+  border-bottom: 1px solid var(--parchment-border);
 }
-.nav a.active, .nav a:hover { color: var(--dark); border-color: var(--dark); }
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  margin-bottom: 24px;
+.scroll-roller::before, .scroll-roller::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  width: 10px;
+  background: var(--parchment-finial);
+  border: 1px solid rgba(25, 26, 30, 0.35);
 }
-.metric { padding: 16px; border-right: 1px solid var(--border); background: var(--dark-4); }
-.metric:last-child { border-right: 0; }
-.label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
-.value { font-size: 22px; font-weight: 600; margin-top: 6px; font-family: var(--font-mono); }
-.sub { font-size: 12px; color: var(--accent); margin-top: 4px; font-family: var(--font-mono); }
-.section { border: 1px solid var(--border); margin-bottom: 24px; }
-.section-head {
-  display: flex; justify-content: space-between; align-items: center;
-  padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--dark-4);
-  font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
-}
-.list { display: flex; flex-direction: column; }
-.row { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-.row:last-child { border-bottom: 0; }
-.row-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.mono { font-family: var(--font-mono); font-size: 12px; }
-.pill { font-family: var(--font-mono); font-size: 11px; padding: 2px 8px; border: 1px solid var(--border); text-transform: uppercase; }
-.pill-passed, .pill-done { color: var(--ok); border-color: var(--ok); }
-.pill-failed { color: var(--bad); border-color: var(--bad); }
-.pill-active { color: #e8c468; border-color: #e8c468; }
-.stages, .checks { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.empty { padding: 18px 16px; color: var(--accent); font-family: var(--font-mono); font-size: 12px; }
-@media (max-width: 809px) {
-  .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .metric:nth-child(2) { border-right: 0; }
-  .metric:nth-child(-n+2) { border-bottom: 1px solid var(--border); }
+.scroll-roller::before { left: 8px; }
+.scroll-roller::after { right: 8px; }
+.scroll-roller--bottom {
+  background: linear-gradient(0deg, var(--parchment-roll) 0%, rgb(249, 244, 232) 45%, rgb(208, 194, 165) 100%);
+  border-bottom: 0;
+  border-top: 1px solid var(--parchment-border);
 }
 
-/* Roman edict scroll (/report) */
-.court-stage { display: flex; flex-direction: column; align-items: center; padding: 24px 0 40px; }
-.sealed-scroll {
-  width: min(720px, 100%);
-  background: var(--parchment);
-  color: var(--parchment-ink);
-  border: 1px solid var(--parchment-border);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  padding: 40px 32px;
-  text-align: center;
-  position: relative;
-}
-.sealed-scroll[hidden] { display: none; }
-.seal-btn {
-  appearance: none;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  color: var(--parchment-ink);
-}
-.wax-seal {
-  width: 88px; height: 88px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #b32b2b, var(--seal) 62%, var(--seal-edge));
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 2px 6px rgba(255, 255, 255, 0.25);
-  display: grid; place-items: center;
-  color: #f6e4c4;
-  transition: transform 0.35s var(--ease-out), opacity 0.35s var(--ease-out);
-}
-.seal-btn:hover .wax-seal { transform: scale(1.05); }
-.sealed-scroll.is-breaking .wax-seal { transform: scale(1.22) rotate(12deg); opacity: 0; }
-.seal-caption { font-family: var(--font-serif); font-size: 20px; letter-spacing: 0.02em; }
-.cta {
-  display: inline-block;
-  padding: 8px 18px;
-  background: var(--seal);
-  color: #f9f2e4;
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  border: 1px solid var(--seal-edge);
-  cursor: pointer;
-}
+/* Roman edict sheet */
 .edict {
-  width: min(760px, 100%);
+  width: min(880px, 100%);
   background: var(--parchment);
   color: var(--parchment-ink);
   border: 1px solid var(--parchment-border);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  padding: 40px 44px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
   font-family: var(--font-serif);
-  transform-origin: top center;
-  overflow: hidden;
 }
-.edict[hidden] { display: none; }
-.edict.is-unrolling { animation: unroll 1.5s var(--ease-out) both; }
-@keyframes unroll {
-  from { max-height: 96px; opacity: 0.35; transform: scaleY(0.18); }
-  to { max-height: 4000px; opacity: 1; transform: scaleY(1); }
+.edict-inner {
+  padding: 28px 44px 44px;
+  background:
+    linear-gradient(90deg, transparent 24px, rgba(176, 166, 145, 0.25) 24px, rgba(176, 166, 145, 0.25) 25px, transparent 25px),
+    linear-gradient(90deg, transparent calc(100% - 25px), rgba(176, 166, 145, 0.25) calc(100% - 25px), rgba(176, 166, 145, 0.25) calc(100% - 24px), transparent calc(100% - 24px));
 }
-@media (prefers-reduced-motion: reduce) {
-  .wax-seal { transition: none; }
-  .edict.is-unrolling { animation: none; }
+@media (max-width: 809.98px) {
+  .edict-inner { padding: 20px 24px 32px; }
 }
-.edict-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 18px; }
-.edict-btn {
-  padding: 7px 14px;
+.edict :focus-visible { outline-color: var(--parchment-ink); }
+.edict-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--parchment-border);
+  margin-bottom: 24px;
+}
+.edict-bar-meta { display: flex; flex-direction: column; gap: 4px; }
+.edict-bar .label-s { color: var(--parchment-muted); }
+.edict-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.edict-head { padding-bottom: 20px; border-bottom: 1px solid var(--parchment-border); }
+.edict h1 { font-size: 44px; line-height: 1.06; letter-spacing: -0.03em; font-weight: 400; margin-bottom: 10px; }
+.edict-greet { font-style: italic; font-size: 21px; color: var(--parchment-muted); margin-bottom: 14px; }
+@media (max-width: 809.98px) { .edict h1 { font-size: 32px; } }
+.edict-lead {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  padding: 14px 16px;
   border: 1px solid var(--parchment-border);
-  background: #ebe0c4;
-  color: var(--parchment-ink);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  cursor: pointer;
+  background: var(--parchment-tint);
 }
-.edict-btn:hover { border-color: var(--parchment-ink); }
-.edict h1 { font-size: 26px; letter-spacing: 0.08em; text-transform: uppercase; border-bottom: 2px solid var(--parchment-border); padding-bottom: 10px; }
-.edict-greet { font-style: italic; font-size: 18px; margin: 14px 0 22px; color: var(--parchment-muted); }
-.edict h2 { font-size: 18px; margin: 22px 0 8px; border-bottom: 1px solid var(--parchment-border); padding-bottom: 4px; }
-.edict ul { padding-left: 20px; margin: 6px 0; }
-.edict li { margin: 6px 0; }
-.edict a { color: #6e1a1a; }
-.edict-close { margin-top: 28px; padding-top: 16px; border-top: 2px solid var(--parchment-border); font-size: 18px; font-style: italic; }
+.edict-lead .label-s { color: var(--parchment-muted); }
+
+/* Parchment architectural summary grids */
+.edict-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--parchment-border);
+}
+.edict-grid > * {
+  min-width: 0;
+  padding: 14px 14px;
+  border-right: 1px solid var(--parchment-border);
+}
+.edict-grid > *:last-child { border-right: 0; }
+.edict-stat-val { font-family: var(--font-serif); font-size: 24px; line-height: 1.15; margin: 4px 0 3px; color: var(--parchment-ink); }
+.edict-stat-sub, .edict-grid .label-s { color: var(--parchment-muted); font-family: var(--font-mono); font-size: 11px; }
+.edict-offices {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  border-bottom: 1px solid var(--parchment-border);
+  background: var(--parchment-tint);
+}
+.edict-office-cell {
+  padding: 10px 10px;
+  border-right: 1px solid var(--parchment-border);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.edict-office-cell:last-child { border-right: 0; }
+.edict-office-roman { font-family: var(--font-serif); font-size: 16px; color: var(--parchment-ink); }
+.edict-office-role { font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--parchment-muted); }
+@media (max-width: 809.98px) {
+  .edict-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .edict-grid > *:nth-child(2n) { border-right: 0; }
+  .edict-grid > *:nth-child(-n+2) { border-bottom: 1px solid var(--parchment-border); }
+  .edict-offices { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .edict-office-cell:nth-child(3n) { border-right: 0; }
+  .edict-office-cell:nth-child(-n+3) { border-bottom: 1px solid var(--parchment-border); }
+}
+
+.edict-section { border-bottom: 1px solid var(--parchment-border); padding: 20px 0; }
+.edict-section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.edict-section-title { display: flex; align-items: baseline; gap: 10px; }
+.edict-numeral { font-family: var(--font-mono); font-size: 12px; color: var(--parchment-muted); letter-spacing: 0.05em; }
+.edict-section h2 { font-size: 24px; font-weight: 400; letter-spacing: -0.02em; }
+.edict-office { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--parchment-muted); }
+.edict-list { display: flex; flex-direction: column; gap: 10px; }
+.edict-list li { font-family: var(--font-sans); font-size: 14px; line-height: 1.5; padding: 10px 14px; border-left: 2px solid var(--parchment-border); background: var(--parchment-tint); }
+.edict-item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 4px; }
+.edict-tag { font-family: var(--font-mono); font-size: 11px; padding: 1px 6px; border: 1px solid var(--parchment-border); text-transform: uppercase; letter-spacing: 0.03em; color: var(--parchment-muted); }
+.edict-tag--ok { color: #1f5c38; border-color: #1f5c38; }
+.edict-tag--bad { color: #8a1e1e; border-color: #8a1e1e; }
+.edict-tag--warn { color: #7a5610; border-color: #7a5610; }
+.edict-meta { font-family: var(--font-mono); font-size: 12px; color: var(--parchment-muted); margin-top: 4px; }
+.edict-dossier { margin-top: 8px; border-top: 1px dashed var(--parchment-border); padding-top: 6px; }
+.edict-dossier summary { cursor: pointer; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--parchment-muted); }
+.edict-dossier-body { margin-top: 6px; display: flex; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--parchment-muted); }
+.edict a { color: rgb(115, 24, 24); text-decoration: underline; text-underline-offset: 2px; }
+.edict-close { padding-top: 22px; display: flex; flex-direction: column; gap: 14px; }
+.edict-close-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.edict-vale { font-size: 24px; font-style: italic; color: var(--parchment-ink); }
 `;
+
+const BRAND_MARK_HTML = `<span class="brand-mark" aria-hidden="true"></span>`;
+const ARROW_RIGHT_SVG = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const ARROW_UP_RIGHT_SVG = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5"/></svg>`;
+const MOON_SVG = `<svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const SUN_SVG = `<svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.6"/></svg>`;
+const EXTERNAL_LINK_ATTRS = 'target="_blank" rel="noopener noreferrer"';
+const NOT_CHECKED_LABEL = "not checked";
 
 const esc = (s: string) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;");
 
+function safeHref(url?: string): string | undefined {
+  if (!url) return undefined;
+  return /^https?:\/\//i.test(url) ? url : undefined;
+}
+
+function renderExternalLink(url: string, label = url): string {
+  const safe = safeHref(url);
+  if (!safe) return esc(label);
+  return `<a href="${esc(safe)}" ${EXTERNAL_LINK_ATTRS}>${esc(label)}</a>`;
+}
+
 function displayCheck(c?: CheckResult): DisplayCheckStatus {
-  if (!c || c.status === "not_checked") return "not checked";
+  if (!c || c.status === "not_checked") return NOT_CHECKED_LABEL;
   return c.status;
+}
+
+export function prUrlOf(item: ItemRecord): string | undefined {
+  if (item.prUrl) return item.prUrl;
+  for (const key of ["pr_2", "pr_1"]) {
+    const pr = item.evidence[key] as { url?: string; skipped?: string } | undefined;
+    if (pr?.url && pr.skipped === undefined) return pr.url;
+  }
+  return undefined;
 }
 
 function stagesOf(item: ItemRecord): { currentStep: string; steps: CourtStage[]; attempt: number } {
   const attempt = item.evidence["fix_2"] && (item.evidence["fix_2"] as { skipped?: string }).skipped === undefined ? 2 : 1;
-  const order: CourtStage["name"][] = item.kind === "incident" ? ["investigate", "fix", "verify", "pr", "gate"] : ["fix", "verify", "pr", "gate"];
+  const order: Array<{ name: CourtStage["name"]; office: CourtStage["office"] }> =
+    item.kind === "incident"
+      ? [
+          { name: "investigate", office: "Quaestor" },
+          { name: "fix", office: "Faber" },
+          { name: "verify", office: "Censor" },
+          { name: "pr", office: "PR" },
+          { name: "gate", office: "Gate" }
+        ]
+      : [
+          { name: "fix", office: "Faber" },
+          { name: "verify", office: "Censor" },
+          { name: "pr", office: "PR" },
+          { name: "gate", office: "Gate" }
+        ];
   const stepKey = (name: CourtStage["name"]) => (name === "investigate" ? "investigate" : `${name}_${attempt}`);
   const activeMap: Record<string, CourtStage["name"]> = {
     investigating: "investigate",
@@ -258,18 +676,24 @@ function stagesOf(item: ItemRecord): { currentStep: string; steps: CourtStage[];
     checking_gate: "gate"
   };
 
-  const steps: CourtStage[] = order.map((name) => {
+  const steps: CourtStage[] = order.map(({ name, office }) => {
     const key = stepKey(name);
     const ev = item.evidence[key] as { skipped?: string } | undefined;
-    if (item.evidence[`${key}_error`] !== undefined) return { name, status: "failed" };
-    if (item.stepsDone.includes(key)) return { name, status: ev?.skipped ? "skipped" : "done" };
-    if (activeMap[item.state] === name) return { name, status: "active" };
-    return { name, status: "pending" };
+    if (item.evidence[`${key}_error`] !== undefined) return { name, office, status: "failed" };
+    if (item.stepsDone.includes(key)) return { name, office, status: ev?.skipped ? "skipped" : "done" };
+    if (activeMap[item.state] === name) return { name, office, status: "active" };
+    return { name, office, status: "pending" };
   });
 
   const active = steps.find((s) => s.status === "active" || s.status === "failed");
-  const currentStep = active ? active.name : item.state === "pr_opened" || item.state === "left_for_you" ? item.state : item.state;
+  const currentStep = active ? active.name : item.state;
   return { currentStep, steps, attempt };
+}
+
+function sonarSummaryOf(inv?: DiagnosisEvidence): string {
+  if (!inv) return NOT_CHECKED_LABEL;
+  if (inv.sonar.status === "found") return `${inv.sonar.ruleKey} (${inv.sonar.issueKey})`;
+  return `not_checked: ${inv.sonar.reason}`;
 }
 
 export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promise<CourtStatus> {
@@ -284,6 +708,7 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
     const summary = item.error
       ? `${item.error.type}: ${item.error.message}${item.error.url ? ` on ${item.error.url}` : ""}`
       : inv?.diagnosis.cause ?? item.id;
+    const prUrl = prUrlOf(item);
     return {
       id: item.id,
       kind: item.kind,
@@ -294,15 +719,16 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
       summary: scrub(summary),
       currentStep,
       steps,
+      sonarStatus: scrub(sonarSummaryOf(inv)),
       checks: {
         failsOnBase: displayCheck(ver?.failsOnBase),
         passesOnFix: displayCheck(ver?.passesOnFix),
         fullSuite: displayCheck(ver?.fullSuite),
         qualityGate: displayCheck(gate?.skipped ? undefined : gate?.qualityGate),
-        anticheat: ver ? (ver.anticheat.length === 0 ? "clean" : ver.anticheat.map((h) => h.rule).join(", ")) : "not checked"
+        anticheat: ver ? (ver.anticheat.length === 0 ? "clean" : ver.anticheat.map((h) => h.rule).join(", ")) : NOT_CHECKED_LABEL
       },
       rejections: (item.rejections ?? []).map((r) => ({ step: r.step, reasons: r.reasons })),
-      ...(item.prUrl ? { prUrl: item.prUrl } : {}),
+      ...(prUrl ? { prUrl } : {}),
       costUsd: item.costUsd ?? 0,
       updatedAt: item.updatedAt
     };
@@ -313,6 +739,7 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
     .map((i) => {
       const inv = i.evidence["investigate"] as DiagnosisEvidence | undefined;
       const ruleKey = inv?.sonar.status === "found" ? inv.sonar.ruleKey : undefined;
+      const prUrl = prUrlOf(i);
       return {
         id: i.id,
         ...(i.parentId ? { parentId: i.parentId } : {}),
@@ -320,7 +747,7 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
         state: i.state,
         file: inv?.diagnosis.files[0] ?? "?",
         ...(ruleKey ? { ruleKey } : {}),
-        ...(i.prUrl ? { prUrl: i.prUrl } : {})
+        ...(prUrl ? { prUrl } : {})
       };
     });
 
@@ -349,12 +776,12 @@ export async function resolveReportDate(runsDir: string, requestedDate?: string)
   const reportDates = names
     .map((n) => /^report-(\d{4}-\d{2}-\d{2})\.md$/.exec(n)?.[1])
     .filter((d): d is string => Boolean(d))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   if (reportDates.length > 0) return reportDates.at(-1)!;
   const logDates = names
     .map((n) => /^night-(\d{4}-\d{2}-\d{2})\.jsonl$/.exec(n)?.[1])
     .filter((d): d is string => Boolean(d))
-    .sort();
+    .sort((a, b) => a.localeCompare(b));
   return logDates.at(-1) ?? localDateString(new Date());
 }
 
@@ -373,70 +800,131 @@ async function readExistingLead(runsDir: string, date: string): Promise<string |
   return lead || undefined;
 }
 
+function reconcileLeadSpend(lead: string | undefined, cost: ReportFacts["cost"]): string | undefined {
+  if (!lead || cost.byWho.reporter <= 0) return lead;
+  const preReporter = cost.totalUsd - cost.byWho.reporter;
+  return lead.replaceAll(/\$([0-9]+(?:\.[0-9]+)?)/g, (match, rawNum: string) => {
+    const value = Number(rawNum);
+    if (!Number.isFinite(value)) return match;
+    if (Math.abs(value - preReporter) < 0.0005 && Math.abs(value - cost.totalUsd) >= 0.00005) {
+      return `$${cost.totalUsd.toFixed(4)}`;
+    }
+    return match;
+  });
+}
+
 const fmtDuration = (ms: number) => {
   const s = Math.round(ms / 1000);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${s % 60}s`;
+  return `${s}s`;
 };
 
-export function renderDashboardHtml(): string {
+function renderLabel(index: string, title: string): string {
+  return `<span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">${esc(index)}</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">${esc(title)}</span><span class="label-s" aria-hidden="true">]</span></span>`;
+}
+
+function renderRollingLabel(label: string): string {
+  const safe = esc(label);
+  return `<span class="btn-box btn-main"><span class="btn-roll btn-text"><span class="btn-roll-track"><span class="btn-roll-copy">${safe}</span><span class="btn-roll-copy" aria-hidden="true">${safe}</span></span></span></span>`;
+}
+
+function renderButtonArrow(): string {
+  return `<span class="btn-box btn-arrow" aria-hidden="true"><span class="btn-arrow-clip"><span class="btn-arrow-track">${ARROW_RIGHT_SVG}${ARROW_UP_RIGHT_SVG}</span></span></span>`;
+}
+
+function renderNavbar(active: "report" | "court", withThemeToggle = false): string {
+  const ctaHref = active === "report" ? "/court" : "/";
+  const ctaLabel = active === "report" ? "Enter Courtroom" : "Back to Report";
+  const navClass = active === "court" ? "navbar navbar--court" : "navbar";
+  const themeBtn = withThemeToggle
+    ? `<button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="true" aria-label="Toggle color theme">${MOON_SVG}${SUN_SVG}</button>`
+    : "";
+  return `<header class="${navClass}">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <a class="brand" href="/">${BRAND_MARK_HTML}<span>Sedena</span></a>
+      </div>
+      <nav class="navbar-links" aria-label="Court">
+        <a class="navbar-link" href="/"${active === "report" ? ' aria-current="page"' : ""}>Report</a>
+        <a class="navbar-link" href="/court"${active === "court" ? ' aria-current="page"' : ""}>Courtroom</a>
+      </nav>
+      <div class="navbar-right">
+        ${themeBtn}
+        <a class="btn btn--primary-dark" href="${ctaHref}">${renderRollingLabel(ctaLabel)}${renderButtonArrow()}</a>
+      </div>
+    </div>
+  </header>`;
+}
+
+function renderFooter(): string {
+  return `<footer class="court-footer">
+    <div class="court-footer-inner">
+      <span class="label-s">Sedena · Night Watch Court</span>
+      <nav class="court-footer-links" aria-label="Footer">
+        <a class="label-s" href="/">Report</a>
+        <a class="label-s" href="/court">Courtroom</a>
+      </nav>
+    </div>
+  </footer>`;
+}
+
+export function renderCourtroomHtml(): string {
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Sedena · The Court</title>
+  <title>Sedena · Courtroom</title>
+  <link rel="icon" type="image/png" href="/sedena-mark.png" />
   <link rel="stylesheet" href="/court.css" />
 </head>
-<body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand">Sedena · Night Watch Court</div>
-      <nav class="nav">
-        <a href="/" class="active">Live Court</a>
-        <a href="/report">Acta Diurna</a>
-      </nav>
-    </header>
-
-    <section class="metrics" aria-label="Night shift summary">
-      <div class="metric">
-        <div class="label">Uptime</div>
-        <div class="value" id="m-uptime">—</div>
-        <div class="sub" id="m-times">active — · idle —</div>
-      </div>
-      <div class="metric">
-        <div class="label">Last Heartbeat</div>
-        <div class="value" id="m-beats">0</div>
-        <div class="sub" id="m-last-beat">none yet</div>
-      </div>
-      <div class="metric">
-        <div class="label">Spend vs Budget</div>
-        <div class="value" id="m-spend">$0.0000</div>
-        <div class="sub" id="m-budget">of $3.00 budget</div>
-      </div>
-      <div class="metric">
-        <div class="label">Restarts</div>
-        <div class="value" id="m-restarts">0</div>
-        <div class="sub" id="m-sweep-count">0 sweep item(s)</div>
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><span>Incidents &amp; Items</span><span id="refresh-note">refreshing every 5s</span></div>
-      <div class="list" id="items-list"><div class="empty">Loading ledger…</div></div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><span>Sweep Queue</span><span id="sweep-badge">0</span></div>
-      <div class="list" id="sweep-list"><div class="empty">No sibling issues queued yet.</div></div>
-    </section>
-
-    <section class="section">
-      <div class="section-head"><span>Restarts</span><span id="restarts-badge">0</span></div>
-      <div class="list" id="restarts-list"><div class="empty">Single uninterrupted run.</div></div>
-    </section>
+<body class="courtroom-page">
+  <div class="throne-backdrop" aria-hidden="true">
+    <video class="throne-video" id="court-video" src="/court-assets/emperor-throne.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    <div class="throne-scrim"></div>
   </div>
+
+  ${renderNavbar("court", false)}
+
+  <main class="command-dock" aria-label="Courtroom command bar">
+    <section class="court-drawer" id="court-drawer" hidden>
+      <div class="drawer-head">
+        ${renderLabel("01", "LEDGER DOSSIER")}
+        <span class="label-s" id="drawer-spend">$0.0000 / $3.00</span>
+      </div>
+      <div id="drawer-items"><div class="label-s">Loading ledger…</div></div>
+    </section>
+
+    <section class="command-bar">
+      <div class="command-bar-top">
+        <div class="command-status">
+          ${renderLabel("00", "COURTROOM")}
+          <span class="command-count" id="pending-count">Loading…</span>
+        </div>
+        <div class="command-actions">
+          <button type="button" class="cmd-btn" id="btn-recheck">Re-check gates</button>
+          <button type="button" class="cmd-btn" id="details-toggle" aria-expanded="false">Details</button>
+        </div>
+      </div>
+
+      <div class="command-actions">
+        <button type="button" class="cmd-btn" id="btn-fix-all">Fix all</button>
+        <button type="button" class="cmd-btn cmd-btn--primary" id="btn-approve">Approve verified</button>
+        <button type="button" class="cmd-btn" id="btn-leave">Leave</button>
+        <button type="button" class="cmd-btn" id="btn-other">Other</button>
+      </div>
+
+      <form class="order-form" id="order-form" hidden>
+        <input type="text" class="order-input" id="order-input" maxlength="1000" placeholder="Type decree (saved to runs/court-orders.jsonl)…" aria-label="Custom order" />
+        <button type="submit" class="cmd-btn cmd-btn--primary" id="order-submit">Send</button>
+      </form>
+
+      <div class="command-feedback" id="court-feedback" role="status" aria-live="polite">Standing by.</div>
+    </section>
+  </main>
 
   <script>
     const el = (tag, cls, text) => {
@@ -445,278 +933,454 @@ export function renderDashboardHtml(): string {
       if (text !== undefined) node.textContent = text;
       return node;
     };
-    const fmt = (ms) => {
-      const s = Math.round((ms || 0) / 1000);
-      const h = Math.floor(s / 3600);
-      const m = Math.floor((s % 3600) / 60);
-      return h > 0 ? h + "h " + m + "m" : m > 0 ? m + "m " + (s % 60) + "s" : s + "s";
-    };
-    const pillClass = (status) => {
-      if (status === "passed" || status === "done") return "pill pill-passed";
-      if (status === "failed") return "pill pill-failed";
-      if (status === "active") return "pill pill-active";
-      return "pill";
+    const safeHttpUrl = (url) => (typeof url === "string" && /^https?:\\/\\//i.test(url) ? url : null);
+    const tagClass = (status) => {
+      if (status === "passed" || status === "pr_opened" || status === "pr_merged" || status === "clean") return "tag tag--ok";
+      if (status === "failed" || status === "left_for_you") return "tag tag--bad";
+      if (status === "checking_gate" || status === "active") return "tag tag--warn";
+      return "tag";
     };
 
-    function render(data) {
-      document.getElementById("m-uptime").textContent = fmt(data.uptimeMs);
-      document.getElementById("m-times").textContent = "active " + fmt(data.activeMs) + " · idle " + fmt(data.idleMs);
-      document.getElementById("m-beats").textContent = String(data.heartbeats) + " beat(s)";
-      document.getElementById("m-last-beat").textContent = data.lastHeartbeat || "none yet";
-      document.getElementById("m-spend").textContent = "$" + Number(data.cost.totalUsd || 0).toFixed(4);
-      document.getElementById("m-budget").textContent = "of $" + Number(data.budgetUsd || 3).toFixed(2) + " (" + (data.cost.calls || 0) + " call(s))";
-      document.getElementById("m-restarts").textContent = String((data.restarts || []).length);
-      document.getElementById("m-sweep-count").textContent = String((data.sweepQueue || []).length) + " sweep item(s)";
+    const courtVideo = document.getElementById("court-video");
+    if (courtVideo) {
+      const useFallback = () => {
+        courtVideo.hidden = true;
+        courtVideo.classList.add("is-fallback");
+      };
+      courtVideo.addEventListener("error", useFallback);
+      if (courtVideo.error) useFallback();
+    }
 
-      const itemsList = document.getElementById("items-list");
-      itemsList.textContent = "";
-      if (!data.items || data.items.length === 0) {
-        itemsList.appendChild(el("div", "empty", "No incidents recorded yet."));
-      } else {
-        for (const item of data.items) {
-          const row = el("div", "row");
-          const top = el("div", "row-top");
-          const left = el("div", "mono", item.id + " · " + item.kind + " · x" + item.count + " · $" + Number(item.costUsd || 0).toFixed(4));
-          const right = el("div", "stages");
-          right.appendChild(el("span", pillClass(item.state === "pr_opened" ? "passed" : item.state === "failed" || item.state === "left_for_you" ? "failed" : "active"), item.state));
-          if (item.prUrl) {
-            const a = el("a", "pill", "PR");
-            a.href = item.prUrl;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            right.appendChild(a);
-          }
-          top.append(left, right);
-          row.appendChild(top);
-          row.appendChild(el("div", "", item.summary));
+    const drawer = document.getElementById("court-drawer");
+    const detailsToggle = document.getElementById("details-toggle");
+    detailsToggle.addEventListener("click", () => {
+      drawer.hidden = !drawer.hidden;
+      detailsToggle.setAttribute("aria-expanded", String(!drawer.hidden));
+    });
 
-          const stages = el("div", "stages");
-          for (const st of item.steps || []) {
-            stages.appendChild(el("span", pillClass(st.status), st.name + ": " + st.status));
-          }
-          row.appendChild(stages);
+    const orderForm = document.getElementById("order-form");
+    const orderInput = document.getElementById("order-input");
+    document.getElementById("btn-other").addEventListener("click", () => {
+      orderForm.hidden = !orderForm.hidden;
+      if (!orderForm.hidden) orderInput.focus();
+    });
 
-          const checks = el("div", "checks");
-          const c = item.checks || {};
-          for (const [label, val] of [["base", c.failsOnBase], ["fix", c.passesOnFix], ["suite", c.fullSuite], ["sonar", c.qualityGate], ["anti-cheat", c.anticheat]]) {
-            checks.appendChild(el("span", pillClass(val === "clean" ? "passed" : val), label + ": " + (val || "not checked")));
-          }
-          row.appendChild(checks);
-          itemsList.appendChild(row);
-        }
+    const feedback = document.getElementById("court-feedback");
+    function setFeedback(text, kind) {
+      feedback.textContent = text;
+      feedback.className = kind === "ok" ? "command-feedback command-feedback--ok" : kind === "bad" ? "command-feedback command-feedback--bad" : "command-feedback";
+    }
+
+    function renderStatus(data) {
+      const items = data.items || [];
+      const pending = items.filter((i) => i.state !== "pr_merged" && i.state !== "left_for_human");
+      const verifiedPrs = items.filter((i) => i.state === "pr_opened" && i.checks && i.checks.qualityGate === "passed").length;
+      const checking = items.filter((i) => i.state === "checking_gate" || (i.prUrl && i.checks && i.checks.qualityGate !== "passed" && i.state !== "pr_merged" && i.state !== "left_for_human")).length;
+      document.getElementById("pending-count").textContent = pending.length + " pending · " + verifiedPrs + " gate-verified";
+      document.getElementById("btn-recheck").hidden = checking === 0;
+      document.getElementById("drawer-spend").textContent = "$" + Number(data.cost.totalUsd || 0).toFixed(4) + " / $" + Number(data.budgetUsd || 3).toFixed(2) + " (" + (data.cost.calls || 0) + " call(s))";
+
+      const list = document.getElementById("drawer-items");
+      list.textContent = "";
+      if (items.length === 0) {
+        list.appendChild(el("div", "label-s", "No ledger items recorded."));
+        return;
       }
-
-      const sweepList = document.getElementById("sweep-list");
-      document.getElementById("sweep-badge").textContent = String((data.sweepQueue || []).length);
-      sweepList.textContent = "";
-      if (!data.sweepQueue || data.sweepQueue.length === 0) {
-        sweepList.appendChild(el("div", "empty", "No sibling issues queued yet."));
-      } else {
-        for (const s of data.sweepQueue) {
-          const row = el("div", "row");
-          const top = el("div", "row-top");
-          top.appendChild(el("span", "mono", s.id + " (" + s.file + (s.ruleKey ? ", " + s.ruleKey : "") + ")"));
-          const right = el("span", "stages");
-          right.appendChild(el("span", pillClass(s.state === "pr_opened" ? "passed" : s.state === "failed" || s.state === "left_for_you" ? "failed" : "active"), s.state));
-          if (s.prUrl) {
-            const a = el("a", "pill", "PR");
-            a.href = s.prUrl;
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-            right.appendChild(a);
-          }
-          top.appendChild(right);
-          row.appendChild(top);
-          sweepList.appendChild(row);
+      for (const item of items) {
+        const box = el("div", "drawer-item");
+        const top = el("div", "drawer-row");
+        top.appendChild(el("span", "mono", item.id + " · " + item.kind + " · x" + item.count));
+        const tags = el("div", "tags");
+        tags.appendChild(el("span", tagClass(item.state), item.state));
+        tags.appendChild(el("span", tagClass(item.checks && item.checks.qualityGate), "Gate: " + ((item.checks && item.checks.qualityGate) || "not checked")));
+        top.appendChild(tags);
+        box.appendChild(top);
+        box.appendChild(el("div", "label-s", item.summary));
+        if (item.rejections && item.rejections.length > 0) {
+          box.appendChild(el("div", "label-s", "Rejections: " + item.rejections.map((r) => r.step + ": " + r.reasons.join(", ")).join(" | ")));
         }
-      }
-
-      const restartsList = document.getElementById("restarts-list");
-      document.getElementById("restarts-badge").textContent = String((data.restarts || []).length);
-      restartsList.textContent = "";
-      if (!data.restarts || data.restarts.length === 0) {
-        restartsList.appendChild(el("div", "empty", "Single uninterrupted run."));
-      } else {
-        for (const r of data.restarts) {
-          const row = el("div", "row");
-          row.appendChild(el("div", "mono", "pid " + r.stoppedPid + " stopped at " + r.stoppedAt + " -> pid " + r.resumedPid + " resumed at " + r.resumedAt));
-          if (r.notRepeated && r.notRepeated.length > 0) {
-            row.appendChild(el("div", "sub", "Not repeated: " + r.notRepeated.join("; ")));
-          }
-          restartsList.appendChild(row);
+        const safe = safeHttpUrl(item.prUrl);
+        if (safe) {
+          const links = el("div", "drawer-links");
+          const a = el("a", "", safe);
+          a.href = safe;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          links.appendChild(a);
+          box.appendChild(links);
         }
+        list.appendChild(box);
       }
     }
 
-    async function refresh() {
+    async function refreshStatus() {
       try {
         const res = await fetch("/api/status", { cache: "no-store" });
-        if (res.ok) render(await res.json());
-      } catch {}
+        if (res.ok) renderStatus(await res.json());
+      } catch {
+        setFeedback("Could not reach /api/status.", "bad");
+      }
     }
-    refresh();
-    setInterval(refresh, 5000);
+
+    async function postAction(endpoint, payload) {
+      setFeedback("Executing…", "");
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          setFeedback(data.message || "Done.", "ok");
+        } else {
+          setFeedback(data.error || data.message || ("Action failed (" + res.status + ")"), "bad");
+        }
+      } catch {
+        setFeedback("Request failed.", "bad");
+      }
+      await refreshStatus();
+    }
+
+    document.getElementById("btn-fix-all").addEventListener("click", () => void postAction("/api/court/fix-all"));
+    document.getElementById("btn-approve").addEventListener("click", () => void postAction("/api/court/approve-verified"));
+    document.getElementById("btn-recheck").addEventListener("click", () => void postAction("/api/court/approve-verified", { recheckGate: true }));
+    document.getElementById("btn-leave").addEventListener("click", () => void postAction("/api/court/leave"));
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const order = orderInput.value.trim();
+      if (!order) return;
+      await postAction("/api/court/order", { order });
+      orderInput.value = "";
+    });
+
+    refreshStatus();
+    setInterval(refreshStatus, 5000);
   </script>
 </body>
 </html>
 `;
 }
 
+function edictTagClass(status: string): string {
+  if (status === "passed" || status === "pr_opened" || status === "pr_merged" || status === "clean") return "edict-tag edict-tag--ok";
+  if (status === "failed" || status === "left_for_you") return "edict-tag edict-tag--bad";
+  if (status === "checking_gate" || status === "left_for_human") return "edict-tag edict-tag--warn";
+  return "edict-tag";
+}
+
+function renderDossier(live: CourtItem | undefined, extraLines: readonly string[] = []): string {
+  if (!live && extraLines.length === 0) return "";
+  const lines: string[] = [...extraLines];
+  if (live) {
+    lines.push(
+      `Quaestor Sonar: ${live.sonarStatus}`,
+      `Censor checks: base ${live.checks.failsOnBase} · fix ${live.checks.passesOnFix} · suite ${live.checks.fullSuite} · Sonar gate ${live.checks.qualityGate} · anti-cheat ${live.checks.anticheat}`
+    );
+    if (live.rejections.length > 0) {
+      lines.push(`Rejections: ${live.rejections.map((r) => `${r.step}: ${r.reasons.join(", ")}`).join(" | ")}`);
+    }
+    lines.push(`Cost: $${live.costUsd.toFixed(4)} · updated ${live.updatedAt}`);
+  }
+  return `<details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body">${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div></details>`;
+}
+
+function renderPutOutList(facts: ReportFacts, byId: ReadonlyMap<string, CourtItem>): string {
+  if (facts.firesPutOut.length === 0) return "<li>None.</li>";
+  return facts.firesPutOut
+    .map((f) => {
+      const pr = f.prUrl ? ` · ${renderExternalLink(f.prUrl)}` : "";
+      const notice = f.sonarNotice ? [f.sonarNotice] : [];
+      const dossier = renderDossier(byId.get(f.id), [...notice, `Censor proof: ${f.proofLine}`]);
+      return `<li><div class="edict-item-top"><strong>${esc(f.id)}</strong><span class="edict-tag edict-tag--ok">pr_opened</span><span class="edict-meta">${f.errorCount} error(s)</span></div><div>${esc(f.what)}${pr}</div>${dossier}</li>`;
+    })
+    .join("");
+}
+
+function renderPreventedList(facts: ReportFacts, byId: ReadonlyMap<string, CourtItem>): string {
+  if (facts.firesPrevented.fixed.length === 0) {
+    return `<li>${facts.firesPrevented.found === 0 ? "None." : `0 fixed out of ${facts.firesPrevented.found} sibling issue(s) queued.`}</li>`;
+  }
+  return facts.firesPrevented.fixed
+    .map((s) => {
+      const pr = s.prUrl ? ` · ${renderExternalLink(s.prUrl)}` : "";
+      const rule = s.ruleKey ? `, ${esc(s.ruleKey)}` : "";
+      const dossier = renderDossier(byId.get(s.id), [`Censor proof: ${s.proofLine}`]);
+      return `<li><div class="edict-item-top"><strong>${esc(s.id)}</strong><span class="edict-tag edict-tag--ok">pr_opened</span></div><div>${esc(s.file)}${rule}${pr}</div>${dossier}</li>`;
+    })
+    .join("");
+}
+
+function renderLeftList(facts: ReportFacts, byId: ReadonlyMap<string, CourtItem>): string {
+  if (facts.leftForYou.length === 0) return "<li>None.</li>";
+  return facts.leftForYou
+    .map((item) => {
+      const live = byId.get(item.id);
+      const count = live ? ` · ${live.count} error(s)` : "";
+      const summary = live ? ` — ${esc(live.summary)}` : "";
+      const pr = live?.prUrl ? ` · ${renderExternalLink(live.prUrl)}` : "";
+      const dossier = renderDossier(live);
+      return `<li><div class="edict-item-top"><strong>${esc(item.id)}</strong><span class="${edictTagClass(item.state)}">${esc(item.state)}</span><span class="edict-meta">${esc(item.kind)}${esc(count)}</span></div><div>${esc(item.reasons.join("; "))}${summary}${pr}</div>${dossier}</li>`;
+    })
+    .join("");
+}
+
+function renderCaughtList(facts: ReportFacts): string {
+  if (facts.caughtMyself.length === 0) return "<li>No fixes rejected.</li>";
+  return facts.caughtMyself.map((r) => `<li><strong>${esc(r.itemId)}</strong> (${esc(r.step)}): ${esc(r.reasons.join("; "))}</li>`).join("");
+}
+
+function renderRestartList(facts: ReportFacts): string {
+  if (facts.restarts.length === 0) return "<li>None (single uninterrupted run).</li>";
+  return facts.restarts
+    .map((r) => {
+      const notRep = r.notRepeated.length > 0 ? `<div class="edict-meta">Not repeated: ${esc(r.notRepeated.join("; "))}</div>` : "";
+      return `<li>Stopped pid ${r.stoppedPid} at ${esc(r.stoppedAt)}, resumed pid ${r.resumedPid} at ${esc(r.resumedAt)} (resumed: ${esc(r.resumedItems.join(", ") || "none")})${notRep}</li>`;
+    })
+    .join("");
+}
+
+function renderApprovalLinks(facts: ReportFacts, items: readonly CourtItem[]): string {
+  const seen = new Set<string>();
+  const prs: Array<{ id: string; url: string; state: string }> = [];
+  for (const pr of facts.needsYou.prsToApprove) {
+    seen.add(pr.id);
+    prs.push({ id: pr.id, url: pr.url, state: "pr_opened" });
+  }
+  for (const item of items) {
+    if (item.prUrl && item.state !== "pr_merged" && !seen.has(item.id)) {
+      seen.add(item.id);
+      prs.push({ id: item.id, url: item.prUrl, state: item.state });
+    }
+  }
+  if (prs.length === 0) return "<li>No pull requests waiting for approval.</li>";
+  return prs
+    .map((p) => `<li><div class="edict-item-top"><strong>${esc(p.id)}</strong><span class="${edictTagClass(p.state)}">${esc(p.state)}</span></div><div>${renderExternalLink(p.url)}</div></li>`)
+    .join("");
+}
+
+function fmtShiftWindow(entries: readonly LogEntry[], uptimeMs: number): string {
+  const times = entries.map((e) => Date.parse(e.at)).filter((t) => Number.isFinite(t));
+  if (times.length === 0) return `uptime ${fmtDuration(uptimeMs)}`;
+  const start = new Date(Math.min(...times)).toISOString().slice(11, 16);
+  const end = new Date(Math.max(...times)).toISOString().slice(11, 16);
+  return `${start}–${end} UTC`;
+}
+
 export async function renderEdictHtml(runsDir: string, options: { readonly date?: string; readonly budgetUsd?: number } = {}): Promise<string> {
   const date = await resolveReportDate(runsDir, options.date);
-  const [facts, lead] = await Promise.all([
-    collectReportFacts(runsDir, { date, budgetUsd: options.budgetUsd ?? 3 }),
+  const budgetUsd = options.budgetUsd ?? 3;
+  const [facts, status, entries, rawLead] = await Promise.all([
+    collectReportFacts(runsDir, { date, budgetUsd }),
+    collectCourtStatus(runsDir, budgetUsd),
+    readRunLog(runsDir),
     readExistingLead(runsDir, date)
   ]);
+  const lead = reconcileLeadSpend(rawLead, facts.cost);
+  const byId = new Map(status.items.map((item) => [item.id, item]));
 
-  const putOutItems =
-    facts.firesPutOut.length === 0
-      ? "<li>None.</li>"
-      : facts.firesPutOut
-          .map((f) => {
-            const pr = f.prUrl ? ` · <a href="${esc(f.prUrl)}" target="_blank" rel="noopener noreferrer">${esc(f.prUrl)}</a>` : "";
-            const notice = f.sonarNotice ? `<div>${esc(f.sonarNotice)}</div>` : "";
-            return `<li><strong>${esc(f.id)}</strong>: ${esc(f.what)} (${f.errorCount} error(s))${notice}<div>Proof: ${esc(f.proofLine)}${pr}</div></li>`;
-          })
-          .join("");
-
-  const preventedItems =
-    facts.firesPrevented.fixed.length === 0
-      ? `<li>${facts.firesPrevented.found === 0 ? "None." : `0 fixed out of ${facts.firesPrevented.found} sibling issue(s) queued.`}</li>`
-      : facts.firesPrevented.fixed
-          .map((s) => {
-            const pr = s.prUrl ? ` · <a href="${esc(s.prUrl)}" target="_blank" rel="noopener noreferrer">${esc(s.prUrl)}</a>` : "";
-            return `<li><strong>${esc(s.id)}</strong> (${esc(s.file)}${s.ruleKey ? `, ${esc(s.ruleKey)}` : ""})<div>Proof: ${esc(s.proofLine)}${pr}</div></li>`;
-          })
-          .join("");
-
-  const leftItems =
-    facts.leftForYou.length === 0
-      ? "<li>None.</li>"
-      : facts.leftForYou.map((i) => `<li><strong>${esc(i.id)}</strong> (${esc(i.kind)}, ${esc(i.state)}): ${esc(i.reasons.join("; "))}</li>`).join("");
-
-  const caughtItems =
-    facts.caughtMyself.length === 0
-      ? "<li>No fixes rejected.</li>"
-      : facts.caughtMyself.map((r) => `<li><strong>${esc(r.itemId)}</strong> (${esc(r.step)}): ${esc(r.reasons.join("; "))}</li>`).join("");
-
-  const restartItems =
-    facts.restarts.length === 0
-      ? "<li>None (single uninterrupted run).</li>"
-      : facts.restarts
-          .map((r) => {
-            const notRep = r.notRepeated.length > 0 ? `<div>Not repeated: ${esc(r.notRepeated.join("; "))}</div>` : "";
-            return `<li>Stopped pid ${r.stoppedPid} at ${esc(r.stoppedAt)}, resumed pid ${r.resumedPid} at ${esc(r.resumedAt)} (resumed: ${esc(r.resumedItems.join(", ") || "none")})${notRep}</li>`;
-          })
-          .join("");
-
-  const prLinks =
-    facts.needsYou.prsToApprove.length === 0
-      ? "<li>No pull requests waiting for approval.</li>"
-      : facts.needsYou.prsToApprove
-          .map((p) => `<li><strong>${esc(p.id)}</strong>: <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.url)}</a></li>`)
-          .join("");
+  const incidents = status.items.filter((i) => i.kind === "incident");
+  const totalRawErrors = incidents.reduce((sum, i) => sum + i.count, 0);
+  const repeatsDropped = Math.max(0, totalRawErrors - incidents.length);
+  const gatePassed = status.items.filter((i) => i.checks.qualityGate === "passed").length;
+  const gateFailed = status.items.filter((i) => i.checks.qualityGate === "failed").length;
+  const gateNotChecked = status.items.length - gatePassed - gateFailed;
+  const shiftWindow = fmtShiftWindow(entries, facts.uptimeMs);
 
   return `<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>ACTA DIURNA · ${esc(facts.date)}</title>
+  <link rel="icon" type="image/png" href="/sedena-mark.png" />
   <link rel="stylesheet" href="/court.css" />
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("sedena-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch {
+      // Storage blocked: stay on dark theme.
+    }
+  </script>
 </head>
 <body>
-  <div class="wrap">
-    <header class="topbar">
-      <div class="brand">Sedena · Acta Diurna</div>
-      <nav class="nav">
-        <a href="/">Live Court</a>
-        <a href="/report" class="active">Acta Diurna</a>
-      </nav>
-    </header>
+  <div class="rails" aria-hidden="true"></div>
+  ${renderNavbar("report", true)}
 
-    <main class="court-stage">
-      <section class="sealed-scroll" id="sealed-scroll">
-        <button type="button" class="seal-btn" id="break-seal-btn">
-          <span class="wax-seal" aria-hidden="true">
-            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
-              <circle cx="18" cy="18" r="15" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2" />
-              <text x="18" y="23" text-anchor="middle" fill="currentColor" font-family="Times New Roman, serif" font-size="16" font-weight="bold">S</text>
-            </svg>
-          </span>
-          <span class="seal-caption">A message from the night watch</span>
-          <span class="cta">Break the seal</span>
-        </button>
-      </section>
-
-      <article class="edict" id="edict" hidden>
-        <div class="edict-controls">
-          <button type="button" class="edict-btn" id="hear-btn">Hear the herald</button>
-          <button type="button" class="edict-btn" id="stop-btn">Stop</button>
+  <main class="court-wrap">
+    <div class="court-stage">
+      <div class="stage-head">
+        <div class="stage-head-meta">
+          ${renderLabel("06", "SCRIBA · ACTA DIURNA")}
+          <span class="label-s">Morning report · ${esc(facts.date)} · ${esc(shiftWindow)}</span>
         </div>
-        <div id="edict-body">
-          <h1>ACTA DIURNA · ${esc(facts.date)}</h1>
-          <p class="edict-greet">Ave. The watch reports:</p>
-          ${lead ? `<p>${esc(lead)}</p>` : ""}
+        <a class="btn btn--primary-dark" href="/court">${renderRollingLabel("Enter Courtroom")}${renderButtonArrow()}</a>
+      </div>
 
-          <h2>Fires put out (${facts.firesPutOut.length})</h2>
-          <ul>${putOutItems}</ul>
+      <article class="edict" id="edict">
+        <div class="scroll-roller" aria-hidden="true"></div>
+        <div class="edict-inner">
+          <div class="edict-bar">
+            <div class="edict-bar-meta">
+              <span class="label-s">[ ACTA DIURNA · ${esc(facts.date)} ]</span>
+              <span class="label-s" id="herald-status">Praeco ready · Web Speech API</span>
+            </div>
+            <div class="edict-controls">
+              <button type="button" class="btn btn--parchment" id="hear-btn">${renderRollingLabel("Hear the herald")}${renderButtonArrow()}</button>
+              <button type="button" class="btn btn--parchment-outline" id="stop-btn"><span class="btn-box btn-main"><span class="btn-text">Stop</span></span></button>
+            </div>
+          </div>
 
-          <h2>Fires prevented (${facts.firesPrevented.fixed.length} of ${facts.firesPrevented.found} found)</h2>
-          <ul>${preventedItems}</ul>
+          <div id="edict-body">
+            <div class="edict-head">
+              <h1>ACTA DIURNA · ${esc(facts.date)}</h1>
+              <p class="edict-greet">Ave. The watch reports:</p>
+              ${lead ? `<div class="edict-lead"><span class="label-s">[ SCRIBA · SUMMARY ]</span><p>${esc(lead)}</p></div>` : ""}
+            </div>
 
-          <h2>Left for you (${facts.leftForYou.length})</h2>
-          <ul>${leftItems}</ul>
+            <div class="edict-grid" aria-label="Edict summary">
+              <div>
+                <div class="label-s">01 / Shift window</div>
+                <div class="edict-stat-val">${esc(shiftWindow)}</div>
+                <div class="edict-stat-sub">uptime ${fmtDuration(facts.uptimeMs)} (${facts.heartbeats} beat(s))</div>
+              </div>
+              <div>
+                <div class="label-s">02 / Spend vs budget</div>
+                <div class="edict-stat-val">$${facts.cost.totalUsd.toFixed(4)}</div>
+                <div class="edict-stat-sub">of $${facts.budgetUsd.toFixed(2)} (${facts.cost.calls} call(s))</div>
+              </div>
+              <div>
+                <div class="label-s">03 / Repeat dedup</div>
+                <div class="edict-stat-val">${repeatsDropped} dropped</div>
+                <div class="edict-stat-sub">${totalRawErrors} raw → ${incidents.length} unique</div>
+              </div>
+              <div>
+                <div class="label-s">04 / Gate &amp; checks</div>
+                <div class="edict-stat-val">${gatePassed} passed</div>
+                <div class="edict-stat-sub">${gateFailed} failed · ${gateNotChecked} not_checked</div>
+              </div>
+            </div>
 
-          <h2>Caught myself (${facts.caughtMyself.length})</h2>
-          <ul>${caughtItems}</ul>
+            <div class="edict-offices" aria-label="Night watch offices">
+              <div class="edict-office-cell"><span class="edict-office-roman">Vigil</span><span class="edict-office-role">Watcher</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Quaestor</span><span class="edict-office-role">Investigator</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Faber</span><span class="edict-office-role">Fixer</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Censor</span><span class="edict-office-role">Verifier</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Aedile</span><span class="edict-office-role">Sweeper</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Scriba</span><span class="edict-office-role">Reporter</span></div>
+            </div>
 
-          <h2>Restarts (${facts.restarts.length})</h2>
-          <ul>${restartItems}</ul>
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">I.</span><h2>Fires put out (${facts.firesPutOut.length})</h2></div>
+                <span class="edict-office">Vigil · Quaestor · Faber · Censor</span>
+              </div>
+              <ul class="edict-list">${renderPutOutList(facts, byId)}</ul>
+            </section>
 
-          <h2>Cost</h2>
-          <ul>
-            <li>Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): investigator $${facts.cost.byWho.investigator.toFixed(4)}, fixer $${facts.cost.byWho.fixer.toFixed(4)}, reporter $${facts.cost.byWho.reporter.toFixed(4)})</li>
-            <li>Uptime: ${fmtDuration(facts.uptimeMs)} (active ${fmtDuration(facts.activeMs)}, idle ${fmtDuration(facts.idleMs)}, ${facts.heartbeats} heartbeat(s))</li>
-          </ul>
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">II.</span><h2>Fires prevented (${facts.firesPrevented.fixed.length} of ${facts.firesPrevented.found} found)</h2></div>
+                <span class="edict-office">Aedile</span>
+              </div>
+              <ul class="edict-list">${renderPreventedList(facts, byId)}</ul>
+            </section>
 
-          <div class="edict-close">
-            <p>The watch ends. Vale.</p>
-            <ul>${prLinks}</ul>
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">III.</span><h2>Left for you (${facts.leftForYou.length})</h2></div>
+                <span class="edict-office">Quaestor · Faber · Censor</span>
+              </div>
+              <ul class="edict-list">${renderLeftList(facts, byId)}</ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">IV.</span><h2>Caught myself (${facts.caughtMyself.length})</h2></div>
+                <span class="edict-office">Censor anti-cheat</span>
+              </div>
+              <ul class="edict-list">${renderCaughtList(facts)}</ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">V.</span><h2>Restarts (${facts.restarts.length})</h2></div>
+                <span class="edict-office">Omega checkpoints</span>
+              </div>
+              <ul class="edict-list">${renderRestartList(facts)}</ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">VI.</span><h2>Cost</h2></div>
+                <span class="edict-office">Scriba</span>
+              </div>
+              <ul class="edict-list">
+                <li>Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): Quaestor $${facts.cost.byWho.investigator.toFixed(4)}, Faber $${facts.cost.byWho.fixer.toFixed(4)}, Scriba $${facts.cost.byWho.reporter.toFixed(4)})</li>
+                <li>Uptime: ${fmtDuration(facts.uptimeMs)} (active ${fmtDuration(facts.activeMs)}, idle ${fmtDuration(facts.idleMs)}, ${facts.heartbeats} heartbeat(s))</li>
+              </ul>
+            </section>
+
+            <div class="edict-close">
+              <div class="edict-close-head">
+                <p class="edict-vale">The watch ends. Vale.</p>
+                <a class="btn btn--parchment" href="/court">${renderRollingLabel("Enter Courtroom")}${renderButtonArrow()}</a>
+              </div>
+              <ul class="edict-list">${renderApprovalLinks(facts, status.items)}</ul>
+            </div>
           </div>
         </div>
+        <div class="scroll-roller scroll-roller--bottom" aria-hidden="true"></div>
       </article>
-    </main>
-  </div>
+    </div>
+  </main>
+
+  ${renderFooter()}
 
   <script>
-    const sealed = document.getElementById("sealed-scroll");
-    const edict = document.getElementById("edict");
-    const breakBtn = document.getElementById("break-seal-btn");
+    const themeToggle = document.getElementById("theme-toggle");
+    if (themeToggle) {
+      const syncTheme = () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+      };
+      syncTheme();
+      themeToggle.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        syncTheme();
+        try {
+          localStorage.setItem("sedena-theme", next);
+        } catch {
+          // Ignore storage restrictions.
+        }
+      });
+    }
+
     const hearBtn = document.getElementById("hear-btn");
     const stopBtn = document.getElementById("stop-btn");
-
-    breakBtn.addEventListener("click", () => {
-      sealed.classList.add("is-breaking");
-      const open = () => {
-        sealed.hidden = true;
-        edict.hidden = false;
-        edict.classList.add("is-unrolling");
-      };
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) open();
-      else setTimeout(open, 220);
-    });
+    const heraldStatus = document.getElementById("herald-status");
 
     hearBtn.addEventListener("click", () => {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
+      if (!("speechSynthesis" in globalThis)) {
+        heraldStatus.textContent = "Speech synthesis unavailable in this browser";
+        return;
+      }
+      globalThis.speechSynthesis.cancel();
       const text = document.getElementById("edict-body").innerText;
       const utterance = new SpeechSynthesisUtterance(text);
-      window.speechSynthesis.speak(utterance);
+      utterance.onend = () => { heraldStatus.textContent = "Praeco finished"; };
+      utterance.onerror = () => { heraldStatus.textContent = "Praeco stopped"; };
+      heraldStatus.textContent = "Praeco reading aloud…";
+      globalThis.speechSynthesis.speak(utterance);
     });
 
     stopBtn.addEventListener("click", () => {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if ("speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
+      heraldStatus.textContent = "Praeco stopped";
     });
   </script>
 </body>

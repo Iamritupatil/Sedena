@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { PullRequestAnalysis, SonarClient, SonarIssue } from "../src/tools/sonar.ts";
-import { qualityGateCheck } from "../src/verify/verifier.ts";
+import { DEFAULT_GATE, qualityGateCheck } from "../src/verify/verifier.ts";
 
 const ISSUE = { key: "AX1", rule: "typescript:S3981", file: "src/cart.ts" };
 const fast = { timeoutMs: 100, intervalMs: 10, sleep: async () => undefined };
@@ -44,5 +44,13 @@ describe("qualityGateCheck (check 4)", () => {
 
     const erroring = await qualityGateCheck(sonar([new Error("answered 503")]).client, { pullRequest: 1, commit: "abc", issue: ISSUE }, fast);
     expect(erroring).toEqual({ status: "not_checked", output: expect.stringContaining("answered 503") });
+  });
+
+  it("defaults to a 240s timeout and settles cleanly to not_checked with a partial timeout override", async () => {
+    expect(DEFAULT_GATE.timeoutMs).toBe(240_000);
+    const slow = sonar([undefined]);
+    const res = await qualityGateCheck(slow.client, { pullRequest: 7, commit: "abc", issue: ISSUE }, { timeoutMs: 30, intervalMs: 10, sleep: async () => undefined });
+    expect(res).toEqual({ status: "not_checked", output: expect.stringContaining("timed out after") });
+    expect(slow.polls()).toBe(4);
   });
 });

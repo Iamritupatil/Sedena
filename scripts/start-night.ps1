@@ -1,10 +1,11 @@
 # Spec 07: start a full 6-hour night (or a 15-minute FAST=1 practice run).
 #
-#   powershell -File scripts/start-night.ps1 [-RunsDir runs] [-ShopPort 3000] [-Fast]
+#   powershell -File scripts/start-night.ps1 [-RunsDir runs] [-ShopPort 3000] [-Fast] [-DrainTimeoutSec 1200]
 param(
   [string]$RunsDir = "runs",
   [int]$ShopPort = 3000,
-  [switch]$Fast
+  [switch]$Fast,
+  [int]$DrainTimeoutSec = 1200
 )
 $ErrorActionPreference = "Stop"
 Set-Location (Split-Path -Parent $PSScriptRoot)
@@ -91,6 +92,48 @@ try {
 
   $traffic.WaitForExit()
   Write-Host "start-night: traffic finished (exit $($traffic.ExitCode))"
+
+  $drainSeconds = $DrainTimeoutSec
+  if (-not $PSBoundParameters.ContainsKey("DrainTimeoutSec")) {
+    if ($env:DRAIN_TIMEOUT_SECONDS) {
+      $parsedDrain = 0
+      if ([int]::TryParse($env:DRAIN_TIMEOUT_SECONDS, [ref]$parsedDrain)) {
+        if ($parsedDrain -gt 0) { $drainSeconds = $parsedDrain }
+      }
+    }
+  }
+  $activeStates = @("open", "investigating", "fixing", "verifying", "opening_pr", "checking_gate", "concluding")
+  $itemsDir = Join-Path $runs "items"
+  $drainDeadline = (Get-Date).AddSeconds($drainSeconds)
+  $lastActive = -1
+  while (-not $sedena.HasExited) {
+    $activeCount = 0
+    if (Test-Path $itemsDir) {
+      foreach ($itemFile in (Get-ChildItem -Path $itemsDir -Filter "*.json" -ErrorAction SilentlyContinue)) {
+        try {
+          $itemObj = Get-Content -Path $itemFile.FullName -Raw | ConvertFrom-Json
+          if ($activeStates -contains $itemObj.state) {
+            $activeCount++
+          }
+        } catch {
+          $activeCount++
+        }
+      }
+    }
+    if ($activeCount -eq 0) {
+      Write-Host "start-night: ledger drained (0 active items)"
+      break
+    }
+    if ($activeCount -ne $lastActive) {
+      Write-Host "start-night: draining ledger ($activeCount active item(s) remaining, max ${drainSeconds}s)..."
+      $lastActive = $activeCount
+    }
+    if ((Get-Date) -gt $drainDeadline) {
+      Write-Host "start-night: drain timeout (${drainSeconds}s) reached with $activeCount active item(s) still pending"
+      break
+    }
+    Start-Sleep -Seconds 5
+  }
 
   if ($isFast) {
     Write-Host "start-night: FAST=1 mode - generating and sending morning report..."

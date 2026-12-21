@@ -96,7 +96,10 @@ describe("reporter", () => {
       return new Response(JSON.stringify({ ok: true, result: { message_id: 42 } }), { status: 200 });
     }) as Fetch;
 
-    const model = functionModel({ id: "fake:reporter", respond: () => "Quiet night with 1 fire put out and 1 prevented." });
+    const model = functionModel({
+      id: "fake:reporter",
+      respond: () => ({ content: "Quiet night with 1 fire put out and 1 prevented.", usage: { costUsd: 0.01 } })
+    });
     const first = await generateReport(runsDir, {
       date: "2026-12-21",
       budgetUsd: 3,
@@ -106,6 +109,9 @@ describe("reporter", () => {
     });
 
     expect(first.file).toBe(join(runsDir, "report-2026-12-21.md"));
+    const reporterPrompt = JSON.stringify(model.requests.at(-1)?.messages);
+    expect(reporterPrompt).not.toContain("spendUsd");
+    expect(reporterPrompt).toContain("without stating a dollar spend");
     const md = readFileSync(first.file, "utf8");
     expect(md).toContain("Quiet night with 1 fire put out and 1 prevented.");
     expect(md).toContain("## 🔥 Fires put out (1)");
@@ -121,7 +127,8 @@ describe("reporter", () => {
     expect(md).toContain("## 🔌 Restarts (1)");
     expect(md).toContain("pr_1 for inc-1-sweep-1 (PR #11 reused)");
     expect(md).toContain("## 💸 Cost and idle time");
-    expect(md).toContain("$0.4700 / $3.00 budget");
+    expect(md).toContain("$0.4800 / $3.00 budget");
+    expect(md).toContain("reporter $0.0100");
     expect(md).toContain("## 👉 Needs you");
     expect(md).toContain("https://github.com/o/shop/pull/10");
 

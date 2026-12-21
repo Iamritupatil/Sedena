@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Spec 07: start a full 6-hour night (or a 15-minute FAST=1 practice run).
 #
-#   scripts/start-night.sh [--runs-dir runs] [--shop-port 3000]    (set FAST=1 for 15-minute mode)
+#   scripts/start-night.sh [--runs-dir runs] [--shop-port 3000] [--drain-timeout 1200]    (set FAST=1 for 15-minute mode)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 RUNS_DIR="${RUNS_DIR:-runs}"
 SHOP_PORT="${SHOP_PORT:-3000}"
+DRAIN_TIMEOUT_SECONDS="${DRAIN_TIMEOUT_SECONDS:-1200}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --runs-dir) RUNS_DIR="$2"; shift 2 ;;
     --shop-port) SHOP_PORT="$2"; shift 2 ;;
+    --drain-timeout) DRAIN_TIMEOUT_SECONDS="$2"; shift 2 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -67,6 +69,43 @@ echo "start-night: check progress anytime with: node src/cli.ts status --runs-di
 
 wait "$TRAFFIC_PID"
 echo "start-night: traffic finished"
+
+count_active_items() {
+  node - "$RUNS_DIR/items" <<'EOF'
+const fs = require("node:fs");
+const path = require("node:path");
+const dir = process.argv[2];
+const active = new Set(["open", "investigating", "fixing", "verifying", "opening_pr", "checking_gate", "concluding"]);
+let n = 0;
+try {
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(".json")) continue;
+    const item = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+    if (active.has(item.state)) n++;
+  }
+} catch {}
+process.stdout.write(String(n));
+EOF
+}
+
+drain_deadline=$(( $(date +%s) + DRAIN_TIMEOUT_SECONDS ))
+last_active=-1
+while kill -0 "$SEDENA_PID" 2>/dev/null; do
+  active_count="$(count_active_items)"
+  if [ "$active_count" -eq 0 ]; then
+    echo "start-night: ledger drained (0 active items)"
+    break
+  fi
+  if [ "$active_count" -ne "$last_active" ]; then
+    echo "start-night: draining ledger ($active_count active item(s) remaining, max ${DRAIN_TIMEOUT_SECONDS}s)..."
+    last_active="$active_count"
+  fi
+  if [ "$(date +%s)" -ge "$drain_deadline" ]; then
+    echo "start-night: drain timeout (${DRAIN_TIMEOUT_SECONDS}s) reached with $active_count active item(s) still pending"
+    break
+  fi
+  sleep 5
+done
 
 if [ "${FAST:-0}" = "1" ]; then
   echo "start-night: FAST=1 mode - generating and sending morning report..."

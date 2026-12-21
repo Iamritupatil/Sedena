@@ -252,7 +252,9 @@ const fmtDuration = (ms: number) => {
   const s = Math.round(ms / 1000);
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  return h > 0 ? `${h}h ${m}m` : m > 0 ? `${m}m ${s % 60}s` : `${s}s`;
+  if (h > 0) return `${h}h ${m}m`;
+  if (m > 0) return `${m}m ${s % 60}s`;
+  return `${s}s`;
 };
 
 export function renderReportMarkdown(facts: ReportFacts, lead?: string): string {
@@ -329,7 +331,8 @@ async function phraseLead(model: ModelProvider, facts: ReportFacts, runsDir: str
   const scriba = agent({
     id: "reporter",
     name: "Scriba",
-    instructions: "You are Scriba, writing a two-sentence morning summary of Sedena's night shift. State only the exact counts and facts given in JSON. Never invent or alter any number, status, or link.",
+    instructions:
+      "You are Scriba, writing a two-sentence morning summary of Sedena's night shift. State only the exact counts and facts given in JSON. Never invent or alter any number, status, or link. Do not state a dollar spend (the Cost section lists exact total spend including this report call).",
     model: model.id
   });
   const app = createOmega({ providers: [model], agents: [scriba] });
@@ -340,10 +343,9 @@ async function phraseLead(model: ModelProvider, facts: ReportFacts, runsDir: str
     siblingsFound: facts.firesPrevented.found,
     leftForYou: facts.leftForYou.length,
     rejections: facts.caughtMyself.length,
-    restarts: facts.restarts.length,
-    spendUsd: facts.cost.totalUsd
+    restarts: facts.restarts.length
   };
-  const out = await app.run("reporter", `Summarize these exact night-shift numbers in 1-2 short sentences:\n${JSON.stringify(payload)}`);
+  const out = await app.run("reporter", `Summarize these exact night-shift numbers in 1-2 short sentences without stating a dollar spend:\n${JSON.stringify(payload)}`);
   await recordCost(runsDir, { who: "reporter", model: model.id, usage: out.usage }, { ledger, log });
   return typeof out.content === "string" && out.content.trim() ? out.content.trim() : undefined;
 }

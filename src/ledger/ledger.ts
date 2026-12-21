@@ -2,6 +2,7 @@
  * File-based ledger under runs/: one JSON record per incident or sweep item in runs/items/<id>.json, written
  * atomically (temp file, then rename), plus an append-only run log runs/night-YYYY-MM-DD.jsonl.
  */
+import { createHash } from "node:crypto";
 import { appendFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { scrubDeep } from "../safety/scrub.ts";
@@ -127,10 +128,28 @@ export interface RunLogEvent {
   readonly [key: string]: unknown;
 }
 
-/** Append-only run log: one scrubbed JSON line per event in runs/night-YYYY-MM-DD.jsonl (UTC date). */
+export const GENESIS_HASH = "0".repeat(64);
+
+function canonicalJson(value: unknown): string {
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map((item) => canonicalJson(item)).join(",")}]`;
+  const obj = value as Record<string, unknown>;
+  const keys = Object.keys(obj)
+    .filter((k) => obj[k] !== undefined)
+    .sort((a, b) => a.localeCompare(b));
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`).join(",")}}`;
+}
+
+export function computeLogEntryHash(entryWithoutHash: Record<string, unknown>): string {
+  return createHash("sha256").update(canonicalJson(entryWithoutHash)).digest("hex");
+}
+
+/** Append-only run log: one scrubbed, hash-chained JSON line per event in runs/night-YYYY-MM-DD.jsonl (UTC date). */
 export class RunLog {
   readonly runsDir: string;
   private readonly now: () => Date;
+  private readonly lastHashes = new Map<string, string>();
+  private queue: Promise<void> = Promise.resolve();
 
   constructor(runsDir: string, now: () => Date = () => new Date()) {
     this.runsDir = runsDir;
@@ -141,10 +160,38 @@ export class RunLog {
     return join(this.runsDir, `night-${date.toISOString().slice(0, 10)}.jsonl`);
   }
 
+  private async prevHashFor(file: string): Promise<string> {
+    const cached = this.lastHashes.get(file);
+    if (cached !== undefined) return cached;
+    try {
+      const raw = await readFile(file, "utf8");
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+      const lastRaw = lines.at(-1);
+      if (lastRaw) {
+        const parsed = JSON.parse(lastRaw) as { hash?: unknown };
+        if (typeof parsed.hash === "string") return parsed.hash;
+      }
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+    }
+    return GENESIS_HASH;
+  }
+
   async append(event: RunLogEvent): Promise<void> {
-    const at = this.now();
-    await mkdir(this.runsDir, { recursive: true });
-    await appendFile(this.fileFor(at), `${JSON.stringify(scrubDeep({ at: at.toISOString(), ...event }))}\n`);
+    const run = this.queue.then(async () => {
+      const at = this.now();
+      const file = this.fileFor(at);
+      await mkdir(this.runsDir, { recursive: true });
+      const prevHash = await this.prevHashFor(file);
+      const scrubbed = scrubDeep({ at: at.toISOString(), ...event }) as Record<string, unknown>;
+      const { hash: _ignoredHash, prevHash: _ignoredPrev, ...rest } = scrubbed;
+      const entryWithoutHash = { ...rest, prevHash };
+      const hash = computeLogEntryHash(entryWithoutHash);
+      await appendFile(file, `${JSON.stringify({ ...entryWithoutHash, hash })}\n`);
+      this.lastHashes.set(file, hash);
+    });
+    this.queue = run.catch(() => undefined);
+    await run;
   }
 
   /** Writes a heartbeat line now and every `intervalMs` (default 60 s). Returns a function that stops it. */

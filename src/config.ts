@@ -24,6 +24,7 @@ export interface Config {
   readonly telegramChatId?: string;
   readonly nightBudgetUsd: number;
   readonly ingestPort: number;
+  readonly sonarGateTimeoutMs: number;
 }
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -93,7 +94,8 @@ export function loadConfig(env: Env = process.env): Config {
     ...(value("TELEGRAM_BOT_TOKEN") ? { telegramBotToken: value("TELEGRAM_BOT_TOKEN") } : {}),
     ...(value("TELEGRAM_CHAT_ID") ? { telegramChatId: value("TELEGRAM_CHAT_ID") } : {}),
     nightBudgetUsd: number("NIGHT_BUDGET_USD", 3, (n) => Number.isFinite(n) && n > 0, "a positive number of dollars"),
-    ingestPort: number("INGEST_PORT", 8787, (n) => Number.isInteger(n) && n > 0 && n < 65536, "a port number")
+    ingestPort: number("INGEST_PORT", 8787, (n) => Number.isInteger(n) && n > 0 && n < 65536, "a port number"),
+    sonarGateTimeoutMs: number("SONAR_GATE_TIMEOUT_SECONDS", 240, (n) => Number.isFinite(n) && n > 0, "a positive number of seconds") * 1000
   };
 
   if (problems.length > 0) {

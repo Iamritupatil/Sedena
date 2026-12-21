@@ -96,7 +96,7 @@ export interface GateOptions {
   readonly sleep?: (ms: number) => Promise<unknown>;
 }
 
-export const DEFAULT_GATE: GateOptions = { timeoutMs: 20 * 60_000, intervalMs: 30_000 };
+export const DEFAULT_GATE: GateOptions = { timeoutMs: 240_000, intervalMs: 30_000 };
 
 /**
  * Check 4: the pull request's SonarQube quality gate passes AND the original issue is no longer open on it.
@@ -105,10 +105,12 @@ export const DEFAULT_GATE: GateOptions = { timeoutMs: 20 * 60_000, intervalMs: 3
 export async function qualityGateCheck(
   sonar: SonarClient | undefined,
   input: { pullRequest: number; commit: string; issue?: { key: string; rule: string; file: string } },
-  options: GateOptions = DEFAULT_GATE
+  options: Partial<GateOptions> = {}
 ): Promise<CheckResult> {
   if (!sonar) return { status: "not_checked", output: "SonarQube is not configured" };
-  const sleep = options.sleep ?? delay;
+  const opts: GateOptions = { ...DEFAULT_GATE, ...options };
+  const intervalMs = Math.max(1, opts.intervalMs);
+  const sleep = opts.sleep ?? delay;
   let waited = 0;
   let last = "no analysis yet";
   for (;;) {
@@ -127,8 +129,8 @@ export async function qualityGateCheck(
     } catch (err) {
       last = `SonarQube error: ${scrub((err as Error).message)}`;
     }
-    if (waited + options.intervalMs > options.timeoutMs) return { status: "not_checked", output: `timed out after ${Math.round(waited / 1000)} s of waiting: ${last}` };
-    await sleep(options.intervalMs);
-    waited += options.intervalMs;
+    if (waited + intervalMs > opts.timeoutMs) return { status: "not_checked", output: `timed out after ${Math.round(waited / 1000)} s of waiting: ${last}` };
+    await sleep(intervalMs);
+    waited += intervalMs;
   }
 }

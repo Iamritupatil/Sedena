@@ -2,7 +2,8 @@ import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { Ledger, RunLog } from "../src/ledger/ledger.ts";
+import { GENESIS_HASH, Ledger, RunLog } from "../src/ledger/ledger.ts";
+import { verifyLogChain } from "../src/ledger/verify.ts";
 
 const runsDir = () => join(mkdtempSync(join(tmpdir(), "sedena-ledger-")), "runs");
 
@@ -40,16 +41,19 @@ describe("Ledger", () => {
 });
 
 describe("RunLog", () => {
-  it("appends one scrubbed JSON line per event to night-YYYY-MM-DD.jsonl", async () => {
+  it("appends one scrubbed, SHA-256 hash-chained JSON line per event to night-YYYY-MM-DD.jsonl", async () => {
     const dir = runsDir();
     const log = new RunLog(dir, () => new Date("2026-12-20T23:59:00Z"));
     await log.append({ event: "incident.opened", id: "inc-1", message: "from 10.0.0.1" });
     await log.append({ event: "incident.repeat", id: "inc-1", count: 2 });
-    const lines = readFileSync(join(dir, "night-2026-12-20.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
-    expect(lines).toEqual([
-      { at: "2026-12-20T23:59:00.000Z", event: "incident.opened", id: "inc-1", message: "from [ip]" },
-      { at: "2026-12-20T23:59:00.000Z", event: "incident.repeat", id: "inc-1", count: 2 }
-    ]);
+    const lines = readFileSync(join(dir, "night-2026-12-20.jsonl"), "utf8")
+      .trim()
+      .split("\n")
+      .map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(lines[0]).toMatchObject({ at: "2026-12-20T23:59:00.000Z", event: "incident.opened", id: "inc-1", message: "from [ip]", prevHash: GENESIS_HASH });
+    expect(typeof lines[0]!["hash"]).toBe("string");
+    expect(lines[1]).toMatchObject({ at: "2026-12-20T23:59:00.000Z", event: "incident.repeat", id: "inc-1", count: 2, prevHash: lines[0]!["hash"] });
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 2, hashedLines: 2, legacyLines: 0 });
   });
 
   it("writes a heartbeat now and then every interval until stopped", async () => {

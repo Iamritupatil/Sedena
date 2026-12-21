@@ -81,7 +81,7 @@ export const branchFor = (id: string) => `sedena/${id}`;
 export const testFileFor = (id: string) => `test/sedena-${id}.test.ts`;
 export const ATTEMPTS = [1, 2] as const;
 /** Terminal states: the workflow is not run again for these. */
-export const DONE_STATES = new Set(["pr_opened", "left_for_you", "failed"]);
+export const DONE_STATES = new Set(["pr_opened", "pr_merged", "left_for_you", "left_for_human", "failed"]);
 
 const tail = (text: string, max = 1500) => scrub(text.length > max ? `...${text.slice(-max)}` : text);
 const ev = <T = Evidence>(item: ItemRecord, key: string) => item.evidence[key] as T | undefined;

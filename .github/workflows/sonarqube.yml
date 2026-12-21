@@ -20,6 +20,14 @@ jobs:
         with:
           fetch-depth: 0 # full history for blame and the new-code period
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies and generate Sedena coverage
+        run: npm ci && npm run test:coverage
+
       - name: Scan Sedena
         uses: SonarSource/sonarqube-scan-action@v9.0.0
         env:
@@ -29,8 +37,10 @@ jobs:
             -Dsonar.organization=iamritupatil
             -Dsonar.projectKey=Iamritupatil_Sedena
             -Dsonar.host.url=https://sonarcloud.io
-            -Dsonar.sources=.
-            -Dsonar.exclusions=demo-shop/**,**/node_modules/**,**/dist/**,web/dist/**,runs/**
+            -Dsonar.sources=src
+            -Dsonar.tests=test
+            -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
+            -Dsonar.exclusions=demo-shop/**,**/node_modules/**,**/dist/**,web/**,runs/**,coverage/**
 
       - name: Scan Sedena demo shop
         uses: SonarSource/sonarqube-scan-action@v9.0.0

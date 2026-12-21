@@ -1,10 +1,11 @@
 /**
  * Sedena's command line.
  *
- *     node src/cli.ts start    ingest server + Watcher + item workflow runner (incidents, then their sweep items)
- *     node src/cli.ts status   uptime, heartbeats, items by state, spend vs budget
- *     node src/cli.ts report   write runs/report-YYYY-MM-DD.md and send it once to Telegram
- *     node src/cli.ts check    validate config from .env / environment without printing secrets
+ *     node src/cli.ts start      ingest server + Watcher + item workflow runner (incidents, then their sweep items)
+ *     node src/cli.ts status     uptime, heartbeats, items by state, spend vs budget
+ *     node src/cli.ts report     write runs/report-YYYY-MM-DD.md and send it once to Telegram
+ *     node src/cli.ts check      validate config from .env / environment without printing secrets
+ *     node src/cli.ts verify-log verify SHA-256 log chain and print shift metrics scorecard
  *
  * Settings come from environment variables, or from .env in the current folder (see .env.example).
  */
@@ -16,6 +17,7 @@ import { loadConfig, modelKeyVars } from "./config.ts";
 import { hasBudgetLeft } from "./cost/meter.ts";
 import { createIngestServer } from "./ingest/server.ts";
 import { Ledger, RunLog } from "./ledger/ledger.ts";
+import { collectScorecard, formatVerifyLog } from "./ledger/verify.ts";
 import { generateReport } from "./report/reporter.ts";
 import { localDateString, startMorningSchedule } from "./report/scheduler.ts";
 import type { TelegramConfig } from "./report/telegram.ts";
@@ -75,6 +77,14 @@ async function status(): Promise<void> {
   console.log(await formatStatus(runsDir, budgetUsd));
 }
 
+async function verifyLog(): Promise<void> {
+  const rawBudget = Number(process.env["NIGHT_BUDGET_USD"]);
+  const budgetUsd = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : 3;
+  const scorecard = await collectScorecard(runsDir, budgetUsd);
+  console.log(formatVerifyLog(scorecard));
+  if (!scorecard.verification.ok) process.exitCode = 1;
+}
+
 function check(): void {
   syncGeminiKeys();
   const config = loadConfig();
@@ -107,6 +117,7 @@ async function start(): Promise<void> {
     runTirion: (options) => runTirion(options),
     ...(config.tirionModel ? { tirionModel: config.tirionModel } : {}),
     ...(config.tirionProvider ? { tirionProvider: config.tirionProvider } : {}),
+    gate: { timeoutMs: config.sonarGateTimeoutMs, intervalMs: Math.min(30_000, config.sonarGateTimeoutMs) },
     runTests: (dir, file) => runTests(dir, file)
   };
 
@@ -191,7 +202,8 @@ if (command === "start") await start();
 else if (command === "status") await status();
 else if (command === "report") await report();
 else if (command === "check") check();
+else if (command === "verify-log") await verifyLog();
 else {
-  console.error("usage: node src/cli.ts <start|status|report|check> [--runs-dir runs] [--date YYYY-MM-DD]");
+  console.error("usage: node src/cli.ts <start|status|report|check|verify-log> [--runs-dir runs] [--date YYYY-MM-DD]");
   process.exitCode = 2;
 }

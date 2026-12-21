@@ -19,7 +19,7 @@ const full = {
 describe("loadConfig", () => {
   it("loads a complete environment and applies the defaults", () => {
     const config = loadConfig(full);
-    expect(config).toMatchObject({ githubRepo: "owner/shop", sonarHost: "https://sonarcloud.io", nightBudgetUsd: 3, ingestPort: 8787 });
+    expect(config).toMatchObject({ githubRepo: "owner/shop", sonarHost: "https://sonarcloud.io", nightBudgetUsd: 3, ingestPort: 8787, sonarGateTimeoutMs: 240_000 });
     expect(config.tirionModel).toBeUndefined();
     expect(config.investigator).toBe("omega");
   });
@@ -43,8 +43,8 @@ describe("loadConfig", () => {
   });
 
   it("reads the optional values when set and defaults tirionProvider to google for Gemini models", () => {
-    const config = loadConfig({ ...full, TIRION_MODEL: "gemini-2.5-flash", SONAR_HOST: "https://sq.local/", NIGHT_BUDGET_USD: "5", INGEST_PORT: "9000" });
-    expect(config).toMatchObject({ tirionModel: "gemini-2.5-flash", tirionProvider: "google", sonarHost: "https://sq.local", nightBudgetUsd: 5, ingestPort: 9000 });
+    const config = loadConfig({ ...full, TIRION_MODEL: "gemini-2.5-flash", SONAR_HOST: "https://sq.local/", NIGHT_BUDGET_USD: "5", INGEST_PORT: "9000", SONAR_GATE_TIMEOUT_SECONDS: "120" });
+    expect(config).toMatchObject({ tirionModel: "gemini-2.5-flash", tirionProvider: "google", sonarHost: "https://sq.local", nightBudgetUsd: 5, ingestPort: 9000, sonarGateTimeoutMs: 120_000 });
     expect(loadConfig({ ...full, TIRION_MODEL: "gemini-2.5-flash", TIRION_PROVIDER: "custom" }).tirionProvider).toBe("custom");
   });
 

@@ -95,6 +95,20 @@ export class GitHubClient {
     return toPull(await this.api<RawPull>("PATCH", `/repos/${this.options.repo}/pulls/${number}`, { state: "closed" }));
   }
 
+  async mergePullRequest(
+    number: number,
+    options: { readonly mergeMethod?: "merge" | "squash" | "rebase"; readonly commitTitle?: string } = {}
+  ): Promise<{ readonly merged: boolean; readonly sha?: string; readonly message: string }> {
+    const body: Record<string, string> = {};
+    if (options.mergeMethod) body["merge_method"] = options.mergeMethod;
+    if (options.commitTitle) body["commit_title"] = options.commitTitle;
+    return this.api<{ merged: boolean; sha?: string; message: string }>(
+      "PUT",
+      `/repos/${this.options.repo}/pulls/${number}/merge`,
+      Object.keys(body).length > 0 ? body : undefined
+    );
+  }
+
   async defaultBranch(): Promise<string> {
     return (await this.api<{ default_branch: string }>("GET", `/repos/${this.options.repo}`)).default_branch;
   }
