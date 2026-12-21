@@ -36,6 +36,16 @@ describe("fingerprint", () => {
       { fn: "next", file: "src/app.ts", line: 15 },
       { fn: "helper", file: "src/lines.ts", line: 20 }
     ]);
+    const posixStack = [
+      "TypeError: Reduce of empty array with no initial value",
+      "    at file:///opt/app/demo-shop/src/routes/cart.ts:16:73",
+      "    at Layer.handleRequest (/opt/app/demo-shop/node_modules/router/lib/layer.js:152:17)",
+      "    at next (/opt/app/demo-shop/src/app.ts:15:7)"
+    ].join("\n");
+    expect(appFrames(posixStack, "/opt/app/demo-shop")).toEqual([
+      { fn: "<anonymous>", file: "src/routes/cart.ts", line: 16 },
+      { fn: "next", file: "src/app.ts", line: 15 }
+    ]);
   });
 
   it("is the same for the same error with other numbers, and differs for another place", () => {

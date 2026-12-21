@@ -29,7 +29,7 @@ export function setupShop() {
   const repo = scratchRepo("sedena-item-");
   const appDir = join(repo, "shop");
   mkdirSync(join(appDir, "test"), { recursive: true });
-  writeFileSync(join(repo, ".gitignore"), "node_modules/\n");
+  writeFileSync(join(repo, ".gitignore"), "node_modules\n");
   for (const [path, text] of Object.entries(SOURCES)) {
     mkdirSync(join(appDir, "src"), { recursive: true });
     writeFileSync(join(appDir, path), text);

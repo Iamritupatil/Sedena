@@ -3,7 +3,7 @@
  * from the app's own files. No model is used.
  */
 import { createHash } from "node:crypto";
-import { isAbsolute, relative, resolve } from "node:path";
+import { isAbsolute, posix, relative, resolve, win32 } from "node:path";
 
 export interface StackFrame {
   readonly fn: string;
@@ -36,23 +36,44 @@ export function normalizeMessage(message: string): string {
 }
 
 const FRAME = /^\s*at\s+(?:(.*?)\s+\()?(.+?):(\d+):\d+\)?\s*$/;
+const isWinAbs = (p: string) => /^[A-Za-z]:[\\/]/.test(p) || p.startsWith("\\\\");
+const isOutside = (rel: string) => rel === "" || rel === ".." || rel.startsWith("../") || rel.startsWith("..\\");
+
+function relativeToApp(rawFile: string, appDir: string): string | undefined {
+  let file = rawFile;
+  if (file.startsWith("file://")) {
+    file = decodeURIComponent(new URL(file).pathname).replace(/^\/([A-Za-z]:)/, "$1");
+  }
+  if (/[\\/]node_modules[\\/]/.test(file)) return undefined;
+
+  if (isWinAbs(appDir)) {
+    if (!isWinAbs(file)) return undefined;
+    const root = win32.resolve(appDir);
+    const rel = win32.relative(root, win32.resolve(file));
+    if (isOutside(rel) || win32.isAbsolute(rel)) return undefined;
+    return rel.replaceAll("\\", "/");
+  }
+
+  if (isWinAbs(file)) return undefined;
+  const pathApi = appDir.startsWith("/") ? posix : { isAbsolute, relative, resolve };
+  if (!pathApi.isAbsolute(file)) return undefined;
+  const rel = pathApi.relative(pathApi.resolve(appDir), pathApi.resolve(file));
+  if (isOutside(rel) || pathApi.isAbsolute(rel)) return undefined;
+  return rel.replaceAll("\\", "/");
+}
 
 /**
  * The frames whose file lies inside `appDir` and outside node_modules, top first, at most `limit`.
  * Paths are made relative to `appDir`.
  */
 export function appFrames(stack: string, appDir: string, limit = 3): StackFrame[] {
-  const root = resolve(appDir);
   const frames: StackFrame[] = [];
   for (const line of stack.split(/\r?\n/)) {
     const m = FRAME.exec(line);
     if (!m) continue;
-    let file = m[2]!;
-    if (file.startsWith("file://")) file = decodeURIComponent(new URL(file).pathname).replace(/^\/([A-Za-z]:)/, "$1");
-    if (!isAbsolute(file) || /[\\/]node_modules[\\/]/.test(file)) continue;
-    const rel = relative(root, file);
-    if (rel.startsWith("..") || isAbsolute(rel)) continue;
-    frames.push({ fn: m[1]?.trim() || "<anonymous>", file: rel.replaceAll("\\", "/"), line: Number(m[3]) });
+    const rel = relativeToApp(m[2]!, appDir);
+    if (!rel) continue;
+    frames.push({ fn: m[1]?.trim() || "<anonymous>", file: rel, line: Number(m[3]) });
     if (frames.length === limit) break;
   }
   return frames;

@@ -10,7 +10,7 @@
  * input from the ledger item and records its evidence there; a step already recorded is not run again.
  */
 import { existsSync, lstatSync, symlinkSync } from "node:fs";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { isAbsolute, join, normalize, relative, resolve } from "node:path";
 import {
   FileWorkflowRunStore,
@@ -131,6 +131,23 @@ export function linkNodeModules(appDir: string, worktreeAppDir: string): string 
   }
   if (!present) symlinkSync(target, link, process.platform === "win32" ? "junction" : "dir");
   return link;
+}
+
+async function excludeWorktreeLink(worktreeRoot: string, appPath: string, exec: Exec): Promise<void> {
+  const commonDir = resolve(worktreeRoot, await execOk(exec, "git", ["rev-parse", "--git-common-dir"], { cwd: worktreeRoot }));
+  const excludeFile = join(commonDir, "info", "exclude");
+  const entry = appPath ? `/${appPath}/node_modules` : "/node_modules";
+  let existing = "";
+  try {
+    existing = await readFile(excludeFile, "utf8");
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+  }
+  const lines = existing.split(/\r?\n/).map((l) => l.trim());
+  if (lines.includes(entry)) return;
+  await mkdir(join(commonDir, "info"), { recursive: true });
+  const prefix = existing.length > 0 && !existing.endsWith("\n") ? "\n" : "";
+  await writeFile(excludeFile, `${existing}${prefix}${entry}\n`);
 }
 
 export function fixPrompt(item: ItemRecord, found: DiagnosisEvidence, testFile: string, previousReasons: readonly string[]): string {
@@ -320,6 +337,7 @@ function itemTools(deps: ItemDeps) {
       const wt = await resetWorktree(appDir, branch, exec);
       const worktreeApp = join(wt.path, appPath);
       linkNodeModules(appDir, worktreeApp);
+      await excludeWorktreeLink(wt.path, appPath, exec);
 
       const testFile = testFileFor(item.id);
       const prompt = fixPrompt(item, found, testFile, n > 1 ? attemptReasons(item, n - 1) : []);

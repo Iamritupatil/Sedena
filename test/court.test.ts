@@ -1,13 +1,14 @@
 import { once } from "node:events";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
-import { get as httpGet } from "node:http";
+import { get as httpGet, request as httpRequest } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { recordCost } from "../src/cost/meter.ts";
-import { createIngestServer } from "../src/ingest/server.ts";
+import { createIngestServer, type CourtOptions } from "../src/ingest/server.ts";
 import { Ledger, RunLog } from "../src/ledger/ledger.ts";
+import type { SonarClient } from "../src/tools/sonar.ts";
 import type { ErrorReport } from "../src/watcher/watcher.ts";
 
 const servers: Array<{ close: () => void }> = [];
@@ -19,9 +20,9 @@ async function startCourtServer(
   runsDir: string,
   handle: (r: ErrorReport) => Promise<unknown> = async () => undefined,
   budgetUsd = 3,
-  courtAssetsDir?: string
+  extra: Omit<CourtOptions, "runsDir" | "budgetUsd"> = {}
 ) {
-  const server = createIngestServer(handle, () => {}, { runsDir, budgetUsd, ...(courtAssetsDir ? { courtAssetsDir } : {}) });
+  const server = createIngestServer(handle, () => {}, { runsDir, budgetUsd, ...extra });
   servers.push(server);
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -36,6 +37,27 @@ function rawGetStatus(baseUrl: string, rawPath: string): Promise<number> {
       res.on("end", () => resolvePromise(res.statusCode ?? 0));
     });
     req.on("error", rejectPromise);
+  });
+}
+
+function rawPostStatus(baseUrl: string, path: string, headers: Record<string, string>, body = "{}"): Promise<number> {
+  return new Promise((resolvePromise, rejectPromise) => {
+    const url = new URL(baseUrl);
+    const req = httpRequest(
+      {
+        hostname: url.hostname,
+        port: Number(url.port),
+        path,
+        method: "POST",
+        headers: { "content-type": "application/json", "content-length": String(Buffer.byteLength(body)), ...headers }
+      },
+      (res) => {
+        res.resume();
+        res.on("end", () => resolvePromise(res.statusCode ?? 0));
+      }
+    );
+    req.on("error", rejectPromise);
+    req.end(body);
   });
 }
 
@@ -148,24 +170,74 @@ describe("court dashboard and Roman edict report", () => {
       expect.objectContaining({ id: "inc-1-sweep-1", file: "src/routes/checkout.ts", prUrl: "https://github.com/o/shop/pull/11" })
     ]);
 
-    const dashRes = await fetch(`${base}/`);
-    expect(dashRes.status).toBe(200);
-    const dashHtml = await dashRes.text();
-    expect(dashHtml).toContain("/api/status");
-    expect(dashHtml).toContain("5000");
-    expect(dashHtml).toContain("/report");
-    expect(dashHtml).toContain("sedena-theme");
-    expect(dashHtml).toContain("btn-arrow");
-    expect(dashHtml).toContain("Censor rejections");
-    expect(dashHtml).toContain("/court-assets/emperor-throne.mp4");
-    expect(dashHtml).toContain("court-scrim");
-    expect(dashHtml).toContain("autoplay muted loop playsinline");
-    expect(dashHtml).toContain("brand-mark");
-    expect(dashHtml).toContain("/sedena-mark.png");
-    expect(dashHtml).not.toContain("M2 22V10");
-    for (const office of ["Vigil", "Quaestor", "Faber", "Censor", "Aedile", "Scriba"]) {
-      expect(dashHtml).toContain(office);
+    // GET / and GET /report both serve the dignified morning report directly without a wax-seal blocker.
+    for (const path of ["/", "/report"]) {
+      const reportRes = await fetch(`${base}${path}`);
+      expect(reportRes.status).toBe(200);
+      const reportHtml = await reportRes.text();
+      expect(reportHtml).not.toContain("Break the seal");
+      expect(reportHtml).not.toContain("sealed-scroll");
+      expect(reportHtml).toContain("ACTA DIURNA · 2026-12-21");
+      expect(reportHtml).toContain("Ave. The watch reports:");
+      expect(reportHtml).toContain("Quiet watch with one fire put out.");
+      expect(reportHtml).toContain("bad &lt;input&gt;");
+      expect(reportHtml).toContain("Enter Courtroom");
+      expect(reportHtml).toContain('href="/court"');
+      expect(reportHtml).toContain(">Report</a>");
+      expect(reportHtml).toContain(">Courtroom</a>");
+      expect(reportHtml).toContain("Shift window");
+      expect(reportHtml).toContain("Repeat dedup");
+      expect(reportHtml).toContain("3 dropped");
+      expect(reportHtml).toContain("5 raw → 2 unique");
+      expect(reportHtml).toContain("<details class=\"edict-dossier\">");
+      expect(reportHtml).toContain("Fires put out (1)");
+      expect(reportHtml).toContain("Fires prevented (0 of 1 found)");
+      expect(reportHtml).toContain("Left for you (2)");
+      expect(reportHtml).toContain("checking_gate");
+      expect(reportHtml).toContain("left_for_you");
+      expect(reportHtml).toContain("not_checked");
+      expect(reportHtml).toContain("Caught myself (1)");
+      expect(reportHtml).toContain("Restarts (1)");
+      expect(reportHtml).toContain("SonarQube PR gate: not checked");
+      expect(reportHtml).toContain("$0.4700");
+      expect(reportHtml).toContain("of $5.00");
+      expect(reportHtml).toContain("Hear the herald");
+      expect(reportHtml).toContain("speechSynthesis");
+      expect(reportHtml).toContain("The watch ends. Vale.");
+      expect(reportHtml).toContain("https://github.com/o/shop/pull/10");
+      expect(reportHtml).toContain("https://github.com/o/shop/pull/11");
+      expect(reportHtml).toContain("brand-mark");
+      expect(reportHtml).toContain("/sedena-mark.png");
+      expect(reportHtml).not.toContain("M2 22V10");
+      for (const office of ["Vigil", "Quaestor", "Faber", "Censor", "Aedile", "Scriba"]) {
+        expect(reportHtml).toContain(office);
+      }
     }
+
+    // GET /court serves the full-viewport emperor video courtroom with a slim command bar.
+    const courtRes = await fetch(`${base}/court`);
+    expect(courtRes.status).toBe(200);
+    const courtHtml = await courtRes.text();
+    expect(courtHtml).toContain("/court-assets/emperor-throne.mp4");
+    expect(courtHtml).toContain("autoplay muted loop playsinline");
+    expect(courtHtml).toContain("throne-scrim");
+    expect(courtHtml).toContain("command-bar");
+    expect(courtHtml).toContain("court-drawer");
+    expect(courtHtml).toContain("Details");
+    expect(courtHtml).toContain("Fix all");
+    expect(courtHtml).toContain("Approve verified");
+    expect(courtHtml).toContain("Re-check gates");
+    expect(courtHtml).toContain("Leave");
+    expect(courtHtml).toContain("Other");
+    expect(courtHtml).toContain("/api/court/fix-all");
+    expect(courtHtml).toContain("/api/court/approve-verified");
+    expect(courtHtml).toContain("/api/court/leave");
+    expect(courtHtml).toContain("/api/court/order");
+    expect(courtHtml).toContain("brand-mark");
+    expect(courtHtml).toContain("/sedena-mark.png");
+    expect(courtHtml).toContain(">Report</a>");
+    expect(courtHtml).toContain(">Courtroom</a>");
+    expect(courtHtml).not.toContain("office-grid");
 
     const cssRes = await fetch(`${base}/court.css`);
     expect(cssRes.status).toBe(200);
@@ -177,8 +249,8 @@ describe("court dashboard and Roman edict report", () => {
     expect(css).toContain("rgb(18, 19, 22)");
     expect(css).toContain("prefers-reduced-motion: reduce");
     expect(css).toContain(".scroll-roller");
-    expect(css).toContain(".court-backdrop");
-    expect(css).toContain(".court-scrim");
+    expect(css).toContain(".throne-video");
+    expect(css).toContain(".throne-scrim");
     expect(css).toContain('url("/sedena-mark.png")');
 
     const markRes = await fetch(`${base}/sedena-mark.png`);
@@ -188,47 +260,42 @@ describe("court dashboard and Roman edict report", () => {
     const markBytes = Buffer.from(await markRes.arrayBuffer());
     expect(markBytes.equals(readFileSync(resolve("web/public/sedena-mark.png")))).toBe(true);
 
-    const reportRes = await fetch(`${base}/report`);
-    expect(reportRes.status).toBe(200);
-    const reportHtml = await reportRes.text();
-    expect(reportHtml).toContain("A message from the night watch");
-    expect(reportHtml).toContain("Break the seal");
-    expect(reportHtml).toContain("ACTA DIURNA · 2026-12-21");
-    expect(reportHtml).toContain("Ave. The watch reports:");
-    expect(reportHtml).toContain("Quiet watch with one fire put out.");
-    expect(reportHtml).toContain("bad &lt;input&gt;");
-    expect(reportHtml).toContain("Fires put out (1)");
-    expect(reportHtml).toContain("Fires prevented (0 of 1 found)");
-    expect(reportHtml).toContain("Left for you (2)");
-    expect(reportHtml).toContain("checking_gate");
-    expect(reportHtml).toContain("left_for_you");
-    expect(reportHtml).toContain("not_checked");
-    expect(reportHtml).toContain("Caught myself (1)");
-    expect(reportHtml).toContain("Restarts (1)");
-    expect(reportHtml).toContain("SonarQube PR gate: not checked");
-    expect(reportHtml).toContain("$0.4700 / $5.00 budget");
-    expect(reportHtml).toContain("Hear the herald");
-    expect(reportHtml).toContain("speechSynthesis");
-    expect(reportHtml).toContain("The watch ends. Vale.");
-    expect(reportHtml).toContain("https://github.com/o/shop/pull/10");
-    expect(reportHtml).toContain("https://github.com/o/shop/pull/11");
-    expect(reportHtml).toContain("brand-mark");
-    expect(reportHtml).toContain("/sedena-mark.png");
-    expect(reportHtml).not.toContain("M2 22V10");
-    for (const office of ["Vigil", "Quaestor", "Faber", "Censor", "Aedile", "Scriba"]) {
-      expect(reportHtml).toContain(office);
-    }
-
     // Reconciles an existing report lead that recorded pre-reporter spend so it matches Total spend.
     await recordCost(runsDir, { who: "reporter", costUsd: 0.01 });
     writeFileSync(
       join(runsDir, "report-2026-12-21.md"),
       "# Sedena Night Report — 2026-12-21\n\nQuiet watch, and the spend was $0.4700.\n\n## 🔥 Fires put out (1)\n- **inc-1**\n"
     );
-    const reconciledHtml = await (await fetch(`${base}/report`)).text();
+    const reconciledHtml = await (await fetch(`${base}/`)).text();
     expect(reconciledHtml).toContain("and the spend was $0.4800.");
     expect(reconciledHtml).not.toContain("and the spend was $0.4700.");
-    expect(reconciledHtml).toContain("$0.4800 / $5.00 budget");
+    expect(reconciledHtml).toContain("$0.4800");
+
+    // Without active runner/clients, courtroom POST endpoints answer honestly instead of faking success.
+    const noRunnerFix = await fetch(`${base}/api/court/fix-all`, { method: "POST" });
+    expect(noRunnerFix.status).toBe(503);
+    expect(await noRunnerFix.json()).toMatchObject({ ok: false, error: expect.stringContaining("No active runner") });
+
+    const noGithubApprove = await fetch(`${base}/api/court/approve-verified`, { method: "POST" });
+    expect(noGithubApprove.status).toBe(503);
+    expect(await noGithubApprove.json()).toMatchObject({ ok: false, error: expect.stringContaining("GitHub client is not configured") });
+
+    const noSonarRecheck = await fetch(`${base}/api/court/approve-verified`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ recheckGate: true })
+    });
+    expect(noSonarRecheck.status).toBe(503);
+    expect(await noSonarRecheck.json()).toMatchObject({ ok: false, error: expect.stringContaining("SonarQube client is not configured") });
+
+    const noRunnerOrder = await fetch(`${base}/api/court/order`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order: "Pause sweeps tonight" })
+    });
+    expect(noRunnerOrder.status).toBe(200);
+    expect(await noRunnerOrder.json()).toMatchObject({ ok: true, saved: true, runnerActive: false });
+    expect(readFileSync(join(runsDir, "court-orders.jsonl"), "utf8")).toContain("Pause sweeps tonight");
 
     // POST /ingest continues to work alongside the court UI routes.
     const report: ErrorReport = { service: "shop-api", level: "error", message: "boom", stack: "Error: boom", url: "/x", count: 1 };
@@ -245,10 +312,12 @@ describe("court dashboard and Roman edict report", () => {
 
   it("serves /court-assets/ with Content-Type and HTTP Range (206) support, rejects traversal, and falls back cleanly when missing", async () => {
     const runsDir = tmpRuns();
-    const base = await startCourtServer(runsDir);
+    const videoAssets = mkdtempSync(join(tmpdir(), "sedena-video-assets-"));
+    const videoFile = Buffer.from("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    writeFileSync(join(videoAssets, "emperor-throne.mp4"), videoFile);
+    const base = await startCourtServer(runsDir, async () => undefined, 3, { courtAssetsDir: videoAssets });
 
-    // Full asset fetch for real emperor-throne.mp4
-    const videoFile = readFileSync(resolve("assets/court/emperor-throne.mp4"));
+    // Full asset fetch for emperor-throne.mp4
     const fullRes = await fetch(`${base}/court-assets/emperor-throne.mp4`);
     expect(fullRes.status).toBe(200);
     expect(fullRes.headers.get("content-type")).toBe("video/mp4");
@@ -308,7 +377,7 @@ describe("court dashboard and Roman edict report", () => {
     writeFileSync(join(customAssets, "banner.webp"), Buffer.from([4, 5, 6]));
     writeFileSync(join(customAssets, "crest.svg"), "<svg/>");
 
-    const customBase = await startCourtServer(tmpRuns(), async () => undefined, 3, customAssets);
+    const customBase = await startCourtServer(tmpRuns(), async () => undefined, 3, { courtAssetsDir: customAssets });
     const pngRes = await fetch(`${customBase}/court-assets/badge.png`);
     expect(pngRes.status).toBe(200);
     expect(pngRes.headers.get("content-type")).toBe("image/png");
@@ -321,13 +390,175 @@ describe("court dashboard and Roman edict report", () => {
     expect(svgRes.status).toBe(200);
     expect(svgRes.headers.get("content-type")).toBe("image/svg+xml");
 
-    // When emperor-throne.mp4 is missing, the asset endpoint 404s and GET / still renders with dark-stone CSS backdrop fallback
+    // When emperor-throne.mp4 is missing, the asset endpoint 404s and GET /court still renders with dark-stone fallback
     expect((await fetch(`${customBase}/court-assets/emperor-throne.mp4`)).status).toBe(404);
-    const fallbackDash = await fetch(`${customBase}/`);
-    expect(fallbackDash.status).toBe(200);
-    const fallbackHtml = await fallbackDash.text();
-    expect(fallbackHtml).toContain("court-backdrop");
+    const fallbackCourt = await fetch(`${customBase}/court`);
+    expect(fallbackCourt.status).toBe(200);
+    const fallbackHtml = await fallbackCourt.text();
+    expect(fallbackHtml).toContain("throne-backdrop");
     expect(fallbackHtml).toContain("useFallback");
     expect(fallbackHtml).toContain("is-fallback");
+  });
+
+  it("enforces localhost-only courtroom POST actions, strict Check 4 merge guard, gate re-check, fix-all, leave, and custom orders", async () => {
+    const runsDir = tmpRuns();
+    const ledger = new Ledger(runsDir, () => new Date("2026-12-21T07:05:00Z"));
+    const log = new RunLog(runsDir, () => new Date("2026-12-21T07:05:00Z"));
+
+    await ledger.create({
+      id: "inc-verified",
+      kind: "incident",
+      state: "pr_opened",
+      count: 2,
+      stepsDone: ["investigate", "fix_1", "verify_1", "pr_1", "gate_1", "conclude"],
+      prUrl: "https://github.com/o/shop/pull/20",
+      evidence: {
+        fix_1: { commit: "c20" },
+        pr_1: { number: 20, url: "https://github.com/o/shop/pull/20" },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-not-checked",
+      kind: "incident",
+      state: "pr_opened",
+      count: 1,
+      stepsDone: ["investigate", "fix_1", "verify_1", "pr_1", "gate_1", "conclude"],
+      prUrl: "https://github.com/o/shop/pull/21",
+      evidence: {
+        fix_1: { commit: "c21" },
+        pr_1: { number: 21, url: "https://github.com/o/shop/pull/21" },
+        gate_1: { qualityGate: { status: "not_checked", output: "timed out" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-checking",
+      kind: "incident",
+      state: "checking_gate",
+      count: 1,
+      stepsDone: ["investigate", "fix_1", "verify_1", "pr_1"],
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "bug", files: ["src/cart.ts"], lines: [] },
+          sonar: { status: "found", issueKey: "AX10", ruleKey: "typescript:S3981", file: "src/cart.ts", message: "m", createdDaysAgo: 3 }
+        },
+        fix_1: { commit: "c22" },
+        pr_1: { number: 22, url: "https://github.com/o/shop/pull/22" }
+      }
+    });
+    await ledger.create({
+      id: "inc-failed",
+      kind: "incident",
+      state: "left_for_you",
+      count: 1,
+      stepsDone: ["investigate", "fix_1", "verify_1", "conclude"],
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "bug", files: ["src/a.ts"], lines: [] },
+          sonar: { status: "not_checked", reason: "none" }
+        },
+        fix_1: { commit: "c23" },
+        conclude: { outcome: "left_for_you", because: ["check 3 failed"] }
+      }
+    });
+    await ledger.create({
+      id: "inc-waiting",
+      kind: "sweep",
+      state: "waiting",
+      parentId: "inc-verified"
+    });
+
+    const queued: string[] = [];
+    const mergedPrs: number[] = [];
+    const fakeSonar = {
+      pullRequestAnalysis: async (pr: number) => (pr === 22 ? { qualityGate: "OK", commit: "c22" } : { qualityGate: "NONE" }),
+      issuesOnPullRequest: async () => []
+    } as unknown as SonarClient;
+
+    const base = await startCourtServer(runsDir, async () => undefined, 5, {
+      enqueue: (id) => queued.push(id),
+      github: {
+        mergePullRequest: async (num) => {
+          mergedPrs.push(num);
+          return { merged: true, sha: `sha-${num}`, message: "merged" };
+        }
+      },
+      sonar: fakeSonar,
+      gate: { timeoutMs: 20, intervalMs: 5, sleep: async () => undefined },
+      log
+    });
+
+    // Localhost-only and method guards
+    expect(await rawPostStatus(base, "/api/court/fix-all", { host: "evil.example:8787" })).toBe(403);
+    expect(await rawPostStatus(base, "/api/court/leave", { origin: "https://evil.example" })).toBe(403);
+    expect((await fetch(`${base}/api/court/fix-all`)).status).toBe(405);
+
+    // Merge guard refuses non-passed PRs (inc-not-checked & inc-checking) while merging only passed PR #20
+    const refuseTargeted = await fetch(`${base}/api/court/approve-verified`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ itemIds: ["inc-not-checked", "inc-checking"] })
+    });
+    expect(refuseTargeted.status).toBe(409);
+    const refuseJson = (await refuseTargeted.json()) as { ok: boolean; merged: unknown[]; refused: Array<{ id: string; reason: string }> };
+    expect(refuseJson.ok).toBe(false);
+    expect(refuseJson.merged).toEqual([]);
+    expect(refuseJson.refused.map((r) => r.id).sort((a, b) => a.localeCompare(b))).toEqual(["inc-checking", "inc-not-checked"]);
+    expect(mergedPrs).toEqual([]);
+
+    // Re-checking gates promotes inc-checking (#22) when SonarQube passes, while leaving inc-not-checked (#21) not_checked
+    const recheckRes = await fetch(`${base}/api/court/approve-verified`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ recheckGate: true })
+    });
+    expect(recheckRes.status).toBe(200);
+    expect((await ledger.get("inc-checking"))?.state).toBe("pr_opened");
+
+    // Now Approve verified merges #20 and #22, and refuses #21
+    const approveRes = await fetch(`${base}/api/court/approve-verified`, { method: "POST" });
+    expect(approveRes.status).toBe(200);
+    const approveJson = (await approveRes.json()) as { ok: boolean; merged: Array<{ prNumber: number }>; refused: Array<{ id: string }> };
+    expect(approveJson.ok).toBe(true);
+    expect(approveJson.merged.map((m) => m.prNumber).sort((a, b) => a - b)).toEqual([20, 22]);
+    expect(approveJson.refused.map((r) => r.id)).toEqual(["inc-not-checked"]);
+    expect(mergedPrs.sort((a, b) => a - b)).toEqual([20, 22]);
+    expect((await ledger.get("inc-verified"))?.state).toBe("pr_merged");
+    expect((await ledger.get("inc-checking"))?.state).toBe("pr_merged");
+
+    // Fix all re-enqueues eligible open/left_for_you/failed items (inc-failed) and preserves its investigate step
+    const fixRes = await fetch(`${base}/api/court/fix-all`, { method: "POST" });
+    expect(fixRes.status).toBe(200);
+    expect(await fixRes.json()).toMatchObject({ ok: true, queued: ["inc-failed"] });
+    expect(queued).toEqual(["inc-failed"]);
+    const resetItem = (await ledger.get("inc-failed"))!;
+    expect(resetItem.state).toBe("open");
+    expect(resetItem.stepsDone).toEqual(["investigate"]);
+
+    // Leave marks waiting/pending items left_for_human without closing PRs
+    const leaveRes = await fetch(`${base}/api/court/leave`, { method: "POST" });
+    expect(leaveRes.status).toBe(200);
+    const leaveJson = (await leaveRes.json()) as { ok: boolean; deferred: string[] };
+    expect(leaveJson.ok).toBe(true);
+    expect(leaveJson.deferred).toContain("inc-waiting");
+    expect((await ledger.get("inc-waiting"))?.state).toBe("left_for_human");
+    expect((await ledger.get("inc-not-checked"))?.prUrl).toBe("https://github.com/o/shop/pull/21");
+
+    // Other order validates empty input and saves valid decrees to court-orders.jsonl + run log
+    const badOrder = await fetch(`${base}/api/court/order`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order: "   " })
+    });
+    expect(badOrder.status).toBe(400);
+
+    const okOrder = await fetch(`${base}/api/court/order`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ order: "Merge #21 manually after lunch" })
+    });
+    expect(okOrder.status).toBe(200);
+    expect(await okOrder.json()).toMatchObject({ ok: true, saved: true, runnerActive: true });
+    expect(readFileSync(join(runsDir, "court-orders.jsonl"), "utf8")).toContain("Merge #21 manually after lunch");
   });
 });

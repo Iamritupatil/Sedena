@@ -38,6 +38,10 @@ export const execProcess: Exec = (command, args, options) =>
     child.once("close", (code) => {
       resolve({ exitCode: code ?? 1, stdout: Buffer.concat(stdout).toString("utf8"), stderr: Buffer.concat(stderr).toString("utf8") });
     });
+    child.stdin.on("error", (err: NodeJS.ErrnoException) => {
+      if (err.code === "EPIPE" || err.code === "EOF" || err.code === "ERR_STREAM_DESTROYED") return;
+      reject(err);
+    });
     child.stdin.end(options.input ?? "");
   });
 

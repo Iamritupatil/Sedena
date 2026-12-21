@@ -106,6 +106,7 @@ async function start(): Promise<void> {
   const ledger = new Ledger(runsDir);
   const log = new RunLog(runsDir);
   const sonar = new SonarClient({ host: config.sonarHost, token: config.sonarToken, organization: config.sonarOrg, projectKey: config.sonarProjectKey });
+  const github = new GitHubClient({ token: config.githubToken, repo: config.githubRepo });
   const deps: ItemDeps = {
     ledger,
     log,
@@ -113,7 +114,7 @@ async function start(): Promise<void> {
     investigator:
       config.investigator === "omega" && config.omegaModel ? omegaInvestigator(createProviderFromModel(config.omegaModel)) : tirionInvestigator((options) => runTirion(options)),
     sonar,
-    github: new GitHubClient({ token: config.githubToken, repo: config.githubRepo }),
+    github,
     runTirion: (options) => runTirion(options),
     ...(config.tirionModel ? { tirionModel: config.tirionModel } : {}),
     ...(config.tirionProvider ? { tirionProvider: config.tirionProvider } : {}),
@@ -149,7 +150,7 @@ async function start(): Promise<void> {
       runsDir,
       budgetUsd: config.nightBudgetUsd,
       enqueue,
-      github: deps.github,
+      github,
       sonar,
       ...(deps.gate ? { gate: deps.gate } : {}),
       log
