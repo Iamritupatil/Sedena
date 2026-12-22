@@ -1912,8 +1912,8 @@ html:not(.js) .theme-toggle {
 /* ---------- Home: stack ---------- */
 
 .tool-grid {
-  --cols: 6;
-  --cols-tablet: 3;
+  --cols: 4;
+  --cols-tablet: 2;
   --cols-phone: 2;
 }
 
