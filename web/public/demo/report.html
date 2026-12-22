@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ACTA DIURNA · 2026-12-22</title>
+  <link rel="icon" type="image/png" href="/sedena-mark.png" />
+  <link rel="stylesheet" href="/court.css" />
+  <script>
+    try {
+      const savedTheme = localStorage.getItem("sedena-theme");
+      if (savedTheme === "light" || savedTheme === "dark") {
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      }
+    } catch {
+      // Storage blocked: stay on dark theme.
+    }
+  </script>
+</head>
+<body>
+  <div class="rails" aria-hidden="true"></div>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Sedena</span></a>
+      </div>
+      <nav class="navbar-links" aria-label="Court">
+        <a class="navbar-link" href="./report.html" aria-current="page">Report</a>
+        <a class="navbar-link" href="./court.html">Courtroom</a>
+      </nav>
+      <div class="navbar-right">
+        <button type="button" class="theme-toggle" id="theme-toggle" aria-pressed="true" aria-label="Toggle color theme"><svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" stroke="currentColor" stroke-width="1.6"/></svg><svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.6"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.6"/></svg></button>
+        <a class="btn btn--primary-dark" href="./court.html"><span class="btn-box btn-main"><span class="btn-roll btn-text"><span class="btn-roll-track"><span class="btn-roll-copy">Enter Courtroom</span><span class="btn-roll-copy" aria-hidden="true">Enter Courtroom</span></span></span></span><span class="btn-box btn-arrow" aria-hidden="true"><span class="btn-arrow-clip"><span class="btn-arrow-track"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="court-wrap">
+    <div class="court-stage">
+      <div class="stage-head">
+        <div class="stage-head-meta">
+          <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">06</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">SCRIBA · ACTA DIURNA</span><span class="label-s" aria-hidden="true">]</span></span>
+          <span class="label-s">Morning report · 2026-12-22 · 11:59–16:46 UTC</span>
+        </div>
+        <a class="btn btn--primary-dark" href="./court.html"><span class="btn-box btn-main"><span class="btn-roll btn-text"><span class="btn-roll-track"><span class="btn-roll-copy">Enter Courtroom</span><span class="btn-roll-copy" aria-hidden="true">Enter Courtroom</span></span></span></span><span class="btn-box btn-arrow" aria-hidden="true"><span class="btn-arrow-clip"><span class="btn-arrow-track"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span></a>
+      </div>
+
+      <article class="edict" id="edict">
+        <div class="scroll-roller" aria-hidden="true"></div>
+        <div class="edict-inner">
+          <div class="edict-bar">
+            <div class="edict-bar-meta">
+              <span class="label-s">[ ACTA DIURNA · 2026-12-22 ]</span>
+              <span class="label-s" id="herald-status">Praeco ready · Web Speech API</span>
+            </div>
+            <div class="edict-controls">
+              <button type="button" class="btn btn--parchment" id="hear-btn"><span class="btn-box btn-main"><span class="btn-roll btn-text"><span class="btn-roll-track"><span class="btn-roll-copy">Hear the herald</span><span class="btn-roll-copy" aria-hidden="true">Hear the herald</span></span></span></span><span class="btn-box btn-arrow" aria-hidden="true"><span class="btn-arrow-clip"><span class="btn-arrow-track"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span></button>
+              <button type="button" class="btn btn--parchment-outline" id="stop-btn"><span class="btn-box btn-main"><span class="btn-text">Stop</span></span></button>
+            </div>
+          </div>
+
+          <div id="edict-body">
+            <div class="edict-head">
+              <h1>ACTA DIURNA · 2026-12-22</h1>
+              <p class="edict-greet">Ave. The watch reports:</p>
+              
+            </div>
+
+            <div class="edict-grid" aria-label="Edict summary">
+              <div>
+                <div class="label-s">01 / Shift window</div>
+                <div class="edict-stat-val">11:59–16:46 UTC</div>
+                <div class="edict-stat-sub">uptime 28h 47m (497 beat(s))</div>
+              </div>
+              <div>
+                <div class="label-s">02 / Spend vs budget</div>
+                <div class="edict-stat-val">$1.4005</div>
+                <div class="edict-stat-sub">of $3.00 (14 call(s))</div>
+              </div>
+              <div>
+                <div class="label-s">03 / Repeat dedup</div>
+                <div class="edict-stat-val">2324 dropped</div>
+                <div class="edict-stat-sub">2328 raw → 4 unique</div>
+              </div>
+              <div>
+                <div class="label-s">04 / Gate &amp; checks</div>
+                <div class="edict-stat-val">8 passed</div>
+                <div class="edict-stat-sub">0 failed · 2 not_checked</div>
+              </div>
+            </div>
+
+            <div class="edict-offices" aria-label="Night watch offices">
+              <div class="edict-office-cell"><span class="edict-office-roman">Vigil</span><span class="edict-office-role">Watcher</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Quaestor</span><span class="edict-office-role">Investigator</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Faber</span><span class="edict-office-role">Fixer</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Censor</span><span class="edict-office-role">Verifier</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Aedile</span><span class="edict-office-role">Sweeper</span></div>
+              <div class="edict-office-cell"><span class="edict-office-roman">Scriba</span><span class="edict-office-role">Reporter</span></div>
+            </div>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">I.</span><h2>Fires put out (2)</h2></div>
+                <span class="edict-office">Vigil · Quaestor · Faber · Censor</span>
+              </div>
+              <ul class="edict-list"><li><div class="edict-item-top"><strong>inc-d98d1e02f778</strong><span class="edict-tag edict-tag--ok">pr_opened</span><span class="edict-meta">444 error(s)</span></div><div>TypeError: Cannot read properties of undefined (reading &#39;data&#39;) on /webhooks/payment · <a href="https://github.com/Iamritupatil/Sedena/pull/15" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/15</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Censor proof: test fails on base: passed · passes on fix: passed · full suite: passed · SonarQube PR gate: not checked</div><div>Quaestor Sonar: not_checked: SonarQube has no open issue on src/routes/webhooks.ts:12-13</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate not checked · anti-cheat clean</div><div>Cost: $0.2310 · updated 2026-12-21T18:02:58.328Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-21b67ab65294</strong><span class="edict-tag edict-tag--ok">pr_opened</span><span class="edict-meta">178 error(s)</span></div><div>TypeError: Cannot read properties of undefined (reading &#39;price&#39;) on /refunds · <a href="https://github.com/Iamritupatil/Sedena/pull/16" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/16</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Censor proof: test fails on base: passed · passes on fix: passed · full suite: passed · SonarQube PR gate: not checked</div><div>Quaestor Sonar: not_checked: SonarQube has no open issue on src/routes/refunds.ts:32-32</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate not checked · anti-cheat clean</div><div>Cost: $0.1266 · updated 2026-12-21T18:02:50.787Z</div></div></details></li></ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">II.</span><h2>Fires prevented (0 of 6 found)</h2></div>
+                <span class="edict-office">Aedile</span>
+              </div>
+              <ul class="edict-list"><li>0 fixed out of 6 sibling issue(s) queued.</li></ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">III.</span><h2>Left for you (8)</h2></div>
+                <span class="edict-office">Quaestor · Faber · Censor</span>
+              </div>
+              <ul class="edict-list"><li><div class="edict-item-top"><strong>inc-f1832a5497f0</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">incident · 994 error(s)</span></div><div>left in state pr_merged — TypeError: Reduce of empty array with no initial value on /cart/total · <a href="https://github.com/Iamritupatil/Sedena/pull/7" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/7</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S3981 (AaKYXlWqqhJoPsiPpK-N)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1128 · updated 2026-12-22T13:53:03.212Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-f1832a5497f0-sweep-1</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">sweep · 1 error(s)</span></div><div>left in state pr_merged — SonarQube rule typescript:S3981 flags src/routes/checkout.ts:15: Fix this expression; length of &quot;lines&quot; is always greater or equal to zero. · <a href="https://github.com/Iamritupatil/Sedena/pull/8" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/8</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S3981 (AaKYXlWrqhJoPsiPpK-P)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1511 · updated 2026-12-22T13:53:06.155Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-f1832a5497f0-sweep-2</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">sweep · 1 error(s)</span></div><div>left in state pr_merged — SonarQube rule typescript:S3981 flags src/routes/inventory.ts:13: Fix this expression; length of &quot;lines&quot; is always greater or equal to zero. · <a href="https://github.com/Iamritupatil/Sedena/pull/9" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/9</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S3981 (AaKYXlWpqhJoPsiPpK-K)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1376 · updated 2026-12-22T13:53:09.143Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-f1832a5497f0-sweep-3</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">sweep · 1 error(s)</span></div><div>left in state pr_merged — SonarQube rule typescript:S3981 flags src/routes/refunds.ts:18: Fix this expression; length of &quot;order.items&quot; is always greater or equal to zero. · <a href="https://github.com/Iamritupatil/Sedena/pull/10" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/10</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S3981 (AaKYXlVZqhJoPsiPpK-H)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1755 · updated 2026-12-22T13:53:12.275Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-2b1558f589f9</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">incident · 712 error(s)</span></div><div>left in state pr_merged — TypeError: Cannot read properties of undefined (reading &#39;stock&#39;) on /inventory/reserve · <a href="https://github.com/Iamritupatil/Sedena/pull/11" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/11</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S1848 (AaKYXlWpqhJoPsiPpK-L)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1247 · updated 2026-12-22T13:53:15.255Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-2b1558f589f9-sweep-1</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">sweep · 1 error(s)</span></div><div>left in state pr_merged — SonarQube rule typescript:S1848 flags src/routes/orders.ts:10: Either remove this useless object instantiation of &quot;HttpError&quot; or use it. · <a href="https://github.com/Iamritupatil/Sedena/pull/12" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/12</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S1848 (AaKYXlWoqhJoPsiPpK-I)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1054 · updated 2026-12-22T13:53:18.327Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-2b1558f589f9-sweep-2</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">sweep · 1 error(s)</span></div><div>left in state pr_merged — SonarQube rule typescript:S1848 flags src/routes/refunds.ts:13: Either remove this useless object instantiation of &quot;HttpError&quot; or use it. · <a href="https://github.com/Iamritupatil/Sedena/pull/13" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/13</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S1848 (AaKYXlVZqhJoPsiPpK-F)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1129 · updated 2026-12-22T13:53:21.450Z</div></div></details></li><li><div class="edict-item-top"><strong>inc-2b1558f589f9-sweep-3</strong><span class="edict-tag edict-tag--ok">pr_merged</span><span class="edict-meta">sweep · 1 error(s)</span></div><div>left in state pr_merged — SonarQube rule typescript:S1848 flags src/routes/webhooks.ts:16: Either remove this useless object instantiation of &quot;HttpError&quot; or use it. · <a href="https://github.com/Iamritupatil/Sedena/pull/14" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/14</a></div><details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body"><div>Quaestor Sonar: typescript:S1848 (AaKYXlWsqhJoPsiPpK-Q)</div><div>Censor checks: base passed · fix passed · suite passed · Sonar gate passed · anti-cheat clean</div><div>Cost: $0.1229 · updated 2026-12-22T13:53:24.325Z</div></div></details></li></ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">IV.</span><h2>Caught myself (0)</h2></div>
+                <span class="edict-office">Censor anti-cheat</span>
+              </div>
+              <ul class="edict-list"><li>No fixes rejected.</li></ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">V.</span><h2>Restarts (4)</h2></div>
+                <span class="edict-office">Omega checkpoints</span>
+              </div>
+              <ul class="edict-list"><li>Stopped pid 22096 at 2026-12-21T12:02:34.003Z, resumed pid 9596 at 2026-12-21T12:03:05.262Z (resumed: inc-f1832a5497f0, inc-f1832a5497f0-sweep-1, inc-f1832a5497f0-sweep-2, inc-f1832a5497f0-sweep-3, inc-2b1558f589f9, inc-2b1558f589f9-sweep-1, inc-2b1558f589f9-sweep-2, inc-2b1558f589f9-sweep-3, inc-d98d1e02f778, inc-21b67ab65294)</li><li>Stopped pid 9596 at 2026-12-21T18:02:08.009Z, resumed pid 9340 at 2026-12-22T13:51:56.405Z (resumed: none)<div class="edict-meta">Not repeated: investigate for inc-f1832a5497f0; fix_1 for inc-f1832a5497f0; verify_1 for inc-f1832a5497f0; pr_1 for inc-f1832a5497f0 (PR #7 reused); gate_1 for inc-f1832a5497f0; conclude for inc-f1832a5497f0; fix_1 for inc-f1832a5497f0-sweep-1; verify_1 for inc-f1832a5497f0-sweep-1; pr_1 for inc-f1832a5497f0-sweep-1 (PR #8 reused); gate_1 for inc-f1832a5497f0-sweep-1; conclude for inc-f1832a5497f0-sweep-1; fix_1 for inc-f1832a5497f0-sweep-2; verify_1 for inc-f1832a5497f0-sweep-2; pr_1 for inc-f1832a5497f0-sweep-2 (PR #9 reused); gate_1 for inc-f1832a5497f0-sweep-2; conclude for inc-f1832a5497f0-sweep-2; fix_1 for inc-f1832a5497f0-sweep-3; verify_1 for inc-f1832a5497f0-sweep-3; pr_1 for inc-f1832a5497f0-sweep-3 (PR #10 reused); gate_1 for inc-f1832a5497f0-sweep-3; conclude for inc-f1832a5497f0-sweep-3; investigate for inc-2b1558f589f9; fix_1 for inc-2b1558f589f9; verify_1 for inc-2b1558f589f9; pr_1 for inc-2b1558f589f9 (PR #11 reused); gate_1 for inc-2b1558f589f9; conclude for inc-2b1558f589f9; fix_1 for inc-2b1558f589f9-sweep-1; verify_1 for inc-2b1558f589f9-sweep-1; pr_1 for inc-2b1558f589f9-sweep-1 (PR #12 reused); gate_1 for inc-2b1558f589f9-sweep-1; conclude for inc-2b1558f589f9-sweep-1; fix_1 for inc-2b1558f589f9-sweep-2; verify_1 for inc-2b1558f589f9-sweep-2; pr_1 for inc-2b1558f589f9-sweep-2 (PR #13 reused); gate_1 for inc-2b1558f589f9-sweep-2; conclude for inc-2b1558f589f9-sweep-2; fix_1 for inc-2b1558f589f9-sweep-3; verify_1 for inc-2b1558f589f9-sweep-3; pr_1 for inc-2b1558f589f9-sweep-3 (PR #14 reused); gate_1 for inc-2b1558f589f9-sweep-3; conclude for inc-2b1558f589f9-sweep-3; investigate for inc-d98d1e02f778; fix_1 for inc-d98d1e02f778; verify_1 for inc-d98d1e02f778; pr_1 for inc-d98d1e02f778 (PR #15 reused); gate_1 for inc-d98d1e02f778; conclude for inc-d98d1e02f778; investigate for inc-21b67ab65294; fix_1 for inc-21b67ab65294; verify_1 for inc-21b67ab65294; pr_1 for inc-21b67ab65294 (PR #16 reused); gate_1 for inc-21b67ab65294; conclude for inc-21b67ab65294</div></li><li>Stopped pid 9340 at 2026-12-22T13:52:16.653Z, resumed pid 20788 at 2026-12-22T13:52:32.840Z (resumed: none)</li><li>Stopped pid 20788 at 2026-12-22T16:02:36.501Z, resumed pid 11204 at 2026-12-22T16:46:40.918Z (resumed: none)</li></ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">VI.</span><h2>Cost</h2></div>
+                <span class="edict-office">Scriba</span>
+              </div>
+              <ul class="edict-list">
+                <li>Total spend: $1.4005 / $3.00 budget (14 model call(s): Quaestor $0.0115, Faber $1.3890, Scriba $0.0000)</li>
+                <li>Uptime: 28h 47m (active 41m 22s, idle 28h 6m, 497 heartbeat(s))</li>
+              </ul>
+            </section>
+
+            <div class="edict-close">
+              <div class="edict-close-head">
+                <p class="edict-vale">The watch ends. Vale.</p>
+                <a class="btn btn--parchment" href="./court.html"><span class="btn-box btn-main"><span class="btn-roll btn-text"><span class="btn-roll-track"><span class="btn-roll-copy">Enter Courtroom</span><span class="btn-roll-copy" aria-hidden="true">Enter Courtroom</span></span></span></span><span class="btn-box btn-arrow" aria-hidden="true"><span class="btn-arrow-clip"><span class="btn-arrow-track"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span></a>
+              </div>
+              <ul class="edict-list"><li><div class="edict-item-top"><strong>inc-d98d1e02f778</strong><span class="edict-tag edict-tag--ok">pr_opened</span></div><div><a href="https://github.com/Iamritupatil/Sedena/pull/15" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/15</a></div></li><li><div class="edict-item-top"><strong>inc-21b67ab65294</strong><span class="edict-tag edict-tag--ok">pr_opened</span></div><div><a href="https://github.com/Iamritupatil/Sedena/pull/16" target="_blank" rel="noopener noreferrer">https://github.com/Iamritupatil/Sedena/pull/16</a></div></li></ul>
+            </div>
+          </div>
+        </div>
+        <div class="scroll-roller scroll-roller--bottom" aria-hidden="true"></div>
+      </article>
+    </div>
+  </main>
+
+  <footer class="court-footer">
+    <div class="court-footer-inner">
+      <span class="label-s">Sedena · Night Watch Court</span>
+      <nav class="court-footer-links" aria-label="Footer">
+        <a class="label-s" href="./report.html">Report</a>
+        <a class="label-s" href="./court.html">Courtroom</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    const themeToggle = document.getElementById("theme-toggle");
+    if (themeToggle) {
+      const syncTheme = () => {
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+        themeToggle.setAttribute("aria-pressed", String(isDark));
+      };
+      syncTheme();
+      themeToggle.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        syncTheme();
+        try {
+          localStorage.setItem("sedena-theme", next);
+        } catch {
+          // Ignore storage restrictions.
+        }
+      });
+    }
+
+    const hearBtn = document.getElementById("hear-btn");
+    const stopBtn = document.getElementById("stop-btn");
+    const heraldStatus = document.getElementById("herald-status");
+
+    hearBtn.addEventListener("click", () => {
+      if (!("speechSynthesis" in globalThis)) {
+        heraldStatus.textContent = "Speech synthesis unavailable in this browser";
+        return;
+      }
+      globalThis.speechSynthesis.cancel();
+      const text = document.getElementById("edict-body").innerText;
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.onend = () => { heraldStatus.textContent = "Praeco finished"; };
+      utterance.onerror = () => { heraldStatus.textContent = "Praeco stopped"; };
+      heraldStatus.textContent = "Praeco reading aloud…";
+      globalThis.speechSynthesis.speak(utterance);
+    });
+
+    stopBtn.addEventListener("click", () => {
+      if ("speechSynthesis" in globalThis) globalThis.speechSynthesis.cancel();
+      heraldStatus.textContent = "Praeco stopped";
+    });
+  </script>
+</body>
+</html>

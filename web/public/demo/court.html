@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sedena · Courtroom</title>
+  <link rel="icon" type="image/png" href="/sedena-mark.png" />
+  <link rel="stylesheet" href="/court.css" />
+</head>
+<body class="courtroom-page">
+  <div class="throne-backdrop" aria-hidden="true">
+    <video class="throne-video" id="court-video" src="/court-assets/emperor-throne.mp4" autoplay muted loop playsinline preload="metadata"></video>
+    <div class="throne-scrim"></div>
+  </div>
+
+  <header class="navbar navbar--court">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span><span>Sedena</span></a>
+      </div>
+      <nav class="navbar-links" aria-label="Court">
+        <a class="navbar-link" href="./report.html">Report</a>
+        <a class="navbar-link" href="./court.html" aria-current="page">Courtroom</a>
+      </nav>
+      <div class="navbar-right">
+        
+        <a class="btn btn--primary-dark" href="./report.html"><span class="btn-box btn-main"><span class="btn-roll btn-text"><span class="btn-roll-track"><span class="btn-roll-copy">Back to Report</span><span class="btn-roll-copy" aria-hidden="true">Back to Report</span></span></span></span><span class="btn-box btn-arrow" aria-hidden="true"><span class="btn-arrow-clip"><span class="btn-arrow-track"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5"/></svg><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10" stroke="currentColor" stroke-width="1.5"/></svg></span></span></span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="command-dock" aria-label="Courtroom command bar">
+    <section class="metrics-glass" aria-label="Live run and verified quality metrics">
+      <div class="metrics-head">
+        <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">01</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">LIVE RUN · runs/</span><span class="label-s" aria-hidden="true">]</span></span>
+        <span class="tag" id="ledger-integrity">verifying log…</span>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-pill"><span class="metric-pill-k">Uptime</span><span class="metric-pill-v" id="live-uptime">—</span></div>
+        <div class="metric-pill"><span class="metric-pill-k">Errors → Dedup</span><span class="metric-pill-v" id="live-dedup">—</span></div>
+        <div class="metric-pill"><span class="metric-pill-k">PRs &amp; Check 4</span><span class="metric-pill-v" id="live-prs-gate">—</span></div>
+        <div class="metric-pill"><span class="metric-pill-k">Siblings</span><span class="metric-pill-v" id="live-siblings">—</span></div>
+        <div class="metric-pill"><span class="metric-pill-k">Spend / Budget</span><span class="metric-pill-v" id="live-spend">—</span></div>
+        <div class="metric-pill"><span class="metric-pill-k">Ledger Hashes</span><span class="metric-pill-v" id="live-hashes">—</span></div>
+      </div>
+      <div class="quality-strip">
+        <div class="metrics-head">
+          <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">02</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">REPO QUALITY</span><span class="label-s" aria-hidden="true">]</span></span>
+          <span class="tag" id="quality-source-badge">verified baseline</span>
+        </div>
+        <div class="quality-row">
+          <span class="quality-key">Iamritupatil_Sedena</span>
+          <span id="q-sedena">Sonar 80.5% · Local 85.75% · Dup 0.0% · Hotspots 100.0% · B/V/S 2 / 27 / 10</span>
+        </div>
+        <div class="quality-row">
+          <span class="quality-key">iamritupatil_Sedena-demo-shop</span>
+          <span id="q-demoshop">Sonar 47.6% · Open 16 · Local routes 75.78%</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="court-drawer" id="court-drawer" hidden>
+      <div class="drawer-head">
+        <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">03</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">LEDGER DOSSIER</span><span class="label-s" aria-hidden="true">]</span></span>
+        <span class="label-s" id="drawer-spend">$0.0000 / $3.00</span>
+      </div>
+      <div id="drawer-items"><div class="label-s">Loading ledger…</div></div>
+    </section>
+
+    <section class="command-bar">
+      <div class="command-bar-top">
+        <div class="command-status">
+          <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">00</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">COURTROOM</span><span class="label-s" aria-hidden="true">]</span></span>
+          <span class="command-count" id="pending-count">Loading…</span>
+        </div>
+        <div class="command-actions">
+          <button type="button" class="cmd-btn" id="btn-recheck">Re-check gates</button>
+          <button type="button" class="cmd-btn" id="details-toggle" aria-expanded="false">Details</button>
+        </div>
+      </div>
+
+      <div class="command-actions">
+        <button type="button" class="cmd-btn" id="btn-fix-all">Fix all</button>
+        <button type="button" class="cmd-btn cmd-btn--primary" id="btn-approve">Approve verified</button>
+        <button type="button" class="cmd-btn" id="btn-leave">Leave</button>
+        <button type="button" class="cmd-btn" id="btn-other">Other</button>
+      </div>
+
+      <form class="order-form" id="order-form" hidden>
+        <input type="text" class="order-input" id="order-input" maxlength="1000" placeholder="Type decree (saved to runs/court-orders.jsonl)…" aria-label="Custom order" />
+        <button type="submit" class="cmd-btn cmd-btn--primary" id="order-submit">Send</button>
+      </form>
+
+      <div class="command-feedback" id="court-feedback" role="status" aria-live="polite">Standing by.</div>
+    </section>
+  </main>
+
+  <script>
+    const el = (tag, cls, text) => {
+      const node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    };
+    const safeHttpUrl = (url) => (typeof url === "string" && /^https?:\/\//i.test(url) ? url : null);
+    const tagClass = (status) => {
+      if (status === "passed" || status === "pr_opened" || status === "pr_merged" || status === "clean") return "tag tag--ok";
+      if (status === "failed" || status === "left_for_you") return "tag tag--bad";
+      if (status === "checking_gate" || status === "active") return "tag tag--warn";
+      return "tag";
+    };
+
+    const courtVideo = document.getElementById("court-video");
+    if (courtVideo) {
+      const useFallback = () => {
+        courtVideo.hidden = true;
+        courtVideo.classList.add("is-fallback");
+      };
+      courtVideo.addEventListener("error", useFallback);
+      if (courtVideo.error) useFallback();
+    }
+
+    const drawer = document.getElementById("court-drawer");
+    const detailsToggle = document.getElementById("details-toggle");
+    detailsToggle.addEventListener("click", () => {
+      drawer.hidden = !drawer.hidden;
+      detailsToggle.setAttribute("aria-expanded", String(!drawer.hidden));
+    });
+
+    const orderForm = document.getElementById("order-form");
+    const orderInput = document.getElementById("order-input");
+    document.getElementById("btn-other").addEventListener("click", () => {
+      orderForm.hidden = !orderForm.hidden;
+      if (!orderForm.hidden) orderInput.focus();
+    });
+
+    const feedback = document.getElementById("court-feedback");
+    function setFeedback(text, kind) {
+      feedback.textContent = text;
+      feedback.className = kind === "ok" ? "command-feedback command-feedback--ok" : kind === "bad" ? "command-feedback command-feedback--bad" : "command-feedback";
+    }
+
+    const fmtMs = (ms) => {
+      const s = Math.round((ms || 0) / 1000);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (h > 0) return h + "h " + m + "m";
+      if (m > 0) return m + "m " + (s % 60) + "s";
+      return s + "s";
+    };
+
+    function renderLiveMetrics(data) {
+      const live = data.liveSummary;
+      if (live) {
+        document.getElementById("live-uptime").textContent = fmtMs(live.uptimeMs);
+        document.getElementById("live-dedup").textContent = live.totalRawErrors + " → " + live.uniqueIncidents + " (" + Number(live.dedupPct || 0).toFixed(1) + "%)";
+        document.getElementById("live-prs-gate").textContent = live.prsOpened + " PR · " + live.check4Passed + " pass / " + live.check4Failed + " fail";
+        document.getElementById("live-siblings").textContent = live.siblingsFixed + " fixed / " + live.siblingsFound + " found";
+        document.getElementById("live-spend").textContent = "$" + Number(live.spendUsd || 0).toFixed(4) + " / $" + Number(live.budgetUsd || 3).toFixed(2);
+        document.getElementById("live-hashes").textContent = live.ledgerHashCount + " hashed (" + live.ledgerLegacyLines + " legacy)";
+        const integrity = document.getElementById("ledger-integrity");
+        integrity.textContent = live.ledgerLogOk ? "log chain OK" : "log tamper detected";
+        integrity.className = live.ledgerLogOk ? "tag tag--ok" : "tag tag--bad";
+      }
+
+      const q = data.qualityMetrics;
+      if (q && q.sedena && q.demoShop) {
+        const s = q.sedena;
+        const d = q.demoShop;
+        const hasLive = s.source === "live_sonarcloud" || d.source === "live_sonarcloud";
+        const badge = document.getElementById("quality-source-badge");
+        badge.textContent = hasLive ? "live sonarcloud + local vitest" : "verified baseline (offline/cached)";
+        badge.className = hasLive ? "tag tag--ok" : "tag";
+        document.getElementById("q-sedena").textContent =
+          "Sonar " + Number(s.sonarCoveragePct).toFixed(1) + "% · Local " + Number(s.localLineCoveragePct).toFixed(2) + "% · Dup " + Number(s.duplicationsPct).toFixed(1) + "% · Hotspots " + Number(s.hotspotsReviewedPct).toFixed(1) + "% · B/V/S " + s.bugs + "/" + s.vulnerabilities + "/" + s.codeSmells;
+        document.getElementById("q-demoshop").textContent =
+          "Sonar " + Number(d.sonarCoveragePct).toFixed(1) + "% · Open " + d.openIssues + " · Local routes " + Number(d.localRoutesCoveragePct).toFixed(2) + "%";
+      }
+    }
+
+    function renderStatus(data) {
+      renderLiveMetrics(data);
+      const items = data.items || [];
+      const pending = items.filter((i) => i.state !== "pr_merged" && i.state !== "left_for_human");
+      const verifiedPrs = items.filter((i) => i.state === "pr_opened" && i.checks && i.checks.qualityGate === "passed").length;
+      const checking = items.filter((i) => i.state === "checking_gate" || (i.prUrl && i.checks && i.checks.qualityGate !== "passed" && i.state !== "pr_merged" && i.state !== "left_for_human")).length;
+      document.getElementById("pending-count").textContent = pending.length + " pending · " + verifiedPrs + " gate-verified";
+      document.getElementById("btn-recheck").hidden = checking === 0;
+      document.getElementById("drawer-spend").textContent = "$" + Number(data.cost.totalUsd || 0).toFixed(4) + " / $" + Number(data.budgetUsd || 3).toFixed(2) + " (" + (data.cost.calls || 0) + " call(s))";
+
+      const list = document.getElementById("drawer-items");
+      list.textContent = "";
+      if (items.length === 0) {
+        list.appendChild(el("div", "label-s", "No ledger items recorded."));
+        return;
+      }
+      for (const item of items) {
+        const box = el("div", "drawer-item");
+        const top = el("div", "drawer-row");
+        top.appendChild(el("span", "mono", item.id + " · " + item.kind + " · x" + item.count));
+        const tags = el("div", "tags");
+        tags.appendChild(el("span", tagClass(item.state), item.state));
+        tags.appendChild(el("span", tagClass(item.checks && item.checks.qualityGate), "Gate: " + ((item.checks && item.checks.qualityGate) || "not checked")));
+        top.appendChild(tags);
+        box.appendChild(top);
+        box.appendChild(el("div", "label-s", item.summary));
+        if (item.rejections && item.rejections.length > 0) {
+          box.appendChild(el("div", "label-s", "Rejections: " + item.rejections.map((r) => r.step + ": " + r.reasons.join(", ")).join(" | ")));
+        }
+        const safe = safeHttpUrl(item.prUrl);
+        if (safe) {
+          const links = el("div", "drawer-links");
+          const a = el("a", "", safe);
+          a.href = safe;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          links.appendChild(a);
+          box.appendChild(links);
+        }
+        list.appendChild(box);
+      }
+    }
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status", { cache: "no-store" });
+        if (res.ok) renderStatus(await res.json());
+      } catch {
+        setFeedback("Could not reach /api/status.", "bad");
+      }
+    }
+
+    async function postAction(endpoint, payload) {
+      setFeedback("Executing…", "");
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          setFeedback(data.message || "Done.", "ok");
+        } else {
+          setFeedback(data.error || data.message || ("Action failed (" + res.status + ")"), "bad");
+        }
+      } catch {
+        setFeedback("Request failed.", "bad");
+      }
+      await refreshStatus();
+    }
+
+    document.getElementById("btn-fix-all").addEventListener("click", () => void postAction("/api/court/fix-all"));
+    document.getElementById("btn-approve").addEventListener("click", () => void postAction("/api/court/approve-verified"));
+    document.getElementById("btn-recheck").addEventListener("click", () => void postAction("/api/court/approve-verified", { recheckGate: true }));
+    document.getElementById("btn-leave").addEventListener("click", () => void postAction("/api/court/leave"));
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const order = orderInput.value.trim();
+      if (!order) return;
+      await postAction("/api/court/order", { order });
+      orderInput.value = "";
+    });
+
+    refreshStatus();
+    setInterval(refreshStatus, 5000);
+  </script>
+</body>
+</html>
