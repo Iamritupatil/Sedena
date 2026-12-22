@@ -1,7 +1,7 @@
 <!-- Before submitting: replace every <...> placeholder with real values from your build and the official night. -->
 
 <p align="center">
-  <img src="SEDENA.svg" alt="Sedena: fixes tonight's bug, then every place with the same bug" width="100%">
+  <img src="SEDENA (1).svg" alt="Sedena: fixes tonight's bug, then every place with the same bug" width="100%">
 </p>
 
 <p align="center">
