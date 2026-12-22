@@ -1,207 +1,192 @@
- <div align="center">
+<div align="center">
 
-<img src="SEDENA (1).svg"  width="100%" />
+<img src="SEDENA%20(1).svg" alt="Sedena: fixes tonight's bug, then every place with the same bug" width="100%" />
 
-# 🌙 Sedena
+# Sedena
 
 **Fixes tonight's bug, then every place with the same bug.**
 
-[![Night Shift](https://img.shields.io/badge/WeMakeDevs-Night%20Shift-111827)](https://www.wemakedevs.org/)
-[![SonarCloud](https://img.shields.io/badge/SonarCloud-Quality%20Gate%20OK-brightgreen)](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
-[![Tests](https://img.shields.io/badge/Tests-146%2F146%20passing-brightgreen)](#-proof)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Iamritupatil_Sedena&metric=alert_status)](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
+[![Built with Tirion](https://img.shields.io/badge/Built%20with-Tirion-1f2937)](https://github.com/tirioncode/tirion)
+[![Runs on Omega](https://img.shields.io/badge/Runs%20on-Omega-1f2937)](https://github.com/future-agi/omega)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[Architecture](#-how-it-works) · [Proof](#-proof) · [Six-hour run](#-the-six-hour-run) · [Quick start](#-quick-start)
+[Watch the demo](https://youtu.be/hLCx0TUGCyc) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
+
+<a href="https://youtu.be/hLCx0TUGCyc"><img src="https://img.youtube.com/vi/hLCx0TUGCyc/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
 
 </div>
 
-> SonarQube tells you what could break. Production tells you what did break. Sedena connects the two while you sleep.
+SonarQube tells you what could break. Production tells you what did break. Sedena connects the two while you sleep.
 
-## 🌙 The problem
+When your app crashes at night, Sedena finds the cause, has Tirion write a test and a fix, checks the fix, and opens a pull request. Then it looks up the SonarQube rule behind the bug and fixes the other places that break the same rule. In the morning you read the report and decide what gets merged.
 
-A production bug is rarely just one bug.
+## The night crew
 
-Teams must investigate errors, reproduce failures, write fixes, run tests, and review changes. Meanwhile, the same coding mistake may exist elsewhere in the codebase.
-
-**Sedena turns production errors into verified pull requests — then hunts down the same underlying issue across the repository.**
-
-## ✨ What Sedena does
-
-| 🔥 Respond | 🛡️ Prevent | 🌅 Report |
-|---|---|---|
-| Detects, deduplicates, investigates, and fixes production errors. | Finds sibling SonarQube issues and creates separate fix PRs. | Generates an evidence-backed morning report. |
-
-## 🧭 How it works
+| Role | Roman name | Job | Runs on |
+|---|---|---|---|
+| Watcher | Vigil | Takes in crashes, removes secrets, groups repeats | Plain code, no model cost |
+| Investigator | Quaestor | Finds the cause and the matching SonarQube issue | Omega agent |
+| Fixer | Faber | Writes a failing test and a small patch in its own Git worktree | Tirion, headless |
+| Verifier | Censor | Runs four checks and an anti-cheat scan | Tests and SonarQube |
+| Sweeper | Aedile | Queues every open issue with the same SonarQube rule | SonarQube |
+| Reporter | Scriba | Writes the morning report, *Acta Diurna*, from the recorded evidence | Plain code, optional Omega summary |
 
 ```mermaid
 flowchart LR
-    A["Demo Shop"] --> B["Watcher"]
-    B --> C["Investigator · Omega"]
-    C --> D["Fixer · Tirion"]
-    D --> E["Verifier"]
-    E --> F["Pull Request"]
-    E --> G["Sweeper · SonarQube"]
-    G --> D
-    F --> H["Reporter · Omega"]
-    H --> I["Acta Diurna"]
+    A[Crash] --> B[Find cause]
+    B --> C[Tirion fix]
+    C --> D[Verify]
+    D --> E[PR + gate]
+    E --> F[You approve]
+    D -.->|one retry| C
+    E -.->|same rule, other files| C
 ```
 
-| Component | Responsibility |
+## How the tools work together
+
+- **Tirion writes every fix.** The other roles never edit the watched app's code.
+- **SonarQube decides what can merge.** "Approve verified" in the courtroom merges only PRs whose gate passed and whose original issue is gone. No result counts as "not checked", never as passed.
+- **Omega keeps the work going.** Each incident is one Omega workflow with a checkpoint after every step, so a restart continues from the last finished step.
+
+### What a fix has to pass
+
+| Check | Needed |
 |---|---|
-| **Watcher** | Plain code. Scrubs sensitive data, fingerprints errors, and drops duplicates. |
-| **Investigator** | Omega agent diagnoses root causes and checks SonarQube rules. |
-| **Fixer** | Tirion writes a reproducing test and minimal patch in an isolated Git worktree. |
-| **Verifier** | Runs four proof checks and anti-cheat validation. |
-| **Sweeper** | Finds sibling issues of the same SonarQube rule and queues separate fixes. |
-| **Reporter** | Omega generates the morning report from recorded evidence. |
+| 1. New test on the old code | Fails |
+| 2. Same test on the fix | Passes |
+| 3. Full test suite | Passes |
+| 4. SonarQube gate on the PR | Passes, and the original issue is gone |
 
-## 🛡️ Proof
+The anti-cheat scan rejects skipped or deleted tests, weaker assertions, empty `catch` blocks, `NOSONAR` comments and edits outside the diagnosed files. After two rejected attempts, Sedena leaves the bug for you and says so in the report.
 
-A generated patch is not automatically a successful fix.
+## The six-hour run
 
-Every fix must pass:
+21 December 2026, 11:59 to 18:03 UTC. The logs are in [`runs/`](runs/).
 
-| Verification | Expected result |
-|---|---|
-| Reproducing test before fix | FAIL |
-| Same test after fix | PASS |
-| Full test suite | PASS |
-| PR SonarQube gate + original issue | PASS |
-
-Anti-cheat checks reject skipped or deleted tests, weakened assertions, empty `catch` blocks, `NOSONAR`, and out-of-scope edits.
-
-### SonarCloud — `Iamritupatil_Sedena`
-
-<badge color="success">Quality Gate: OK</badge>
-
-| Metric | Result |
+| | |
 |---|---:|
-| Bugs | 0 |
-| Vulnerabilities | 0 |
-| Code smells | 0 |
-| Duplicated lines | 0.0% |
-| Security hotspots reviewed | 100% |
+| Normal shop requests | 42,348 |
+| Crashes received | 2,328 |
+| Unique incidents | 4 (99.8% were repeats) |
+| Pull requests opened | 10 ([#7](https://github.com/Iamritupatil/Sedena/pull/7) to [#16](https://github.com/Iamritupatil/Sedena/pull/16)) |
+| Same-rule issues fixed | 6 of 6 |
+| SonarQube gate during the run | 8 passed, 2 not checked |
+| Merged from the courtroom | 8 |
+| Model cost | $1.40 of a $3.00 budget |
+| Heartbeats | 364, one a minute |
 
-[View SonarCloud project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
+**What to know about this run**
 
-### Local Vitest v8 coverage — `f2540b9`
+- Sedena watched [`demo-shop/`](demo-shop/), a small Express app in this repo. We planted the bugs and simulated the shoppers. The investigations and fixes were not scripted.
+- Sedena was stopped once at 12:02:34, before the first crash, and started again at 12:03:05. The shop traffic then ran for six hours without a break ([`traffic.out.log`](runs/traffic.out.log)).
+- SonarQube had not answered for [#15](https://github.com/Iamritupatil/Sedena/pull/15) and [#16](https://github.com/Iamritupatil/Sedena/pull/16) before the time limit, so Sedena refused to merge them.
+- The 25h 53m uptime in the video includes the hours Sedena was switched off before the report was opened the next day.
 
-| Metric | Result |
-|---|---:|
-| Tests | 146 / 146 |
-| Test files | 27 / 27 |
-| Statements | 93.37% |
-| Lines | 95.20% |
-| Functions | 93.90% |
-| Branches | 85.47% |
-
-*Coverage is from the local Vitest v8 run, not a SonarCloud coverage claim.*
-
-## 🌙 The six-hour run
-
-<badge color="success">6h 3m unattended</badge>
-
-Recorded on December 21, 2026.
-
-| Metric | Result |
-|---|---:|
-| Requests processed | 42,348 |
-| Raw HTTP 500s | 2,328 |
-| Unique incidents | 4 |
-| Deduplication | **99.8%** |
-| Pull requests | 10 (#7–#16) |
-| Sibling issues fixed | 6 / 6 |
-| PR SonarQube checks | 8 passed · 0 failed · 2 unchecked |
-| Restarts | 1 |
-| Unfinished items | 0 |
-| Anti-cheat rejections | 0 |
-| SHA-256 hashed log lines | 2,943 |
-| Recorded spend | **$1.4005 / $3.00** |
-
-Log verification: `sedena verify-log` → **OK**.
-
-**Honest demo disclosure:** Sedena monitored `demo-shop/`, an Express + TypeScript application. Traffic was simulated using `demo-shop/scripts/traffic.ts`, and bugs were deliberately planted. Agent investigations and fixes were unscripted. The two unchecked PR gates are reported as unchecked, not passed.
-
-## 🔌 Crash recovery
-
-Sedena checkpoints completed work and resumes unfinished workflows after a crash.
+Every log line carries the hash of the line before it, so an edited line breaks the chain. Check it yourself:
 
 ```bash
-./scripts/pull-the-plug.sh
+node src/cli.ts verify-log --runs-dir runs
 ```
 
-The test deliberately terminates the process using `kill -9`, restarts it, and checks that completed work is not repeated.
+The first line of the output is the hash check. The counters under it read 0 on a fresh clone, because they come from a private ledger that is not in the repo.
 
-## 💸 Cost control
+## Pull the plug yourself
 
-- No model inference while idle.
-- Duplicate errors are counted, not reinvestigated.
-- Smaller models handle investigation and reporting.
-- Tirion is used for code changes.
-- Configurable spending cap (`$3` default).
-
-## 🚀 Quick start
-
-**Requirements:** Node.js `>=22.18.0`, Git, and configured GitHub, SonarCloud, Omega, and Tirion credentials.
+You need Node.js 22.18 or later and Git. No API keys: this test uses local stand-ins for GitHub, SonarQube and Tirion.
 
 ```bash
-git clone https://github.com/iamritupatil/sedena.git
-cd sedena
+git clone https://github.com/Iamritupatil/Sedena.git
+cd Sedena
 npm install
-cp .env.example .env
-npm start
+bash scripts/pull-the-plug.sh
 ```
 
-Configure your credentials in `.env`.
+On Windows, run `powershell -File scripts/pull-the-plug.ps1` as the last step.
 
-**Court UI — Acta Diurna**
+It starts Sedena, sends a crash, kills the process with `kill -9` in the middle of a job and starts it again. It ends with:
 
-- `http://localhost:8787/`
-- `http://localhost:8787/report`
+```text
+pull-the-plug: PASS - nothing repeated, 0 duplicate PRs
+```
 
-Run the demo:
+## Run your own night shift
+
+You also need [Tirion](https://github.com/tirioncode/tirion), a GitHub token that can push branches and open PRs, a SonarQube Cloud token and a Gemini API key.
+
+1. Fork this repo and import it into SonarQube Cloud.
+2. Install the shop and create your settings file:
+
+   ```bash
+   npm install --prefix demo-shop
+   cp .env.example .env
+   ```
+
+3. Fill in `.env`. Point `GITHUB_REPO` at your fork, `WATCHED_REPO_DIR` at your local `demo-shop` folder, and the `SONAR_*` values at your own project.
+4. Check the settings, then try a 15-minute practice run:
+
+   ```bash
+   node src/cli.ts check
+   FAST=1 bash scripts/start-night.sh --runs-dir runs/practice
+   ```
+
+5. Start the six-hour night:
+
+   ```bash
+   bash scripts/start-night.sh
+   ```
+
+Two of the four planted bugs are already fixed on `main` by the run above, so a new night finds the other two.
+
+While Sedena is running, open the report at `http://localhost:8787` and the courtroom at `http://localhost:8787/court`.
+
+To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. [`demo-shop/src/report.ts`](demo-shop/src/report.ts) shows how.
+
+## Safety
+
+- Every fix is a pull request. Sedena never pushes to `main`, and nothing merges until a person approves it.
+- Secrets and personal data are removed from crashes before a model sees them.
+- When the night's budget is used up (`NIGHT_BUDGET_USD`, $3 by default), new jobs wait for the next night.
+- An idle Sedena makes no model calls.
+
+## Tests
 
 ```bash
-./scripts/judge-demo.sh
+npm test
 ```
 
-## 🧰 Built with
+146 tests in 27 files, with 94.8% line coverage. The quality gate badge at the top is live.
 
-| Technology | Purpose |
+## Limits
+
+- It has only been tested on the demo shop, not on a real production app.
+- It watches one repository at a time.
+- It fixes sibling issues only when SonarQube has a rule for the bug.
+
+## Built with
+
+| Tool | Used for |
 |---|---|
-| **Tirion** | Main coding tool |
-| **Omega** | Agent orchestration and checkpoints |
-| **SonarQube Cloud** | Static analysis and quality gates |
-| Node.js · Express · TypeScript | Runtime and application |
-| Vitest | Testing and coverage |
-| Claude | Planning, architecture, initial README draft |
-| Framer | Website design |
+| **Tirion** | Main tool for building Sedena, and the agent that writes every fix |
+| **Omega** | Workflows, checkpoints, the Investigator agent and the report schedule |
+| **SonarQube Cloud** | Finding issues and gating every PR |
+| Google Gemini | Model behind Omega and Tirion |
+| Node.js, TypeScript, Express, Vitest | Runtime, demo shop and tests |
+| Astro, Framer | Website |
+| Claude | Planning, specs, reviews, this README and the demo video |
 
-## 🔐 Safety
+More detail: [plan](docs/PLAN.md) · [specs](docs/specs/) · [night checklist](docs/NIGHT.md)
 
-- Sensitive data is scrubbed before model processing.
-- Fixes run in isolated Git worktrees.
-- Every code change becomes a pull request.
-- Nothing is pushed directly to `main`.
-- Human approval is required before merging.
-- Secrets and private checkpoints must remain out of version control.
+## License
 
-## 🎬 Demo
-
-**Video:** [Watch Sedena](<VIDEO_URL>)
-
-## 📜 License
-
-MIT — see [LICENSE](LICENSE).
+[MIT](LICENSE)
 
 ---
 
 <div align="center">
 
-**Built for WeMakeDevs Night Shift Hackathon · December 2026**
+Built for the [WeMakeDevs Night Shift hackathon](https://www.wemakedevs.org/hackathons/nightshift), sponsored by Sonar and Future AGI.
 
-Sponsored by **Sonar** and **Future AGI**.
-
-*Fix the fire. Then fix every place it could happen again.* 🌙
+*Fix the fire. Then fix every place it could happen again.*
 
 </div>
