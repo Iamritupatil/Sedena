@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { recordCost } from "../src/cost/meter.ts";
 import { createIngestServer, type CourtOptions } from "../src/ingest/server.ts";
 import { Ledger, RunLog } from "../src/ledger/ledger.ts";
-import { collectQualityMetrics } from "../src/report/court.ts";
+import { collectCourtStatus, collectQualityMetrics, prUrlOf, renderEdictHtml, resolveReportDate } from "../src/report/court.ts";
 import { isLocalhostRequest, isLoopbackAddress } from "../src/report/court-actions.ts";
 import type { Fetch, SonarClient } from "../src/tools/sonar.ts";
 import type { ErrorReport } from "../src/watcher/watcher.ts";
@@ -675,5 +675,142 @@ describe("court dashboard and Roman edict report", () => {
     expect(isLocalhostRequest(reqFor("::ffff:127.1.2.3"))).toBe(true);
     expect(isLocalhostRequest(reqFor("::1"))).toBe(true);
     expect(isLocalhostRequest(reqFor("::ffff:10.0.0.1"))).toBe(false);
+  });
+
+  it("handles empty ledger/status states, missing dates, fallback routes, prevented fires, anticheat tags, and quality metric caching", async () => {
+    const emptyRunsDir = tmpRuns();
+
+    // Missing runsDir -> resolveReportDate falls back to today's local date
+    const today = await resolveReportDate(emptyRunsDir);
+    expect(today).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(await resolveReportDate(emptyRunsDir, "not-a-date")).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(await resolveReportDate(emptyRunsDir, "2026-11-05")).toBe("2026-11-05");
+
+    // Empty ledger/run log status state via collectCourtStatus and HTTP GET routes
+    const emptyStatus = await collectCourtStatus(emptyRunsDir);
+    expect(emptyStatus.items).toEqual([]);
+    expect(emptyStatus.sweepQueue).toEqual([]);
+    expect(emptyStatus.lastHeartbeat).toBeNull();
+    expect(emptyStatus.liveSummary).toMatchObject({
+      totalRawErrors: 0,
+      uniqueIncidents: 0,
+      dedupPct: 0,
+      prsOpened: 0
+    });
+
+    const emptyHtml = await renderEdictHtml(emptyRunsDir);
+    expect(emptyHtml).toContain("<li>None.</li>");
+    expect(emptyHtml).toContain("<li>No fixes rejected.</li>");
+    expect(emptyHtml).toContain("<li>None (single uninterrupted run).</li>");
+    expect(emptyHtml).toContain("<li>No pull requests waiting for approval.</li>");
+    expect(emptyHtml).toContain("uptime 0s");
+
+    // Unknown GET routes return 404 even when court is enabled, and fallback date resolution picks night-*.jsonl then report-*.md
+    const seededRuns = tmpRuns();
+    const ledger = new Ledger(seededRuns, () => new Date("2026-12-22T05:00:00Z"));
+    const log = new RunLog(seededRuns, () => new Date("2026-12-22T05:00:00Z"));
+    await log.append({ event: "sedena.started", pid: 7 });
+
+    // Only night-*.jsonl exists -> resolves to log date
+    expect(await resolveReportDate(seededRuns)).toBe("2026-12-22");
+
+    // report-*.md takes precedence over night-*.jsonl, and malformed report lead without '## ' is ignored
+    writeFileSync(join(seededRuns, "report-2026-12-23.md"), "# Header only without sections\nLead without h2\n");
+    expect(await resolveReportDate(seededRuns)).toBe("2026-12-23");
+
+    // Seed fixed sweep item + anticheat hit + failed/skipped stages + non-http PR URL + attempt 2
+    await ledger.create({
+      id: "inc-main",
+      kind: "incident",
+      state: "pr_opened",
+      stepsDone: ["investigate", "fix_1", "verify_1", "pr_1", "fix_2", "verify_2", "pr_2", "gate_2"],
+      prUrl: "javascript:alert(1)",
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "c", files: ["src/a.ts"], lines: [] },
+          sonar: { status: "found", issueKey: "K1", ruleKey: "ts:S1", file: "src/a.ts", message: "m", createdDaysAgo: 1 }
+        },
+        fix_2: { commit: "c2" },
+        verify_2: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: [{ rule: "empty_catch", file: "src/a.ts", line: 10, snippet: "catch {}" }]
+        },
+        pr_2: { number: 30, url: "https://github.com/o/shop/pull/30" },
+        gate_2: { qualityGate: { status: "failed", output: "ERR" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-main-sweep-1",
+      kind: "sweep",
+      state: "pr_opened",
+      parentId: "inc-main",
+      stepsDone: ["fix_1", "verify_1", "pr_1", "gate_1"],
+      prUrl: "https://github.com/o/shop/pull/31",
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "sibling fix", files: ["src/b.ts"], lines: [] },
+          sonar: { status: "found", issueKey: "K2", ruleKey: "ts:S1", file: "src/b.ts", message: "m", createdDaysAgo: 1 }
+        },
+        fix_1: { commit: "c3" },
+        verify_1: {
+          failsOnBase: { status: "not_checked", output: "" },
+          passesOnFix: { status: "not_checked", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        pr_1: { number: 31, url: "https://github.com/o/shop/pull/31" },
+        gate_1: { skipped: "no commit" }
+      }
+    });
+    await ledger.create({
+      id: "inc-err",
+      kind: "incident",
+      state: "fixing",
+      stepsDone: ["investigate"],
+      evidence: {
+        fix_1_error: "failed"
+      }
+    });
+    expect(prUrlOf((await ledger.get("inc-err"))!)).toBeUndefined();
+
+    // Also test lead spend reconciliation leaving unrelated dollar amounts untouched
+    writeFileSync(
+      join(seededRuns, "report-2026-12-23.md"),
+      "# Sedena Night Report — 2026-12-23\n\nSpend was $0.1000 against $3.00 budget.\n\n## Summary\n- ok\n"
+    );
+    await recordCost(seededRuns, { who: "investigator", itemId: "inc-main", costUsd: 0.1 });
+    await recordCost(seededRuns, { who: "reporter", itemId: "report", costUsd: 0.02 });
+
+    const populatedHtml = await renderEdictHtml(seededRuns);
+    expect(populatedHtml).toContain("src/b.ts, ts:S1");
+    expect(populatedHtml).toContain("anti-cheat empty_catch");
+    expect(populatedHtml).toContain("javascript:alert(1)");
+    expect(populatedHtml).not.toContain('href="javascript:alert(1)"');
+    expect(populatedHtml).toContain("Spend was $0.1200 against $3.00 budget.");
+
+    // Fallback HTTP routes when court is attached
+    const base = await startCourtServer(seededRuns);
+    expect((await fetch(`${base}/nonexistent-route`)).status).toBe(404);
+    expect((await fetch(`${base}/report?date=2026-12-23`)).status).toBe(200);
+
+    // Network rejection inside collectQualityMetrics falls back to verified_baseline, and default cache path caches
+    const throwingFetch = (async () => {
+      throw new Error("ECONNREFUSED");
+    }) as Fetch;
+    const offlineMetrics = await collectQualityMetrics({ fetch: throwingFetch, skipNetwork: false, now: () => 1_700_000_000_000 });
+    expect(offlineMetrics.sedena.source).toBe("verified_baseline");
+    expect(offlineMetrics.demoShop.source).toBe("verified_baseline");
+
+    const origFetch = globalThis.fetch;
+    globalThis.fetch = throwingFetch as unknown as typeof fetch;
+    try {
+      const cached1 = await collectQualityMetrics({ skipNetwork: false, now: () => 1_800_000_000_000 });
+      const cached2 = await collectQualityMetrics({ skipNetwork: false, now: () => 1_800_000_010_000 });
+      expect(cached1).toBe(cached2);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });
