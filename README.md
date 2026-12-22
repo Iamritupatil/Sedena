@@ -71,7 +71,7 @@ The anti-cheat scan rejects skipped or deleted tests, weaker assertions, empty `
 | Unique incidents | 4 (99.8% were repeats) |
 | Pull requests opened | 10 ([#7](https://github.com/Iamritupatil/Sedena/pull/7) to [#16](https://github.com/Iamritupatil/Sedena/pull/16)) |
 | Same-rule issues fixed | 6 of 6 |
-| SonarQube gate during the run | 8 passed, 2 not checked |
+| Check 4 (SonarQube) during the run | 8 passed, 2 not checked |
 | Merged from the courtroom | 8 |
 | Model cost | $1.40 of a $3.00 budget |
 | Heartbeats | 364, one a minute |
@@ -80,7 +80,7 @@ The anti-cheat scan rejects skipped or deleted tests, weaker assertions, empty `
 
 - Sedena watched [`demo-shop/`](demo-shop/), a small Express app in this repo. We planted the bugs and simulated the shoppers. The investigations and fixes were not scripted.
 - Sedena was stopped once at 12:02:34, before the first crash, and started again at 12:03:05. The shop traffic then ran for six hours without a break ([`traffic.out.log`](runs/traffic.out.log)).
-- SonarQube had not answered for [#15](https://github.com/Iamritupatil/Sedena/pull/15) and [#16](https://github.com/Iamritupatil/Sedena/pull/16) before the time limit, so Sedena refused to merge them. Their checks have passed since then, but both are still open.
+- [#15](https://github.com/Iamritupatil/Sedena/pull/15) and [#16](https://github.com/Iamritupatil/Sedena/pull/16) passed the SonarQube gate, but SonarQube had never flagged those two lines. Sedena could not confirm that an original issue was gone, so it marked check 4 "not checked" and did not merge them. Both are still open for a person to decide.
 - The 25h 53m uptime in the video includes the hours Sedena was switched off before the report was opened the next day.
 
 Every log line carries the hash of the line before it, so an edited line breaks the chain. Check it yourself:
@@ -92,6 +92,17 @@ node src/cli.ts verify-log --runs-dir runs
 The first line is the hash check. The counts under it are rebuilt from the log: 2,328 errors, 4 incidents, 10 PRs, $1.4005.
 
 Uptime reads 8h 13m. That is the 6-hour run, plus about 2 hours the next day when Sedena was open for approving PRs. Check 4 reads `not_checked` because the log does not store gate results. Each PR shows its own SonarQube check.
+
+## Sedena fixed itself
+
+The demo shop's bugs were planted. This one wasn't: `node src/cli.ts --help` crashed Sedena's own command line. We noticed it while reviewing the project, sent the crash to Sedena, and let it watch its own code.
+
+- The Investigator found the cause, and Tirion wrote a failing test and a small fix in 206 seconds.
+- We stopped Sedena while Tirion was working. After the restart it went straight back to the fix, without investigating again.
+- The first three checks passed. SonarQube's gate passed too, but it had never flagged that line, so check 4 stayed "not checked".
+- A person reviewed and merged it: [#23](https://github.com/Iamritupatil/Sedena/pull/23). It cost $0.17.
+
+The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
 
 ## Pull the plug yourself
 
@@ -157,11 +168,11 @@ To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. 
 npm test
 ```
 
-148 tests in 27 files, with about 95% line coverage. The quality gate badge at the top is live.
+149 tests in 28 files, with about 95% line coverage. The quality gate badge at the top is live.
 
 ## Limits
 
-- It has only been tested on the demo shop, not on a real production app.
+- It has been tested on the demo shop and on its own code, not on a real production app.
 - It watches one repository at a time.
 - It fixes sibling issues only when SonarQube has a rule for the bug.
 
@@ -170,7 +181,7 @@ npm test
 | Tool | Used for |
 |---|---|
 | **Tirion** | Main tool for building Sedena, and the agent that writes every fix |
-| **Omega** | Workflows, checkpoints, the Investigator agent and the report schedule |
+| **Omega** | Workflows, checkpoints, the Investigator and Reporter agents, and the report schedule |
 | **SonarQube Cloud** | Finding issues and gating every PR |
 | Google Gemini | Model behind Omega and Tirion |
 | Node.js, TypeScript, Express, Vitest | Runtime, demo shop and tests |
