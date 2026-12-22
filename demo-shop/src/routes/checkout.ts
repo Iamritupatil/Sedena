@@ -12,7 +12,7 @@ checkoutRouter.post("/checkout", (req, res) => {
   lines.forEach((line, i) => {
     if (line.qty === 0) delete lines[i];
   });
-  if (lines.length < 0) {
+  if (lines.length === 0) {
     throw new HttpError(400, "cart is empty");
   }
   let contact = email;
