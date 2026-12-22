@@ -151,15 +151,22 @@ describe("hash-chained RunLog and sedena verify-log", () => {
     // Session 1: 2m running, then stopped cleanly.
     await log.append({ event: "sedena.started", pid: 1 });
     await log.append({ event: "incident.opened", id: "inc-a", type: "TypeError", message: "boom" });
+    await log.append({ event: "workflow.started", id: "inc-a", kind: "incident", pid: 1 });
+    await log.append({ event: "step.finished", id: "inc-a", step: "investigate", pid: 1, skipped: null });
     await log.append({ event: "incident.repeat", id: "inc-a", count: 5 });
     await log.append({ event: "pr.opened", id: "inc-a", url: "https://github.com/o/shop/pull/1" });
     await log.append({ event: "item.pr_opened", id: "inc-a", attempt: 1, url: "https://github.com/o/shop/pull/1" });
+    await log.append({ event: "workflow.finished", id: "inc-a", pid: 1, status: "succeeded", state: "pr_opened" });
     await log.append({ event: "sweep.queued", id: "inc-a-sweep-1", parent: "inc-a", issue: "K1", rule: "ts:S1", file: "src/a.ts", line: 1 });
     await log.append({ event: "sweep.queued", id: "inc-a-sweep-2", parent: "inc-a", issue: "K2", rule: "ts:S1", file: "src/b.ts", line: 2 });
+    await log.append({ event: "sweep.queued", id: "inc-a-sweep-3", parent: "inc-a", issue: "K3" });
+    await log.append({ event: "rejected", id: "inc-a-sweep-3", step: "verify_1", reasons: ["anti-cheat (empty_catch): bad"] });
+    await log.append({ event: "item.left_for_you", id: "inc-a-sweep-3", attempt: 2, reasons: ["failed twice"] });
     await log.append({ event: "pr.opened", id: "inc-a-sweep-1", url: "https://github.com/o/shop/pull/2" });
     await log.append({ event: "pr.opened", id: "inc-a-sweep-2", url: "https://github.com/o/shop/pull/3" });
+    await log.append({ event: "court.gate_rechecked", id: "inc-a-sweep-2", prNumber: 3, status: "passed" });
     await log.append({ event: "cost.recorded", who: "investigator", id: "inc-a", usd: 0.25, source: "reported" });
-    await log.append({ event: "cost.recorded", who: "fixer", id: "inc-a-sweep-1", usd: 0.75, source: "reported" });
+    await log.append({ event: "cost.recorded", who: "fixer", id: "inc-a-sweep-1", usd: 0.75, source: "omega_price_table" });
     t += 120_000;
     await log.append({ event: "sedena.stopped", pid: 1 });
 
@@ -168,6 +175,7 @@ describe("hash-chained RunLog and sedena verify-log", () => {
     await log.append({ event: "sedena.started", pid: 2 });
     await log.append({ event: "court.pr_merged", id: "inc-a", prNumber: 1, url: "https://github.com/o/shop/pull/1" });
     await log.append({ event: "court.pr_merged", id: "inc-a-sweep-1", prNumber: 2, url: "https://github.com/o/shop/pull/2" });
+    await log.append({ event: "court.left_for_human", id: "inc-a-sweep-3", previousState: "left_for_you" });
     t += 180_000;
     await log.append({ event: "sedena.stopped", pid: 2 });
 
@@ -177,8 +185,12 @@ describe("hash-chained RunLog and sedena verify-log", () => {
     expect(card.totalRawErrors).toBe(5);
     expect(card.uniqueIncidents).toBe(1);
     expect(card.prsOpened).toBe(3);
-    expect(card.siblingsFound).toBe(2);
+    expect(card.check4Passed).toBe(1);
+    expect(card.siblingsFound).toBe(3);
     expect(card.siblingsFixed).toBe(2);
+    expect(card.rejections).toBe(1);
+    expect(card.antiCheatCatches).toBe(1);
+    expect(card.leftForYouCount).toBe(1);
     expect(card.totalSpendUsd).toBeCloseTo(1, 5);
   });
 });

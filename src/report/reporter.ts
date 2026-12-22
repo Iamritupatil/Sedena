@@ -264,6 +264,7 @@ export function itemsFromRunLog(entries: readonly LogEntry[]): ItemRecord[] {
     rejections: Array<{ step: string; reasons: string[]; at: string }>;
   }
   const map = new Map<string, MutableItem>();
+  const inferKind = (id: string): ItemRecord["kind"] => (id.includes("-sweep-") ? "sweep" : "incident");
   const ensure = (id: string, kind: ItemRecord["kind"], at: string): MutableItem => {
     let item = map.get(id);
     if (!item) {
@@ -278,8 +279,8 @@ export function itemsFromRunLog(entries: readonly LogEntry[]): ItemRecord[] {
   for (const e of entries) {
     const id = typeof e.id === "string" ? e.id : undefined;
     if (!id) continue;
+    const item = ensure(id, e.event === "sweep.queued" || e["kind"] === "sweep" ? "sweep" : inferKind(id), e.at);
     if (e.event === "incident.opened") {
-      const item = ensure(id, "incident", e.at);
       item.error = {
         type: String(e["type"] ?? "Error"),
         message: String(e["message"] ?? ""),
@@ -287,11 +288,9 @@ export function itemsFromRunLog(entries: readonly LogEntry[]): ItemRecord[] {
         service: "unknown"
       };
     } else if (e.event === "incident.repeat") {
-      const item = ensure(id, "incident", e.at);
       const nextCount = typeof e["count"] === "number" ? e["count"] : item.count + 1;
       item.count = Math.max(item.count, nextCount);
     } else if (e.event === "sweep.queued") {
-      const item = ensure(id, "sweep", e.at);
       if (typeof e["parent"] === "string") item.parentId = e["parent"];
       if (typeof e["issue"] === "string") item.issueKey = e["issue"];
       const file = typeof e["file"] === "string" ? e["file"] : "";
@@ -302,35 +301,26 @@ export function itemsFromRunLog(entries: readonly LogEntry[]): ItemRecord[] {
           ? { status: "found", issueKey: item.issueKey ?? "", ruleKey: rule, file, message: "", createdDaysAgo: 0 }
           : { status: "none" }
       };
-    } else if (e.event === "workflow.started") {
-      ensure(id, e["kind"] === "sweep" ? "sweep" : "incident", e.at);
     } else if (e.event === "step.finished" && typeof e.step === "string" && e.skipped == null) {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       if (!item.stepsDone.includes(e.step)) item.stepsDone.push(e.step);
     } else if (e.event === "rejected") {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       const reasons = Array.isArray(e["reasons"]) ? e["reasons"].map(String) : [];
       item.rejections.push({ step: String(e.step ?? ""), reasons, at: e.at });
     } else if (e.event === "pr.opened" || e.event === "item.pr_opened" || e.event === "pr.updated") {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       if (typeof e.url === "string") item.prUrl = e.url;
       if (item.state !== "pr_merged") item.state = "pr_opened";
     } else if (e.event === "court.pr_merged") {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       if (typeof e.url === "string") item.prUrl = e.url;
       item.state = "pr_merged";
     } else if (e.event === "item.left_for_you") {
-      ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at).state = "left_for_you";
+      item.state = "left_for_you";
     } else if (e.event === "court.left_for_human") {
-      ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at).state = "left_for_human";
+      item.state = "left_for_human";
     } else if (e.event === "workflow.finished" && typeof e["state"] === "string") {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       if (item.state !== "pr_merged" && item.state !== "left_for_human") item.state = e["state"];
     } else if (e.event === "cost.recorded" && typeof e["usd"] === "number") {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       item.costUsd = Number((item.costUsd + e["usd"]).toFixed(6));
     } else if (e.event === "court.gate_rechecked" && typeof e["status"] === "string") {
-      const item = ensure(id, id.includes("-sweep-") ? "sweep" : "incident", e.at);
       item.evidence["gate_1"] = { qualityGate: { status: e["status"], output: "" } };
     }
   }
