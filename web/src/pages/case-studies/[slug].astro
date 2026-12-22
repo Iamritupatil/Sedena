@@ -27,9 +27,10 @@ const facts = [
   { label: 'Timeline', value: 'One night' },
 ];
 
-const tools = pickTools(['nodejs', 'typescript', 'github', 'git', 'npm', 'telegram'], {
-  telegram: 'Report',
-});
+const tools = pickTools(
+  ['tirion', 'sonarqube-cloud', 'nodejs', 'typescript', 'github', 'git', 'npm', 'acta-diurna'],
+  { 'acta-diurna': 'Report & courtroom' },
+);
 ---
 
 <BaseLayout title={`${night.name} — Sedena`} description={night.intro} faqIndex="09">

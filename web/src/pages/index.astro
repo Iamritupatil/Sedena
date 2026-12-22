@@ -22,7 +22,16 @@ const description =
 const heroImage = '/images/3hKc3hNitY7Q6Gx9NZckEaK6Bk.webp';
 const pillarsImage = '/images/ElQ1xhZTsqkScBUH9Nrj7mcTPOE.webp';
 
-const marqueeLogos: IconName[] = ['github', 'nodejs', 'typescript', 'git', 'telegram', 'npm'];
+const marqueeLogos: IconName[] = [
+  'github',
+  'nodejs',
+  'typescript',
+  'git',
+  'tirion',
+  'sonarqube-cloud',
+  'acta-diurna',
+  'npm',
+];
 
 const pillars = [
   { title: 'Omega runs the night', text: 'Workflows, checkpoints and resume for every item.' },
@@ -173,7 +182,7 @@ const stats = [
         index="06"
         title="Stack"
         heading="Built around the tools you already run."
-        text="Errors come in over plain HTTP, fixes go out as pull requests. These are the only tools it needs besides the three pillars."
+        text="Errors come in over plain HTTP, Tirion writes tested fixes in isolated worktrees, SonarQube Cloud gates every PR, and Acta Diurna publishes the morning report."
       />
       <div class="full-width">
         <ToolGrid tools={tools} />

@@ -8,14 +8,16 @@ import {
   siGithub,
   siNodedotjs,
   siNpm,
-  siTelegram,
+  siSonarqubecloud,
   siTypescript,
   type SimpleIcon,
 } from 'simple-icons';
 import arrowRight from '@phosphor-icons/core/regular/arrow-right.svg?raw';
 import arrowUpRight from '@phosphor-icons/core/regular/arrow-up-right.svg?raw';
 import moon from '@phosphor-icons/core/regular/moon.svg?raw';
+import scroll from '@phosphor-icons/core/regular/scroll.svg?raw';
 import sunDim from '@phosphor-icons/core/regular/sun-dim.svg?raw';
+import terminalWindow from '@phosphor-icons/core/regular/terminal-window.svg?raw';
 
 export interface IconData {
   viewBox: string;
@@ -42,7 +44,9 @@ export const icons = {
   nodejs: fromSimpleIcon(siNodedotjs),
   typescript: fromSimpleIcon(siTypescript),
   npm: fromSimpleIcon(siNpm),
-  telegram: fromSimpleIcon(siTelegram),
+  'acta-diurna': fromPhosphor(scroll, 'Acta Diurna'),
+  tirion: fromPhosphor(terminalWindow, 'Tirion'),
+  'sonarqube-cloud': fromSimpleIcon(siSonarqubecloud),
   'arrow-right': fromPhosphor(arrowRight, 'Arrow right'),
   'arrow-up-right': fromPhosphor(arrowUpRight, 'Arrow up right'),
   moon: fromPhosphor(moon, 'Moon'),
@@ -57,7 +61,9 @@ export const brandIconNames = [
   'nodejs',
   'typescript',
   'npm',
-  'telegram',
+  'acta-diurna',
+  'tirion',
+  'sonarqube-cloud',
 ] as const satisfies readonly IconName[];
 
 /** Brand icon for a tool name as written in src/data ("Node.js", "GitHub", ...), if there is one. */
