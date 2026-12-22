@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
 # Spec 07: the whole Sedena flow in about two minutes:
-# start in FAST mode, trigger bug A in demo-shop, pull the plug mid-sweep, restart, show what resumed,
-# print status and print the morning report.
+# start in FAST mode, send the recorded bug A crash to POST /ingest, pull the plug mid-sweep, restart,
+# show what resumed, print status and print the morning report.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 DIR="${1:-$(mktemp -d "${TMPDIR:-/tmp}/sedena-judge-XXXXXX")}"
 mkdir -p "$DIR"
 WORLD_PID=""
-SHOP_PID=""
 RUN1_PID=""
 RUN2_PID=""
 
 cleanup() {
-  for p in "$SHOP_PID" "$RUN1_PID" "$RUN2_PID" "$WORLD_PID"; do
+  for p in "$RUN1_PID" "$RUN2_PID" "$WORLD_PID"; do
     if [ -n "$p" ] && kill -0 "$p" 2>/dev/null; then
       kill -9 "$p" 2>/dev/null || true
       wait "$p" 2>/dev/null || true
@@ -33,7 +32,7 @@ until [ -f "$DIR/world.json" ]; do
   sleep 0.1
 done
 
-eval "$(node -e 'const w=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); for (const [k,v] of [["OMEGA_HOME",w.omegaHome],["WATCHED_REPO_DIR",w.shopDir],["GITHUB_API_URL",w.mockUrl],["GITHUB_GIT_REMOTE",w.bare],["SONAR_HOST",w.mockUrl],["TIRION_BIN",w.tirionBin],["INGEST_PORT",w.ingestPort],["RUNS_DIR",w.runsDir],["SHOP_PORT",Number(w.ingestPort)+1]]) console.log(`export ${k}=${JSON.stringify(String(v))}`)' "$DIR/world.json")"
+eval "$(node -e 'const w=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); for (const [k,v] of [["OMEGA_HOME",w.omegaHome],["WATCHED_REPO_DIR",w.shopDir],["GITHUB_API_URL",w.mockUrl],["GITHUB_GIT_REMOTE",w.bare],["SONAR_HOST",w.mockUrl],["TIRION_BIN",w.tirionBin],["INGEST_PORT",w.ingestPort],["RUNS_DIR",w.runsDir],["SHOP_DIR",w.shopDir]]) console.log(`export ${k}=${JSON.stringify(String(v))}`)' "$DIR/world.json")"
 export GITHUB_REPO="o/shop"
 export GITHUB_TOKEN="local-demo-gh"
 export SONAR_TOKEN="local-demo-sonar"
@@ -46,25 +45,15 @@ node src/cli.ts start --runs-dir "$RUNS_DIR" >"$DIR/sedena1.out.log" 2>"$DIR/sed
 RUN1_PID=$!
 echo "judge-demo: [1/5] Sedena started in FAST=1 mode (pid $RUN1_PID, runs $RUNS_DIR)"
 
-(cd demo-shop && PORT="$SHOP_PORT" SEDENA_INGEST_URL="http://127.0.0.1:$INGEST_PORT" node src/server.ts >"$DIR/shop.out.log" 2>"$DIR/shop.err.log") &
-SHOP_PID=$!
-
+INGEST_URL="http://127.0.0.1:$INGEST_PORT/ingest"
+PAYLOAD=$(node -e 'console.log(JSON.stringify({service:"shop-api",level:"error",message:"Reduce of empty array with no initial value",stack:`TypeError: Reduce of empty array with no initial value\n    at total (${process.env.SHOP_DIR}/src/routes/cart.ts:3:17)`,url:"/cart/total",count:1}))')
 deadline=$(( $(date +%s) + 20 ))
-until curl -sf "http://127.0.0.1:$SHOP_PORT/products" >/dev/null 2>&1; do
-  if ! kill -0 "$SHOP_PID" 2>/dev/null; then echo "judge-demo: demo-shop exited early" >&2; exit 1; fi
-  if [ "$(date +%s)" -gt "$deadline" ]; then echo "judge-demo: demo-shop timeout" >&2; exit 1; fi
-  sleep 0.15
-done
-
-deadline=$(( $(date +%s) + 20 ))
-until grep -q "POST http://" "$DIR/sedena1.out.log" 2>/dev/null; do
+until curl -sf -X POST "$INGEST_URL" -H "content-type: application/json" -d "$PAYLOAD" >/dev/null 2>&1; do
   if ! kill -0 "$RUN1_PID" 2>/dev/null; then cat "$DIR/sedena1.err.log" >&2; exit 1; fi
-  if [ "$(date +%s)" -gt "$deadline" ]; then echo "judge-demo: sedena 1 timeout" >&2; exit 1; fi
+  if [ "$(date +%s)" -gt "$deadline" ]; then echo "judge-demo: ingest timeout" >&2; exit 1; fi
   sleep 0.15
 done
-
-curl -s -o /dev/null -X POST "http://127.0.0.1:$SHOP_PORT/cart/total" -H "content-type: application/json" -d '{"items":[]}'
-echo "judge-demo: [2/5] Triggered bug A on demo-shop :$SHOP_PORT -> POST /ingest"
+echo "judge-demo: [2/5] Sent recorded bug A crash to $INGEST_URL"
 
 deadline=$(( $(date +%s) + 60 ))
 while true; do

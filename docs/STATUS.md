@@ -1,6 +1,6 @@
-# Status (20 Dec 2026)
+# Status (22 Dec 2026)
 
-Nothing is committed or pushed.
+Committed and pushed on `Iamritupatil/Sedena` (`main`), with SonarQube Quality Gate passing on `main` (`Iamritupatil_Sedena`).
 
 ## What works
 
@@ -11,30 +11,24 @@ Nothing is committed or pushed.
   - **Verifier (`Censor`, `src/verify/`)**: Checks 1–3 (`failsOnBase`, `passesOnFix`, `fullSuite`), Check 4 (`qualityGateCheck`), and anti-cheat diff scan (`scanDiff`), with one retry before `left_for_you`.
   - **Sweeper (`Aedile`, `src/sweep/sweeper.ts`)**: Queues sibling SonarQube issues of the same rule, scoped to `appPath` when set.
   - **Crash-safe checkpoints & resume (`src/runner.ts`, `src/resume/analyze.ts`)**: Omega `FileWorkflowRunStore` checkpoints + `scripts/pull-the-plug.ps1` / `.sh`.
-  - **Cost meter & Reporter (`Scriba`, `src/cost/meter.ts`, `src/report/`)**: `costs.jsonl`, `NIGHT_BUDGET_USD` cap, `google:gemini-4-hydrogen` fallback pricing, `sedena report`, 07:00 scheduler, idempotent Telegram delivery (`📜 ACTA DIURNA` header + `/report` link).
-  - **The Court UI (`Spec 08`, `src/report/court.ts`)**: Live dashboard on `GET /` (polling `GET /api/status` every 5s) and Roman edict UI on `GET /report` (sealed parchment scroll, 1.5s unroll animation with `prefers-reduced-motion`, `"Hear the herald"` via `window.speechSynthesis`, `"The watch ends. Vale."` + PR links) served alongside `POST /ingest`.
-- **PowerShell 5.1 & Bash scripts (`scripts/*.ps1`, `scripts/*.sh`)**: All four `.ps1` scripts pass `[System.Management.Automation.Language.Parser]::ParseFile` on Windows PowerShell `5.1.26100.7920`.
-- **CI & Docs**: `.github/workflows/sonarqube.yml` updated to exact case-sensitive SonarCloud keys (`Iamritupatil_Sedena` and `Iamritupatil_sedena-demo-shop`); `README.md` updated with MIT license, SonarQube Cloud link, AI tools credit (Tirion, Claude, Framer), simulated-traffic/planted-bugs disclosure, and overnight metric placeholders.
+  - **Cost meter & Reporter (`Scriba`, `src/cost/meter.ts`, `src/report/`)**: `costs.jsonl` and `cost.recorded` log fallback, `NIGHT_BUDGET_USD` cap, `google:gemini-4-hydrogen` fallback pricing, `sedena report`, 07:00 scheduler, idempotent Telegram delivery (`📜 ACTA DIURNA` header + `/report` link).
+  - **The Court UI (`Spec 08`, `src/report/court.ts`) & exported demo (`web/public/demo/`)**: Live dashboard on `GET /`, Roman edict UI on `GET /report`, full-screen courtroom on `GET /court`, and static exports linked directly on the Astro site (`/demo/report.html` and `/demo/court.html`).
+- **Hash-chained log verification (`src/ledger/verify.ts`)**: `node src/cli.ts verify-log` verifies the SHA-256 chain on `runs/night-*.jsonl` and summarizes shift metrics from the ledger or directly from `night-*.jsonl` on a fresh clone.
+- **PowerShell 5.1 & Bash scripts (`scripts/*.ps1`, `scripts/*.sh`)**: All `.ps1` scripts pass PowerShell 5.1 syntax checks, `.sh` scripts are marked executable (`100755`), and `judge-demo` sends the recorded bug A payload directly to `POST /ingest` without requiring `demo-shop/node_modules`.
 
 ## Verification
 
-- `npx tsc --noEmit`: passed (`exit 0`).
-- `npm test` (outside OS sandbox): **22 test files passed, 109 tests passed, 0 failed**.
-- `npm --prefix demo-shop test` (outside OS sandbox): **2 test files passed, 8 tests passed, 0 failed**.
-- `node src/cli.ts check`: `sedena check: ok`.
-- Live `FAST=1` run (`runs/practice2`): Bug A (`inc-f1832a5497f0`, `x7`) ran end-to-end through `investigate` (`$0.002723`), `fix_1` (`$0.137119`), `verify_1` (Checks 1–3 + anti-cheat passed), and `sedena report` (`$0.1406` total).
+- `npm run typecheck` (`tsc --noEmit`): passed.
+- `npm run test:coverage`: **27 test files passed, 146+ tests passed** (>93% statements, >95% lines).
+- `npm --prefix demo-shop run test:coverage`: **10 test files passed, 16 tests passed**.
+- `npm --prefix web run check` & `npm --prefix web run build`: 0 errors, 18 static pages built.
+- GitHub Actions `SonarQube` workflow on `main` and `Iamritupatil_Sedena` Quality Gate: **OK**.
 
-## Pull requests opened
+## Completed 6-hour run & pull requests
 
-- None opened on `Iamritupatil/Sedena` yet — blocked at `pr_1` (`git push`) by `.env` token permissions.
+- **6h 3m unattended run (`runs/night-2026-12-21.jsonl`, `runs/night-2026-12-22.jsonl`)**: 42,348 requests, 2,328 raw HTTP 500s deduplicated to 4 unique incidents (99.8% dedup), 6/6 sibling sweeps fixed, 10 PRs opened (`#7`–`#16`: `#7`–`#14` merged into `main`, `#15` and `#16` open with passing checks), 0 anti-cheat rejections, 1 restart, 2,943 SHA-256 hashed log lines verified, `$1.4005` spend.
 
-## Remaining external / `.env` blockers
+## Environment notes
 
-1. **`GITHUB_TOKEN` in `.env` lacks write permissions**:
-   - Fine-grained PAT for `Iamritupatil` returns `403 Resource not accessible by personal access token` on `git push` (`contents: write`) and `POST /pulls` (`pull_requests: write`). Update `.env` with a token holding **Contents: Read and write** and **Pull requests: Read and write** on `Iamritupatil/Sedena`.
-2. **`SONAR_PROJECT_KEY` in `.env`**:
-   - Currently points to `iamritupatil_sedena-demo-shop` (unanalyzed, `404`/`0` issues; the CI workflow now targets `Iamritupatil_sedena-demo-shop` for `demo-shop/` once pushed/analyzed, while `Iamritupatil_Sedena` is already analyzed with 15 open issues under `demo-shop/src/`).
-3. **Windows OS sandbox**:
-   - Vitest `forks` pool and nested headless `tirion` require running outside Tirion's Windows sandbox (`spawn EPERM` / `Access is denied` inside it).
-4. **Telegram**:
-   - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are not configured in `.env`.
+1. **Windows OS sandbox**: Vitest `forks` pool and nested headless `tirion` require running outside Tirion's Windows sandbox (`spawn EPERM` / `Access is denied` inside it).
+2. **Telegram**: Optional (`TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` can be configured in `.env`; when unset, delivery reports as `not_checked` and reports are viewed via Acta Diurna).

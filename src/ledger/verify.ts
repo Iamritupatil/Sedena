@@ -3,7 +3,8 @@
  * and summarizes real shift metrics computed strictly from the run log and ledger.
  */
 import { readdir, readFile } from "node:fs/promises";
-import { collectReportFacts } from "../report/reporter.ts";
+import { collectReportFacts, itemsFromRunLog } from "../report/reporter.ts";
+import { readRunLog } from "../resume/analyze.ts";
 import { resolveDirEntry, resolveRootDir } from "../safety/paths.ts";
 import type { CheckResult } from "../verify/verifier.ts";
 import { computeLogEntryHash, GENESIS_HASH, Ledger, type ItemRecord } from "./ledger.ts";
@@ -152,11 +153,13 @@ function check4StatusOf(item: ItemRecord): CheckResult["status"] {
 }
 
 export async function collectScorecard(runsDir: string, budgetUsd = 3): Promise<LogScorecard> {
-  const [verification, facts, items] = await Promise.all([
+  const [verification, facts, ledgerItems, entries] = await Promise.all([
     verifyLogChain(runsDir),
     collectReportFacts(runsDir, { budgetUsd }),
-    new Ledger(runsDir).list()
+    new Ledger(runsDir).list(),
+    readRunLog(runsDir)
   ]);
+  const items = ledgerItems.length > 0 ? ledgerItems : itemsFromRunLog(entries);
 
   const incidents = items.filter((i) => i.kind === "incident");
   const uniqueIncidents = incidents.length;
@@ -173,11 +176,13 @@ export async function collectScorecard(runsDir: string, budgetUsd = 3): Promise<
     else check4NotChecked++;
   }
 
-  const prsOpened = items.filter((i) => i.state === "pr_opened" || hasOpenPr(i)).length;
+  const prsOpened = items.filter((i) => i.state === "pr_opened" || i.state === "pr_merged" || hasOpenPr(i)).length;
   const rejections = facts.caughtMyself.length;
   const antiCheatCatches = facts.caughtMyself.filter((r) => r.reasons.some((msg) => msg.includes("anti-cheat"))).length;
-  const leftForYouCount = items.filter((i) => i.state === "left_for_you").length;
-  const unfinishedCount = items.filter((i) => i.state !== "pr_opened" && i.state !== "left_for_you" && i.state !== "failed").length;
+  const leftForYouCount = items.filter((i) => i.state === "left_for_you" || i.state === "left_for_human").length;
+  const unfinishedCount = items.filter(
+    (i) => i.state !== "pr_opened" && i.state !== "pr_merged" && i.state !== "left_for_you" && i.state !== "left_for_human" && i.state !== "failed"
+  ).length;
   const totalSpendUsd = facts.cost.totalUsd;
   const costPerIncidentUsd = uniqueIncidents > 0 ? totalSpendUsd / uniqueIncidents : 0;
 

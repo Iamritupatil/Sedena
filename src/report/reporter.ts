@@ -5,7 +5,7 @@
  */
 import { mkdir, rename, writeFile } from "node:fs/promises";
 import { agent, createOmega, type ModelProvider } from "@future-agi/omega-core";
-import { recordCost, summarizeCosts, type CostSummary } from "../cost/meter.ts";
+import { recordCost, summarizeCosts, type CostActor, type CostEntry, type CostSummary } from "../cost/meter.ts";
 import { Ledger, RunLog, type ItemRecord } from "../ledger/ledger.ts";
 import { readRunLog, type LogEntry } from "../resume/analyze.ts";
 import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts";
@@ -159,10 +159,44 @@ function computeRestarts(entries: readonly LogEntry[], items: readonly ItemRecor
   return restarts;
 }
 
+function computeUptimeMs(entries: readonly LogEntry[]): number {
+  let uptimeMs = 0;
+  let sessionStart: number | null = null;
+  let lastInSession: number | null = null;
+  let hasStarts = false;
+
+  for (const e of entries) {
+    const t = Date.parse(e.at);
+    if (!Number.isFinite(t)) continue;
+    if (e.event === "sedena.started") {
+      hasStarts = true;
+      if (sessionStart !== null && lastInSession !== null) {
+        uptimeMs += Math.max(0, lastInSession - sessionStart);
+      }
+      sessionStart = t;
+      lastInSession = t;
+    } else if (e.event === "sedena.stopped") {
+      if (sessionStart !== null) {
+        uptimeMs += Math.max(0, t - sessionStart);
+        sessionStart = null;
+        lastInSession = null;
+      }
+    } else if (sessionStart !== null) {
+      lastInSession = Math.max(lastInSession ?? t, t);
+    }
+  }
+  if (sessionStart !== null && lastInSession !== null) {
+    uptimeMs += Math.max(0, lastInSession - sessionStart);
+  }
+  if (hasStarts) return uptimeMs;
+
+  const times = entries.map((e) => Date.parse(e.at)).filter((t) => Number.isFinite(t));
+  return times.length >= 2 ? Math.max(0, Math.max(...times) - Math.min(...times)) : 0;
+}
+
 function computeTimes(entries: readonly LogEntry[]): { uptimeMs: number; activeMs: number; idleMs: number; heartbeats: number } {
   const heartbeats = entries.filter((e) => e.event === "heartbeat").length;
-  const times = entries.map((e) => Date.parse(e.at)).filter((t) => Number.isFinite(t));
-  const uptimeMs = times.length >= 2 ? Math.max(0, Math.max(...times) - Math.min(...times)) : 0;
+  const uptimeMs = computeUptimeMs(entries);
 
   let activeMs = 0;
   const openStep = new Map<string, number>();
@@ -181,16 +215,132 @@ function computeTimes(entries: readonly LogEntry[]): { uptimeMs: number; activeM
   return { uptimeMs, activeMs: clampedActive, idleMs: Math.max(0, uptimeMs - clampedActive), heartbeats };
 }
 
+export function summarizeCostsFromLog(entries: readonly LogEntry[]): CostSummary {
+  const costEntries: CostEntry[] = [];
+  const byWho: Record<CostActor, number> = { investigator: 0, fixer: 0, reporter: 0 };
+  let totalUsd = 0;
+  for (const e of entries) {
+    if (e.event !== "cost.recorded" || typeof e["usd"] !== "number") continue;
+    const who = e["who"] === "investigator" || e["who"] === "fixer" || e["who"] === "reporter" ? e["who"] : "fixer";
+    const usd = e["usd"];
+    const source = e["source"] === "reported" || e["source"] === "omega_price_table" ? e["source"] : "unknown";
+    costEntries.push({
+      at: e.at,
+      who,
+      ...(typeof e.id === "string" ? { itemId: e.id } : {}),
+      usd,
+      source
+    });
+    totalUsd += usd;
+    byWho[who] += usd;
+  }
+  return {
+    totalUsd: Number(totalUsd.toFixed(6)),
+    byWho: {
+      investigator: Number(byWho.investigator.toFixed(6)),
+      fixer: Number(byWho.fixer.toFixed(6)),
+      reporter: Number(byWho.reporter.toFixed(6))
+    },
+    calls: costEntries.length,
+    entries: costEntries
+  };
+}
+
+export function itemsFromRunLog(entries: readonly LogEntry[]): ItemRecord[] {
+  interface MutableItem {
+    id: string;
+    kind: ItemRecord["kind"];
+    state: string;
+    stepsDone: string[];
+    evidence: Record<string, unknown>;
+    createdAt: string;
+    updatedAt: string;
+    count: number;
+    error?: ItemRecord["error"];
+    prUrl?: string;
+    costUsd: number;
+    parentId?: string;
+    issueKey?: string;
+    rejections: Array<{ step: string; reasons: string[]; at: string }>;
+  }
+  const map = new Map<string, MutableItem>();
+  const inferKind = (id: string): ItemRecord["kind"] => (id.includes("-sweep-") ? "sweep" : "incident");
+  const ensure = (id: string, kind: ItemRecord["kind"], at: string): MutableItem => {
+    let item = map.get(id);
+    if (!item) {
+      item = { id, kind, state: "open", stepsDone: [], evidence: {}, createdAt: at, updatedAt: at, count: 1, costUsd: 0, rejections: [] };
+      map.set(id, item);
+    } else {
+      item.updatedAt = at;
+    }
+    return item;
+  };
+
+  for (const e of entries) {
+    const id = typeof e.id === "string" ? e.id : undefined;
+    if (!id) continue;
+    const item = ensure(id, e.event === "sweep.queued" || e["kind"] === "sweep" ? "sweep" : inferKind(id), e.at);
+    if (e.event === "incident.opened") {
+      item.error = {
+        type: String(e["type"] ?? "Error"),
+        message: String(e["message"] ?? ""),
+        stack: "",
+        service: "unknown"
+      };
+    } else if (e.event === "incident.repeat") {
+      const nextCount = typeof e["count"] === "number" ? e["count"] : item.count + 1;
+      item.count = Math.max(item.count, nextCount);
+    } else if (e.event === "sweep.queued") {
+      if (typeof e["parent"] === "string") item.parentId = e["parent"];
+      if (typeof e["issue"] === "string") item.issueKey = e["issue"];
+      const file = typeof e["file"] === "string" ? e["file"] : "";
+      const rule = typeof e["rule"] === "string" ? e["rule"] : "";
+      item.evidence["investigate"] = {
+        diagnosis: { cause: "", files: file ? [file] : [], lines: [] },
+        sonar: rule
+          ? { status: "found", issueKey: item.issueKey ?? "", ruleKey: rule, file, message: "", createdDaysAgo: 0 }
+          : { status: "none" }
+      };
+    } else if (e.event === "step.finished" && typeof e.step === "string" && e.skipped == null) {
+      if (!item.stepsDone.includes(e.step)) item.stepsDone.push(e.step);
+    } else if (e.event === "rejected") {
+      const reasons = Array.isArray(e["reasons"]) ? e["reasons"].map(String) : [];
+      item.rejections.push({ step: String(e.step ?? ""), reasons, at: e.at });
+    } else if (e.event === "pr.opened" || e.event === "item.pr_opened" || e.event === "pr.updated") {
+      if (typeof e.url === "string") item.prUrl = e.url;
+      if (item.state !== "pr_merged") item.state = "pr_opened";
+    } else if (e.event === "court.pr_merged") {
+      if (typeof e.url === "string") item.prUrl = e.url;
+      item.state = "pr_merged";
+    } else if (e.event === "item.left_for_you") {
+      item.state = "left_for_you";
+    } else if (e.event === "court.left_for_human") {
+      item.state = "left_for_human";
+    } else if (e.event === "workflow.finished" && typeof e["state"] === "string") {
+      if (item.state !== "pr_merged" && item.state !== "left_for_human") item.state = e["state"];
+    } else if (e.event === "cost.recorded" && typeof e["usd"] === "number") {
+      item.costUsd = Number((item.costUsd + e["usd"]).toFixed(6));
+    } else if (e.event === "court.gate_rechecked" && typeof e["status"] === "string") {
+      item.evidence["gate_1"] = { qualityGate: { status: e["status"], output: "" } };
+    }
+  }
+  return [...map.values()];
+}
+
+const isPrResolved = (state: string) => state === "pr_opened" || state === "pr_merged";
+
 export async function collectReportFacts(
   runsDir: string,
   options: { readonly date?: string; readonly budgetUsd?: number; readonly now?: () => Date } = {}
 ): Promise<ReportFacts> {
   const now = options.now?.() ?? new Date();
   const date = options.date ?? now.toISOString().slice(0, 10);
-  const [items, entries, cost] = await Promise.all([new Ledger(runsDir).list(), readRunLog(runsDir), summarizeCosts(runsDir)]);
+  const [ledgerItems, entries, rawCost] = await Promise.all([new Ledger(runsDir).list(), readRunLog(runsDir), summarizeCosts(runsDir)]);
+  const items = ledgerItems.length > 0 ? ledgerItems : itemsFromRunLog(entries);
+  const cost = rawCost.calls > 0 ? rawCost : summarizeCostsFromLog(entries);
 
   const firesPutOut: IncidentSummary[] = items
-    .filter((i) => i.kind === "incident" && i.state === "pr_opened")
+    .filter((i) => i.kind === "incident" && isPrResolved(i.state))
     .map((i) => {
       const notice = sonarNoticeOf(i);
       return {
@@ -205,7 +355,7 @@ export async function collectReportFacts(
 
   const sweepItems = items.filter((i) => i.kind === "sweep");
   const fixedSweeps: SweepSummary[] = sweepItems
-    .filter((i) => i.state === "pr_opened")
+    .filter((i) => isPrResolved(i.state))
     .map((i) => {
       const inv = i.evidence["investigate"] as DiagnosisEvidence | undefined;
       const ruleKey = inv?.sonar.status === "found" ? inv.sonar.ruleKey : undefined;
@@ -220,7 +370,7 @@ export async function collectReportFacts(
     });
 
   const leftForYou: LeftItemSummary[] = items
-    .filter((i) => i.state !== "pr_opened")
+    .filter((i) => !isPrResolved(i.state))
     .map((i) => ({ id: i.id, kind: i.kind, state: i.state, reasons: failureReasonsOf(i) }));
 
   const caughtMyself: RejectionSummary[] = items.flatMap((i) =>

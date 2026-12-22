@@ -178,4 +178,50 @@ describe("reporter", () => {
     expect(sameDay.ran).toBe(false);
     expect(ran).toEqual(["2026-12-21"]);
   });
+
+  it("counts merged PRs in firesPutOut and siblingsFixed and excludes stopped gaps from uptime", async () => {
+    const runsDir = tmpRuns();
+    let t = Date.parse("2026-12-21T01:00:00Z");
+    const clock = () => new Date(t);
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-m",
+      kind: "incident",
+      state: "pr_merged",
+      count: 3,
+      prUrl: "https://github.com/o/shop/pull/10"
+    });
+    await ledger.create({
+      id: "inc-m-sweep-1",
+      kind: "sweep",
+      state: "pr_merged",
+      parentId: "inc-m",
+      prUrl: "https://github.com/o/shop/pull/11"
+    });
+    await ledger.create({
+      id: "inc-m-sweep-2",
+      kind: "sweep",
+      state: "pr_opened",
+      parentId: "inc-m",
+      prUrl: "https://github.com/o/shop/pull/12"
+    });
+
+    await log.append({ event: "sedena.started", pid: 1 });
+    t += 60_000;
+    await log.append({ event: "sedena.stopped", pid: 1 });
+    t += 5 * 3_600_000;
+    await log.append({ event: "sedena.started", pid: 2 });
+    t += 120_000;
+    await log.append({ event: "sedena.stopped", pid: 2 });
+
+    const rep = await generateReport(runsDir, { date: "2026-12-21", now: clock });
+    expect(rep.facts.firesPutOut).toHaveLength(1);
+    expect(rep.facts.firesPrevented.found).toBe(2);
+    expect(rep.facts.firesPrevented.fixed).toHaveLength(2);
+    expect(rep.facts.leftForYou).toHaveLength(0);
+    expect(rep.facts.needsYou.prsToApprove.map((p) => p.id)).toEqual(["inc-m-sweep-2"]);
+    expect(rep.facts.uptimeMs).toBe(180_000);
+  });
 });
