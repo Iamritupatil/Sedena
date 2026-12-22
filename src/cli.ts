@@ -37,7 +37,7 @@ import { omegaInvestigator, tirionInvestigator } from "./workflow/investigator.t
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { "runs-dir": { type: "string", default: "runs" }, date: { type: "string" } }
+  options: { "runs-dir": { type: "string", default: "runs" }, date: { type: "string" }, help: { type: "boolean" } }
 });
 const command = positionals[0];
 const runsDir = resolveRootDir(values["runs-dir"]);
@@ -208,12 +208,14 @@ async function start(): Promise<void> {
   process.once("SIGTERM", stop);
 }
 
-if (command === "start") await start();
+const usage = "usage: node src/cli.ts <start|status|report|check|verify-log> [--runs-dir runs] [--date YYYY-MM-DD] [--help]";
+if (values.help) console.log(usage);
+else if (command === "start") await start();
 else if (command === "status") await status();
 else if (command === "report") await report();
 else if (command === "check") check();
 else if (command === "verify-log") await verifyLog();
 else {
-  console.error("usage: node src/cli.ts <start|status|report|check|verify-log> [--runs-dir runs] [--date YYYY-MM-DD]");
+  console.error(usage);
   process.exitCode = 2;
 }
