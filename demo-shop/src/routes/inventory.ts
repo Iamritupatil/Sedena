@@ -16,7 +16,7 @@ inventoryRouter.post("/inventory/reserve", (req, res) => {
   for (const line of lines) {
     const product = products[line.sku];
     if (!product) {
-      new HttpError(404, `unknown sku ${line.sku}`);
+      throw new HttpError(404, `unknown sku ${line.sku}`);
     }
     if (product.stock < line.qty) {
       throw new HttpError(409, `not enough stock for ${line.sku}`);
