@@ -77,8 +77,9 @@ const stats = [
             bug is hiding, and fixes those too — ready for review by morning.
           </p>
           <div class="btn-row">
-            <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
-            <Button href="/service" label="See how it works" variant="secondary-light" />
+            <Button href={site.reportPath} label="View 6-Hour Acta Diurna Report" variant="primary-dark" />
+            <Button href={site.courtPath} label="View Courtroom" variant="secondary-light" />
+            <Button href={site.repoUrl} label="View on GitHub" variant="secondary-light" />
           </div>
           <p class="label-s">
             6-hour run complete · 42,348 requests · 2,328 500s → 4 incidents (99.8% dedup) · PRs
@@ -202,7 +203,12 @@ const stats = [
         title="Proof"
         heading="Built to be checked, not trusted."
         text="Completed 6-hour run: 42,348 requests, 2,328 raw 500s deduplicated to 4 incidents (99.8%), 2,943 verified SHA-256 hashed log lines, PRs #7–#16 (6/6 sibling sweeps, 8/10 SonarQube PR gates passing), 0 anti-cheat rejections, 1 restart, and $1.4005 spent."
-      />
+      >
+        <div class="btn-row">
+          <Button href={site.reportPath} label="View 6-Hour Acta Diurna Report" variant="primary-dark" />
+          <Button href={site.courtPath} label="View Courtroom" variant="secondary-light" />
+        </div>
+      </SectionTitle>
       <Stats heading="Measured in checks, not claims." stats={stats} />
     </div>
   </section>

@@ -8,6 +8,8 @@ export const site = {
   newIssueUrl: 'https://github.com/Iamritupatil/Sedena/issues/new',
   hackathonUrl: 'https://www.wemakedevs.org/hackathons/nightshift',
   nightShiftPath: '/night-shift',
+  reportPath: '/demo/report.html',
+  courtPath: '/demo/court.html',
 } as const;
 
 export interface NavLink {
@@ -20,6 +22,8 @@ export const mainNav: NavLink[] = [
   { label: 'About', href: '/about' },
   { label: 'Nights', href: '/case-studies' },
   { label: 'Agents', href: '/service' },
+  { label: 'Acta Diurna', href: site.reportPath },
+  { label: 'Courtroom', href: site.courtPath },
 ];
 
 /** The "Pages" column in the footer. */
@@ -29,4 +33,6 @@ export const footerPages: NavLink[] = [
   { label: 'Nights', href: '/case-studies' },
   { label: 'About', href: '/about' },
   { label: 'Night Shift', href: site.nightShiftPath },
+  { label: 'Acta Diurna Report', href: site.reportPath },
+  { label: 'Courtroom', href: site.courtPath },
 ];
