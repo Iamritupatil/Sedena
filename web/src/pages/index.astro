@@ -38,11 +38,17 @@ const watches = [
 ].map((watch, index) => ({ ...watch, number: twoDigits(index + 1) }));
 
 const stats = [
+  { value: '42,348', label: 'Requests in 6h 3m run' },
+  { value: '2,328 → 4', label: 'Raw 500s to incidents (99.8% dedup)' },
+  { value: '2,943', label: 'SHA-256 hashed lines (verified)' },
+  { value: '#7–#16', label: 'PRs · 6/6 sweeps · 8/10 gates' },
+  { value: '0', label: 'Anti-cheat rejections' },
+  { value: '$1.4005', label: 'Spend across 1 restart' },
   { value: '4', label: 'Checks on every fix' },
   { value: '6', label: 'Agents, one night' },
   { value: '0', label: 'Pushes to main' },
   { value: '$0', label: 'Cost while idle' },
-  { value: '6h+', label: 'Unattended run, planned' },
+  { value: '6h 3m', label: 'Unattended run, logged' },
   { value: '1', label: 'Retry, then it stops' },
 ];
 ---
@@ -65,7 +71,11 @@ const stats = [
             <Button href={site.repoUrl} label="View on GitHub" variant="primary-dark" />
             <Button href="/service" label="See how it works" variant="secondary-light" />
           </div>
-          <p class="label-s">In progress for Night Shift · Real numbers after our official run</p>
+          <p class="label-s">
+            6-hour run complete · 42,348 requests · 2,328 500s → 4 incidents (99.8% dedup) · PRs
+            #7–#16 (6/6 sweeps, 8/10 SonarQube gates) · 2,943 SHA-256 lines · 0 anti-cheat
+            rejections · 1 restart · $1.4005
+          </p>
         </div>
       </div>
       <LogoMarquee names={marqueeLogos} />
@@ -182,7 +192,7 @@ const stats = [
         index="07"
         title="Proof"
         heading="Built to be checked, not trusted."
-        text="Every fix carries its own evidence: a test that failed before and passes after, a green suite and a passing SonarQube gate."
+        text="Completed 6-hour run: 42,348 requests, 2,328 raw 500s deduplicated to 4 incidents (99.8%), 2,943 verified SHA-256 hashed log lines, PRs #7–#16 (6/6 sibling sweeps, 8/10 SonarQube PR gates passing), 0 anti-cheat rejections, 1 restart, and $1.4005 spent."
       />
       <Stats heading="Measured in checks, not claims." stats={stats} />
     </div>

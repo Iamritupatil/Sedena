@@ -39,7 +39,11 @@ const plan = [
   { when: 'Day 2', title: 'The core loop', text: 'One real crash becomes one pull request.' },
   { when: 'Day 3', title: 'The Verifier', text: 'Four checks and an anti-cheat scan.' },
   { when: 'Day 4', title: 'Sweep and resume', text: 'Same rule, every place, with checkpoints.' },
-  { when: 'Night', title: 'The official run', text: 'Six hours unattended, every step logged.' },
+  {
+    when: 'Night',
+    title: 'The official run',
+    text: '6h 3m unattended: 42,348 requests, 2,328 → 4 incidents (99.8% dedup), PRs #7–#16, 2,943 verified SHA-256 lines, 0 anti-cheat rejections, 1 restart, $1.4005.',
+  },
 ];
 
 const helps = [
@@ -100,11 +104,11 @@ const ways = [
             it first, and sometimes the line that broke had already been flagged by SonarQube.
           </p>
           <p class="body-m text-dark">
-            The warning was there. Nothing said it mattered. So we are building a night shift that
+            The warning was there. Nothing said it mattered. So we built a night shift that
             lets real crashes decide which warnings to fix first.
           </p>
           <p class="body-m text-dark">
-            Sedena is being built on Omega, with its code written through Tirion and every fix
+            Sedena runs on Omega, with its code written through Tirion and every fix
             checked against SonarQube. By design it opens a pull request and never merges on its
             own.
           </p>
