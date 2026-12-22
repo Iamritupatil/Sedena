@@ -93,7 +93,7 @@ describe("hash-chained RunLog and sedena verify-log", () => {
 
     const out = execFileSync(process.execPath, ["src/cli.ts", "verify-log", "--runs-dir", runsDir], { encoding: "utf8" });
     expect(out).toContain("sedena verify-log: OK (1 file(s), 7 line(s): 6 hashed, 1 legacy)");
-    expect(out).toContain("uptime:       3m 0s (active 30s, idle 2m 30s)");
+    expect(out).toContain("uptime:       2m 30s (active 30s, idle 2m 0s)");
     expect(out).toContain("heartbeats:   3 | restarts: 1");
     expect(out).toContain("errors:       10 raw -> 2 unique incident(s) (dedup 80.0%)");
     expect(out).toContain("PRs opened:   2 | Check 4: passed=1, failed=0, not_checked=2");
@@ -141,5 +141,44 @@ describe("hash-chained RunLog and sedena verify-log", () => {
     const stripCheck = await verifyLogChain(runsDir);
     expect(stripCheck.ok).toBe(false);
     expect(stripCheck.errors.some((e) => e.includes("unhashed line after hash chain started"))).toBe(true);
+  });
+
+  it("excludes stop-to-start downtime from uptime and counts totals from night-*.jsonl on a fresh clone", async () => {
+    const runsDir = tmpRuns();
+    let t = Date.parse("2026-12-21T00:00:00Z");
+    const log = new RunLog(runsDir, () => new Date(t));
+
+    // Session 1: 2m running, then stopped cleanly.
+    await log.append({ event: "sedena.started", pid: 1 });
+    await log.append({ event: "incident.opened", id: "inc-a", type: "TypeError", message: "boom" });
+    await log.append({ event: "incident.repeat", id: "inc-a", count: 5 });
+    await log.append({ event: "pr.opened", id: "inc-a", url: "https://github.com/o/shop/pull/1" });
+    await log.append({ event: "item.pr_opened", id: "inc-a", attempt: 1, url: "https://github.com/o/shop/pull/1" });
+    await log.append({ event: "sweep.queued", id: "inc-a-sweep-1", parent: "inc-a", issue: "K1", rule: "ts:S1", file: "src/a.ts", line: 1 });
+    await log.append({ event: "sweep.queued", id: "inc-a-sweep-2", parent: "inc-a", issue: "K2", rule: "ts:S1", file: "src/b.ts", line: 2 });
+    await log.append({ event: "pr.opened", id: "inc-a-sweep-1", url: "https://github.com/o/shop/pull/2" });
+    await log.append({ event: "pr.opened", id: "inc-a-sweep-2", url: "https://github.com/o/shop/pull/3" });
+    await log.append({ event: "cost.recorded", who: "investigator", id: "inc-a", usd: 0.25, source: "reported" });
+    await log.append({ event: "cost.recorded", who: "fixer", id: "inc-a-sweep-1", usd: 0.75, source: "reported" });
+    t += 120_000;
+    await log.append({ event: "sedena.stopped", pid: 1 });
+
+    // 10-hour gap while stopped must be excluded from uptime.
+    t += 10 * 3_600_000;
+    await log.append({ event: "sedena.started", pid: 2 });
+    await log.append({ event: "court.pr_merged", id: "inc-a", prNumber: 1, url: "https://github.com/o/shop/pull/1" });
+    await log.append({ event: "court.pr_merged", id: "inc-a-sweep-1", prNumber: 2, url: "https://github.com/o/shop/pull/2" });
+    t += 180_000;
+    await log.append({ event: "sedena.stopped", pid: 2 });
+
+    const card = await collectScorecard(runsDir, 3);
+    expect(card.uptimeMs).toBe(300_000);
+    expect(card.restarts).toBe(1);
+    expect(card.totalRawErrors).toBe(5);
+    expect(card.uniqueIncidents).toBe(1);
+    expect(card.prsOpened).toBe(3);
+    expect(card.siblingsFound).toBe(2);
+    expect(card.siblingsFixed).toBe(2);
+    expect(card.totalSpendUsd).toBeCloseTo(1, 5);
   });
 });

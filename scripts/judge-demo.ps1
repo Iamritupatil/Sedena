@@ -1,6 +1,6 @@
 # Spec 07: the whole Sedena flow in about two minutes:
-# start in FAST mode, trigger bug A in demo-shop, pull the plug mid-sweep, restart, show what resumed,
-# print status and print the morning report.
+# start in FAST mode, send the recorded bug A crash to POST /ingest, pull the plug mid-sweep, restart,
+# show what resumed, print status and print the morning report.
 #
 #   powershell -File scripts/judge-demo.ps1 [-Dir <temp-dir>]
 param(
@@ -17,7 +17,6 @@ New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 
 $worldJson = Join-Path $Dir "world.json"
 $world = $null
-$shop = $null
 $run1 = $null
 $run2 = $null
 
@@ -42,9 +41,6 @@ try {
   }
   $w = Get-Content $worldJson -Raw | ConvertFrom-Json
 
-  $shopPort = [int]$w.ingestPort + 1
-  $shopDir = (Resolve-Path "demo-shop").Path
-
   $env:OMEGA_HOME = $w.omegaHome
   $env:WATCHED_REPO_DIR = $w.shopDir
   $env:GITHUB_REPO = "o/shop"
@@ -66,35 +62,28 @@ try {
     -RedirectStandardOutput (Join-Path $Dir "sedena1.out.log") -RedirectStandardError (Join-Path $Dir "sedena1.err.log")
   Write-Host "judge-demo: [1/5] Sedena started in FAST=1 mode (pid $($run1.Id), runs $runs)"
 
-  $env:PORT = "$shopPort"
-  $env:SEDENA_INGEST_URL = "http://127.0.0.1:$($w.ingestPort)"
-  $shop = Start-Process -FilePath $node -WorkingDirectory $shopDir -PassThru -NoNewWindow `
-    -ArgumentList "src/server.ts" `
-    -RedirectStandardOutput (Join-Path $Dir "shop.out.log") -RedirectStandardError (Join-Path $Dir "shop.err.log")
-
+  $ingestUrl = "http://127.0.0.1:$($w.ingestPort)/ingest"
+  $posted = $false
   $deadline = (Get-Date).AddSeconds(20)
-  while ($true) {
-    if ($shop.HasExited) { throw "judge-demo: demo-shop exited early" }
+  while (-not $posted) {
+    if ($run1.HasExited) { throw "judge-demo: sedena 1 exited early: $(Get-Content "$Dir\sedena1.err.log" -Raw -ErrorAction SilentlyContinue)" }
     try {
-      Invoke-RestMethod -Uri "http://127.0.0.1:$shopPort/products" -Method Get | Out-Null
-      break
+      $payload = @{
+        service = "shop-api"
+        level = "error"
+        message = "Reduce of empty array with no initial value"
+        stack = "TypeError: Reduce of empty array with no initial value`n    at total ($($w.shopDir)\src\routes\cart.ts:3:17)"
+        url = "/cart/total"
+        count = 1
+      } | ConvertTo-Json -Compress
+      Invoke-RestMethod -Uri $ingestUrl -Method Post -ContentType "application/json" -Body $payload | Out-Null
+      $posted = $true
     } catch {
-      if ((Get-Date) -gt $deadline) { throw "judge-demo: demo-shop did not listen on :$shopPort" }
+      if ((Get-Date) -gt $deadline) { throw "judge-demo: ingest never listened on $ingestUrl" }
       Start-Sleep -Milliseconds 150
     }
   }
-
-  # Wait for Sedena's ingest server to listen before triggering the crash.
-  $deadline = (Get-Date).AddSeconds(20)
-  $sedenaOut = Join-Path $Dir "sedena1.out.log"
-  while (-not ((Test-Path $sedenaOut) -and (Select-String -Path $sedenaOut -Pattern "POST http://" -Quiet))) {
-    if ($run1.HasExited) { throw "judge-demo: sedena 1 exited early: $(Get-Content "$Dir\sedena1.err.log" -Raw -ErrorAction SilentlyContinue)" }
-    if ((Get-Date) -gt $deadline) { throw "judge-demo: sedena 1 never started listening" }
-    Start-Sleep -Milliseconds 150
-  }
-
-  curl.exe -s -o NUL -X POST "http://127.0.0.1:$shopPort/cart/total" -H "content-type: application/json" --data-raw '{\"items\":[]}'
-  Write-Host "judge-demo: [2/5] Triggered bug A on demo-shop :$shopPort -> POST /ingest"
+  Write-Host "judge-demo: [2/5] Sent recorded bug A crash to $ingestUrl"
 
   $deadline = (Get-Date).AddSeconds(60)
   while ($true) {
@@ -132,7 +121,6 @@ try {
   & $node src/cli.ts report --runs-dir "$runs"
 }
 finally {
-  Stop-IfRunning $shop
   Stop-IfRunning $run1
   Stop-IfRunning $run2
   Stop-IfRunning $world

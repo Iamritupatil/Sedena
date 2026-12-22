@@ -1004,7 +1004,12 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
   const totalRawErrors = incidentItems.reduce((sum, i) => sum + i.count, 0);
   const uniqueIncidents = incidentItems.length;
   const dedupPct = totalRawErrors > 0 ? Number((((totalRawErrors - uniqueIncidents) / totalRawErrors) * 100).toFixed(1)) : 0;
-  const prsOpened = mapped.filter((i) => i.state === "pr_opened" || (i.state !== "left_for_you" && i.state !== "failed" && i.prUrl !== undefined)).length;
+  const prsOpened = mapped.filter(
+    (i) =>
+      i.state === "pr_opened" ||
+      i.state === "pr_merged" ||
+      (i.state !== "left_for_you" && i.state !== "left_for_human" && i.state !== "failed" && i.prUrl !== undefined)
+  ).length;
   const check4Passed = mapped.filter((i) => i.checks.qualityGate === "passed").length;
   const check4Failed = mapped.filter((i) => i.checks.qualityGate === "failed").length;
   const check4NotChecked = mapped.length - check4Passed - check4Failed;
