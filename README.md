@@ -80,7 +80,7 @@ The anti-cheat scan rejects skipped or deleted tests, weaker assertions, empty `
 
 - Sedena watched [`demo-shop/`](demo-shop/), a small Express app in this repo. We planted the bugs and simulated the shoppers. The investigations and fixes were not scripted.
 - Sedena was stopped once at 12:02:34, before the first crash, and started again at 12:03:05. The shop traffic then ran for six hours without a break ([`traffic.out.log`](runs/traffic.out.log)).
-- SonarQube had not answered for [#15](https://github.com/Iamritupatil/Sedena/pull/15) and [#16](https://github.com/Iamritupatil/Sedena/pull/16) before the time limit, so Sedena refused to merge them.
+- SonarQube had not answered for [#15](https://github.com/Iamritupatil/Sedena/pull/15) and [#16](https://github.com/Iamritupatil/Sedena/pull/16) before the time limit, so Sedena refused to merge them. Their checks have passed since then, but both are still open.
 - The 25h 53m uptime in the video includes the hours Sedena was switched off before the report was opened the next day.
 
 Every log line carries the hash of the line before it, so an edited line breaks the chain. Check it yourself:
@@ -89,7 +89,9 @@ Every log line carries the hash of the line before it, so an edited line breaks 
 node src/cli.ts verify-log --runs-dir runs
 ```
 
-The first line of the output is the hash check. The counters under it read 0 on a fresh clone, because they come from a private ledger that is not in the repo.
+The first line is the hash check. The counts under it are rebuilt from the log: 2,328 errors, 4 incidents, 10 PRs, $1.4005.
+
+Uptime reads 8h 13m. That is the 6-hour run, plus about 2 hours the next day when Sedena was open for approving PRs. Check 4 reads `not_checked` because the log does not store gate results. Each PR shows its own SonarQube check.
 
 ## Pull the plug yourself
 
@@ -155,7 +157,7 @@ To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. 
 npm test
 ```
 
-146 tests in 27 files, with 94.8% line coverage. The quality gate badge at the top is live.
+148 tests in 27 files, with about 95% line coverage. The quality gate badge at the top is live.
 
 ## Limits
 
