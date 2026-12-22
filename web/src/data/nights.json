@@ -132,17 +132,17 @@
     "metric": "Not checked",
     "agent": "Verifier",
     "problem": "An empty catch block in the payment webhook hid a JSON error and crashed 444 times.",
-    "system": "Tirion's fix passed the first three checks, but SonarQube timed out so check 4 stayed not checked.",
+    "system": "PR #15 passed the SonarQube quality gate, but SonarQube had never flagged that line so check 4 stayed not checked and PR #15 stayed open.",
     "resultValue": "PR #15",
-    "resultLabel": "Check 4 not checked, not merged",
-    "headline": "Three checks passed; check 4 didn’t answer in time.",
-    "intro": "The shop's own payment webhook had an empty catch block that hid a JSON error, and it crashed 444 times. Tirion's fix passed the first three checks, but SonarQube had not answered before the time limit, so Sedena marked check 4 \"not checked\" and refused to merge PR #15.",
+    "resultLabel": "Check 4 not checked, open for a person",
+    "headline": "Passed the gate, yet left open for a person.",
+    "intro": "The shop's own payment webhook had an empty catch block that hid a JSON error, and it crashed 444 times. PR #15 passed checks 1 to 3 and the SonarQube quality gate, but SonarQube had never flagged that line, so there was no original issue to confirm as gone. Sedena marked check 4 \"not checked\", did not merge the PR, and left it open for a person to decide.",
     "cover": "/images/mFtVAdoBbjxshyPT9MFVpzn623A.webp",
     "before": "/images/5DsyC1nbEGBl5NGlHkxYfPBp4.webp",
     "after": "/images/43U2DqAOohzQ7c3ZHJ9nxA7RM4g.webp",
-    "problemTitle": "444 crashes, and an unfinished gate check.",
+    "problemTitle": "444 crashes, and no prior SonarQube issue to confirm.",
     "problemContext": "An empty catch block in the shop's payment webhook swallowed a JSON error and caused 444 crashes.",
-    "problemDetail": "No fix was rejected or retried in this run, and Tirion's fix passed checks 1 to 3, but SonarQube did not answer before the time limit.",
+    "problemDetail": "No fix was rejected or retried in this run. PR #15 passed checks 1 to 3 and the SonarQube quality gate, but SonarQube had never flagged that line, so there was no original issue to confirm as gone.",
     "numbers": [
       ["Crashes", "444"],
       ["Checks 1–3", "Passed"],
@@ -153,18 +153,18 @@
       ["Fails before", "New test failed on the old webhook.", "Verifier"],
       ["Passes after", "Same test passed on Tirion's fix.", "Verifier"],
       ["Suite green", "Full test suite passed.", "Verifier"],
-      ["Time limit", "SonarQube did not answer; marked not checked.", "Verifier"]
+      ["No prior issue", "PR #15 passed the quality gate, but had no original issue to confirm as gone; marked not checked.", "Verifier"]
     ],
     "shift": [
-      ["Assuming a gate passed", "Marked check 4 \"not checked\""],
-      ["Merging without SonarQube", "Refused to merge PR #15"],
-      ["Retrying on every timeout", "0 fixes rejected or retried in this run"]
+      ["Assuming a gate passed", "Marked check 4 \"not checked\" with no prior issue"],
+      ["Merging without full proof", "Did not merge PR #15; left open for a person"],
+      ["Hiding unverified fixes", "0 fixes rejected or retried in this run"]
     ],
-    "resultTitle": "Checks 1–3 passed; check 4 marked not checked on PR #15.",
+    "resultTitle": "Checks 1–3 and the gate passed; check 4 marked not checked, PR #15 left open.",
     "results": [
       ["444", "Webhook crashes"],
       ["0", "Rejections or retries in this run"],
-      ["PR #15", "Check 4 not checked, refused merge"]
+      ["PR #15", "Check 4 not checked, open for a person"]
     ]
   },
   {
