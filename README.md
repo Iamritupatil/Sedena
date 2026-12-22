@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="SEDENA%20(1).svg" alt="Sedena: fixes tonight's bug, then every place with the same bug" width="100%" />
+<img src="SEDENA 1.svg" alt="Sedena: fixes tonight's bug, then every place with the same bug" width="100%" />
 
 # Sedena
 
