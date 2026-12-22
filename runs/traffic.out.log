@@ -1,0 +1,3479 @@
+[traffic +00:00:00] playing 3 shoppers against http://localhost:3000 for 06:00:00
+[traffic +00:00:00] schedule: bug A at +00:30:00, bug B at +02:00:00, bug C at +03:30:00, bug D at +05:00:00
+[traffic +00:01:00] shopper requests: reserve 201: 29, cart 200: 18, order 200: 27, refund 200: 25, browse 200: 22
+[traffic +00:02:00] shopper requests: reserve 201: 58, cart 200: 46, order 200: 49, refund 200: 49, browse 200: 40
+[traffic +00:03:00] shopper requests: reserve 201: 80, cart 200: 68, order 200: 81, refund 200: 70, browse 200: 62
+[traffic +00:04:00] shopper requests: reserve 201: 99, cart 200: 94, order 200: 113, refund 200: 87, browse 200: 83
+[traffic +00:05:00] shopper requests: reserve 201: 121, cart 200: 120, order 200: 140, refund 200: 115, browse 200: 103
+[traffic +00:06:00] shopper requests: reserve 201: 143, cart 200: 142, order 200: 167, refund 200: 140, browse 200: 124
+[traffic +00:07:00] shopper requests: reserve 201: 171, cart 200: 157, order 200: 187, refund 200: 161, browse 200: 155
+[traffic +00:08:00] shopper requests: reserve 201: 190, cart 200: 187, order 200: 210, refund 200: 182, browse 200: 173
+[traffic +00:09:00] shopper requests: reserve 201: 207, cart 200: 202, order 200: 237, refund 200: 210, browse 200: 197
+[traffic +00:10:00] shopper requests: reserve 201: 225, cart 200: 225, order 200: 264, refund 200: 226, browse 200: 226
+[traffic +00:11:00] shopper requests: reserve 201: 250, cart 200: 252, order 200: 281, refund 200: 247, browse 200: 253
+[traffic +00:12:00] shopper requests: reserve 201: 266, cart 200: 275, order 200: 306, refund 200: 273, browse 200: 277
+[traffic +00:13:00] shopper requests: reserve 201: 294, cart 200: 294, order 200: 325, refund 200: 294, browse 200: 305
+[traffic +00:14:00] shopper requests: reserve 201: 313, cart 200: 319, order 200: 352, refund 200: 313, browse 200: 334
+[traffic +00:15:00] shopper requests: reserve 201: 339, cart 200: 347, order 200: 377, refund 200: 338, browse 200: 356
+[traffic +00:16:00] shopper requests: reserve 201: 369, cart 200: 381, order 200: 397, refund 200: 357, browse 200: 368
+[traffic +00:17:00] shopper requests: reserve 201: 396, cart 200: 406, order 200: 424, refund 200: 374, browse 200: 388
+[traffic +00:18:00] shopper requests: reserve 201: 423, cart 200: 428, order 200: 441, refund 200: 396, browse 200: 415
+[traffic +00:19:00] shopper requests: reserve 201: 448, cart 200: 450, order 200: 469, refund 200: 415, browse 200: 434
+[traffic +00:20:00] shopper requests: reserve 201: 473, cart 200: 475, order 200: 494, refund 200: 438, browse 200: 460
+[traffic +00:21:00] shopper requests: reserve 201: 496, cart 200: 500, order 200: 522, refund 200: 468, browse 200: 479
+[traffic +00:22:00] shopper requests: reserve 201: 517, cart 200: 528, order 200: 544, refund 200: 495, browse 200: 495
+[traffic +00:23:00] shopper requests: reserve 201: 546, cart 200: 550, order 200: 566, refund 200: 513, browse 200: 517
+[traffic +00:24:00] shopper requests: reserve 201: 569, cart 200: 574, order 200: 587, refund 200: 541, browse 200: 537
+[traffic +00:25:00] shopper requests: reserve 201: 594, cart 200: 591, order 200: 609, refund 200: 579, browse 200: 553
+[traffic +00:26:00] shopper requests: reserve 201: 624, cart 200: 615, order 200: 635, refund 200: 599, browse 200: 569
+[traffic +00:27:00] shopper requests: reserve 201: 647, cart 200: 634, order 200: 657, refund 200: 627, browse 200: 588
+[traffic +00:28:00] shopper requests: reserve 201: 676, cart 200: 656, order 200: 681, refund 200: 654, browse 200: 605
+[traffic +00:29:00] shopper requests: reserve 201: 692, cart 200: 678, order 200: 712, refund 200: 681, browse 200: 630
+[traffic +00:30:00] bug A starts: POST /cart/total with an empty cart
+[traffic +00:30:00] bug A trigger answered 500
+[traffic +00:30:00] shopper requests: reserve 201: 713, cart 200: 694, order 200: 740, refund 200: 706, browse 200: 657
+[traffic +00:30:00] bug A triggers: 500: 1
+[traffic +00:30:18] bug A trigger answered 500
+[traffic +00:30:34] bug A trigger answered 500
+[traffic +00:30:53] bug A trigger answered 500
+[traffic +00:31:00] shopper requests: reserve 201: 737, cart 200: 716, order 200: 761, refund 200: 724, browse 200: 687
+[traffic +00:31:00] bug A triggers: 500: 4
+[traffic +00:31:17] bug A trigger answered 500
+[traffic +00:31:39] bug A trigger answered 500
+[traffic +00:31:57] bug A trigger answered 500
+[traffic +00:32:00] shopper requests: reserve 201: 760, cart 200: 742, order 200: 787, refund 200: 755, browse 200: 697
+[traffic +00:32:00] bug A triggers: 500: 7
+[traffic +00:32:15] bug A trigger answered 500
+[traffic +00:32:31] bug A trigger answered 500
+[traffic +00:32:49] bug A trigger answered 500
+[traffic +00:33:00] shopper requests: reserve 201: 800, cart 200: 770, order 200: 809, refund 200: 779, browse 200: 715
+[traffic +00:33:00] bug A triggers: 500: 10
+[traffic +00:33:06] bug A trigger answered 500
+[traffic +00:33:29] bug A trigger answered 500
+[traffic +00:33:47] bug A trigger answered 500
+[traffic +00:34:00] shopper requests: reserve 201: 832, cart 200: 791, order 200: 839, refund 200: 798, browse 200: 731
+[traffic +00:34:00] bug A triggers: 500: 13
+[traffic +00:34:07] bug A trigger answered 500
+[traffic +00:34:26] bug A trigger answered 500
+[traffic +00:34:42] bug A trigger answered 500
+[traffic +00:34:59] bug A trigger answered 500
+[traffic +00:35:00] shopper requests: reserve 201: 855, cart 200: 815, order 200: 862, refund 200: 822, browse 200: 758
+[traffic +00:35:00] bug A triggers: 500: 17
+[traffic +00:35:19] bug A trigger answered 500
+[traffic +00:35:36] bug A trigger answered 500
+[traffic +00:35:53] bug A trigger answered 500
+[traffic +00:36:00] shopper requests: reserve 201: 879, cart 200: 838, order 200: 886, refund 200: 842, browse 200: 786
+[traffic +00:36:00] bug A triggers: 500: 20
+[traffic +00:36:12] bug A trigger answered 500
+[traffic +00:36:35] bug A trigger answered 500
+[traffic +00:36:52] bug A trigger answered 500
+[traffic +00:37:00] shopper requests: reserve 201: 900, cart 200: 851, order 200: 910, refund 200: 868, browse 200: 816
+[traffic +00:37:00] bug A triggers: 500: 23
+[traffic +00:37:11] bug A trigger answered 500
+[traffic +00:37:32] bug A trigger answered 500
+[traffic +00:37:47] bug A trigger answered 500
+[traffic +00:38:00] shopper requests: reserve 201: 922, cart 200: 873, order 200: 937, refund 200: 890, browse 200: 838
+[traffic +00:38:00] bug A triggers: 500: 26
+[traffic +00:38:05] bug A trigger answered 500
+[traffic +00:38:24] bug A trigger answered 500
+[traffic +00:38:41] bug A trigger answered 500
+[traffic +00:39:00] shopper requests: reserve 201: 943, cart 200: 899, order 200: 960, refund 200: 918, browse 200: 863
+[traffic +00:39:00] bug A triggers: 500: 29
+[traffic +00:39:01] bug A trigger answered 500
+[traffic +00:39:24] bug A trigger answered 500
+[traffic +00:39:40] bug A trigger answered 500
+[traffic +00:39:57] bug A trigger answered 500
+[traffic +00:40:00] shopper requests: reserve 201: 972, cart 200: 924, order 200: 980, refund 200: 941, browse 200: 883
+[traffic +00:40:00] bug A triggers: 500: 33
+[traffic +00:40:12] bug A trigger answered 500
+[traffic +00:40:32] bug A trigger answered 500
+[traffic +00:40:54] bug A trigger answered 500
+[traffic +00:41:00] shopper requests: reserve 201: 993, cart 200: 955, order 200: 1010, refund 200: 960, browse 200: 899
+[traffic +00:41:00] bug A triggers: 500: 36
+[traffic +00:41:15] bug A trigger answered 500
+[traffic +00:41:35] bug A trigger answered 500
+[traffic +00:41:56] bug A trigger answered 500
+[traffic +00:42:00] shopper requests: reserve 201: 1019, cart 200: 977, order 200: 1029, refund 200: 985, browse 200: 918
+[traffic +00:42:00] bug A triggers: 500: 39
+[traffic +00:42:19] bug A trigger answered 500
+[traffic +00:42:40] bug A trigger answered 500
+[traffic +00:42:57] bug A trigger answered 500
+[traffic +00:43:00] shopper requests: reserve 201: 1041, cart 200: 1000, order 200: 1055, refund 200: 1005, browse 200: 941
+[traffic +00:43:00] bug A triggers: 500: 42
+[traffic +00:43:17] bug A trigger answered 500
+[traffic +00:43:34] bug A trigger answered 500
+[traffic +00:43:56] bug A trigger answered 500
+[traffic +00:44:00] shopper requests: reserve 201: 1058, cart 200: 1031, order 200: 1077, refund 200: 1023, browse 200: 969
+[traffic +00:44:00] bug A triggers: 500: 45
+[traffic +00:44:12] bug A trigger answered 500
+[traffic +00:44:34] bug A trigger answered 500
+[traffic +00:44:56] bug A trigger answered 500
+[traffic +00:45:00] shopper requests: reserve 201: 1077, cart 200: 1044, order 200: 1108, refund 200: 1051, browse 200: 999
+[traffic +00:45:00] bug A triggers: 500: 48
+[traffic +00:45:14] bug A trigger answered 500
+[traffic +00:45:37] bug A trigger answered 500
+[traffic +00:45:52] bug A trigger answered 500
+[traffic +00:46:00] shopper requests: reserve 201: 1106, cart 200: 1067, order 200: 1137, refund 200: 1068, browse 200: 1021
+[traffic +00:46:00] bug A triggers: 500: 51
+[traffic +00:46:15] bug A trigger answered 500
+[traffic +00:46:38] bug A trigger answered 500
+[traffic +00:46:56] bug A trigger answered 500
+[traffic +00:47:00] shopper requests: reserve 201: 1138, cart 200: 1089, order 200: 1165, refund 200: 1086, browse 200: 1043
+[traffic +00:47:00] bug A triggers: 500: 54
+[traffic +00:47:11] bug A trigger answered 500
+[traffic +00:47:35] bug A trigger answered 500
+[traffic +00:47:52] bug A trigger answered 500
+[traffic +00:48:00] shopper requests: reserve 201: 1156, cart 200: 1118, order 200: 1189, refund 200: 1113, browse 200: 1065
+[traffic +00:48:00] bug A triggers: 500: 57
+[traffic +00:48:07] bug A trigger answered 500
+[traffic +00:48:26] bug A trigger answered 500
+[traffic +00:48:44] bug A trigger answered 500
+[traffic +00:49:00] shopper requests: reserve 201: 1177, cart 200: 1143, order 200: 1214, refund 200: 1148, browse 200: 1081
+[traffic +00:49:00] bug A triggers: 500: 60
+[traffic +00:49:07] bug A trigger answered 500
+[traffic +00:49:26] bug A trigger answered 500
+[traffic +00:49:49] bug A trigger answered 500
+[traffic +00:50:00] shopper requests: reserve 201: 1202, cart 200: 1162, order 200: 1238, refund 200: 1171, browse 200: 1103
+[traffic +00:50:00] bug A triggers: 500: 63
+[traffic +00:50:12] bug A trigger answered 500
+[traffic +00:50:35] bug A trigger answered 500
+[traffic +00:50:54] bug A trigger answered 500
+[traffic +00:51:00] shopper requests: reserve 201: 1232, cart 200: 1188, order 200: 1255, refund 200: 1192, browse 200: 1122
+[traffic +00:51:00] bug A triggers: 500: 66
+[traffic +00:51:19] bug A trigger answered 500
+[traffic +00:51:40] bug A trigger answered 500
+[traffic +00:51:58] bug A trigger answered 500
+[traffic +00:52:00] shopper requests: reserve 201: 1260, cart 200: 1210, order 200: 1277, refund 200: 1215, browse 200: 1147
+[traffic +00:52:00] bug A triggers: 500: 69
+[traffic +00:52:22] bug A trigger answered 500
+[traffic +00:52:40] bug A trigger answered 500
+[traffic +00:52:55] bug A trigger answered 500
+[traffic +00:53:00] shopper requests: reserve 201: 1283, cart 200: 1234, order 200: 1306, refund 200: 1236, browse 200: 1168
+[traffic +00:53:00] bug A triggers: 500: 72
+[traffic +00:53:12] bug A trigger answered 500
+[traffic +00:53:28] bug A trigger answered 500
+[traffic +00:53:44] bug A trigger answered 500
+[traffic +00:54:00] shopper requests: reserve 201: 1307, cart 200: 1262, order 200: 1331, refund 200: 1258, browse 200: 1186
+[traffic +00:54:00] bug A triggers: 500: 75
+[traffic +00:54:08] bug A trigger answered 500
+[traffic +00:54:31] bug A trigger answered 500
+[traffic +00:54:56] bug A trigger answered 500
+[traffic +00:55:00] shopper requests: reserve 201: 1325, cart 200: 1281, order 200: 1354, refund 200: 1289, browse 200: 1209
+[traffic +00:55:00] bug A triggers: 500: 78
+[traffic +00:55:12] bug A trigger answered 500
+[traffic +00:55:31] bug A trigger answered 500
+[traffic +00:55:50] bug A trigger answered 500
+[traffic +00:56:00] shopper requests: reserve 201: 1349, cart 200: 1301, order 200: 1387, refund 200: 1314, browse 200: 1227
+[traffic +00:56:00] bug A triggers: 500: 81
+[traffic +00:56:08] bug A trigger answered 500
+[traffic +00:56:23] bug A trigger answered 500
+[traffic +00:56:46] bug A trigger answered 500
+[traffic +00:57:00] shopper requests: reserve 201: 1377, cart 200: 1330, order 200: 1406, refund 200: 1338, browse 200: 1246
+[traffic +00:57:00] bug A triggers: 500: 84
+[traffic +00:57:08] bug A trigger answered 500
+[traffic +00:57:31] bug A trigger answered 500
+[traffic +00:57:50] bug A trigger answered 500
+[traffic +00:58:00] shopper requests: reserve 201: 1391, cart 200: 1362, order 200: 1432, refund 200: 1358, browse 200: 1270
+[traffic +00:58:00] bug A triggers: 500: 87
+[traffic +00:58:12] bug A trigger answered 500
+[traffic +00:58:31] bug A trigger answered 500
+[traffic +00:58:55] bug A trigger answered 500
+[traffic +00:59:00] shopper requests: reserve 201: 1412, cart 200: 1387, order 200: 1457, refund 200: 1383, browse 200: 1295
+[traffic +00:59:00] bug A triggers: 500: 90
+[traffic +00:59:18] bug A trigger answered 500
+[traffic +00:59:36] bug A trigger answered 500
+[traffic +00:59:53] bug A trigger answered 500
+[traffic +01:00:00] shopper requests: reserve 201: 1443, cart 200: 1408, order 200: 1482, refund 200: 1405, browse 200: 1318
+[traffic +01:00:00] bug A triggers: 500: 93
+[traffic +01:00:15] bug A trigger answered 500
+[traffic +01:00:39] bug A trigger answered 500
+[traffic +01:00:55] bug A trigger answered 500
+[traffic +01:01:00] shopper requests: reserve 201: 1466, cart 200: 1435, order 200: 1505, refund 200: 1428, browse 200: 1338
+[traffic +01:01:00] bug A triggers: 500: 96
+[traffic +01:01:13] bug A trigger answered 500
+[traffic +01:01:28] bug A trigger answered 500
+[traffic +01:01:45] bug A trigger answered 500
+[traffic +01:02:00] shopper requests: reserve 201: 1499, cart 200: 1459, order 200: 1529, refund 200: 1454, browse 200: 1356
+[traffic +01:02:00] bug A triggers: 500: 99
+[traffic +01:02:08] bug A trigger answered 500
+[traffic +01:02:30] bug A trigger answered 500
+[traffic +01:02:53] bug A trigger answered 500
+[traffic +01:03:00] shopper requests: reserve 201: 1525, cart 200: 1476, order 200: 1558, refund 200: 1473, browse 200: 1378
+[traffic +01:03:00] bug A triggers: 500: 102
+[traffic +01:03:09] bug A trigger answered 500
+[traffic +01:03:24] bug A trigger answered 500
+[traffic +01:03:47] bug A trigger answered 500
+[traffic +01:04:00] shopper requests: reserve 201: 1553, cart 200: 1499, order 200: 1580, refund 200: 1493, browse 200: 1400
+[traffic +01:04:00] bug A triggers: 500: 105
+[traffic +01:04:05] bug A trigger answered 500
+[traffic +01:04:26] bug A trigger answered 500
+[traffic +01:04:48] bug A trigger answered 500
+[traffic +01:05:00] shopper requests: reserve 201: 1576, cart 200: 1527, order 200: 1598, refund 200: 1522, browse 200: 1419
+[traffic +01:05:00] bug A triggers: 500: 108
+[traffic +01:05:09] bug A trigger answered 500
+[traffic +01:05:26] bug A trigger answered 500
+[traffic +01:05:46] bug A trigger answered 500
+[traffic +01:06:00] shopper requests: reserve 201: 1604, cart 200: 1551, order 200: 1619, refund 200: 1540, browse 200: 1439
+[traffic +01:06:00] bug A triggers: 500: 111
+[traffic +01:06:03] bug A trigger answered 500
+[traffic +01:06:22] bug A trigger answered 500
+[traffic +01:06:41] bug A trigger answered 500
+[traffic +01:07:00] shopper requests: reserve 201: 1625, cart 200: 1572, order 200: 1644, refund 200: 1574, browse 200: 1462
+[traffic +01:07:00] bug A triggers: 500: 114
+[traffic +01:07:04] bug A trigger answered 500
+[traffic +01:07:23] bug A trigger answered 500
+[traffic +01:07:42] bug A trigger answered 500
+[traffic +01:08:00] bug A trigger answered 500
+[traffic +01:08:00] shopper requests: reserve 201: 1651, cart 200: 1597, order 200: 1667, refund 200: 1591, browse 200: 1487
+[traffic +01:08:00] bug A triggers: 500: 118
+[traffic +01:08:24] bug A trigger answered 500
+[traffic +01:08:48] bug A trigger answered 500
+[traffic +01:09:00] shopper requests: reserve 201: 1674, cart 200: 1621, order 200: 1691, refund 200: 1615, browse 200: 1512
+[traffic +01:09:00] bug A triggers: 500: 120
+[traffic +01:09:11] bug A trigger answered 500
+[traffic +01:09:30] bug A trigger answered 500
+[traffic +01:09:51] bug A trigger answered 500
+[traffic +01:10:00] shopper requests: reserve 201: 1696, cart 200: 1649, order 200: 1708, refund 200: 1643, browse 200: 1536
+[traffic +01:10:00] bug A triggers: 500: 123
+[traffic +01:10:11] bug A trigger answered 500
+[traffic +01:10:28] bug A trigger answered 500
+[traffic +01:10:47] bug A trigger answered 500
+[traffic +01:11:00] shopper requests: reserve 201: 1717, cart 200: 1672, order 200: 1747, refund 200: 1662, browse 200: 1555
+[traffic +01:11:00] bug A triggers: 500: 126
+[traffic +01:11:09] bug A trigger answered 500
+[traffic +01:11:32] bug A trigger answered 500
+[traffic +01:11:53] bug A trigger answered 500
+[traffic +01:12:00] shopper requests: reserve 201: 1736, cart 200: 1688, order 200: 1773, refund 200: 1684, browse 200: 1581
+[traffic +01:12:00] bug A triggers: 500: 129
+[traffic +01:12:12] bug A trigger answered 500
+[traffic +01:12:36] bug A trigger answered 500
+[traffic +01:12:56] bug A trigger answered 500
+[traffic +01:13:00] shopper requests: reserve 201: 1759, cart 200: 1712, order 200: 1794, refund 200: 1713, browse 200: 1607
+[traffic +01:13:00] bug A triggers: 500: 132
+[traffic +01:13:15] bug A trigger answered 500
+[traffic +01:13:36] bug A trigger answered 500
+[traffic +01:13:59] bug A trigger answered 500
+[traffic +01:14:00] shopper requests: reserve 201: 1784, cart 200: 1739, order 200: 1818, refund 200: 1733, browse 200: 1631
+[traffic +01:14:00] bug A triggers: 500: 135
+[traffic +01:14:22] bug A trigger answered 500
+[traffic +01:14:42] bug A trigger answered 500
+[traffic +01:15:00] bug A trigger answered 500
+[traffic +01:15:00] shopper requests: reserve 201: 1805, cart 200: 1756, order 200: 1836, refund 200: 1765, browse 200: 1659
+[traffic +01:15:01] bug A triggers: 500: 138
+[traffic +01:15:23] bug A trigger answered 500
+[traffic +01:15:39] bug A trigger answered 500
+[traffic +01:15:59] bug A trigger answered 500
+[traffic +01:16:01] shopper requests: reserve 201: 1823, cart 200: 1777, order 200: 1869, refund 200: 1787, browse 200: 1685
+[traffic +01:16:01] bug A triggers: 500: 141
+[traffic +01:16:16] bug A trigger answered 500
+[traffic +01:16:39] bug A trigger answered 500
+[traffic +01:16:54] bug A trigger answered 500
+[traffic +01:17:01] shopper requests: reserve 201: 1847, cart 200: 1801, order 200: 1895, refund 200: 1804, browse 200: 1709
+[traffic +01:17:01] bug A triggers: 500: 144
+[traffic +01:17:16] bug A trigger answered 500
+[traffic +01:17:41] bug A trigger answered 500
+[traffic +01:18:01] shopper requests: reserve 201: 1873, cart 200: 1820, order 200: 1915, refund 200: 1831, browse 200: 1739
+[traffic +01:18:01] bug A triggers: 500: 146
+[traffic +01:18:01] bug A trigger answered 500
+[traffic +01:18:18] bug A trigger answered 500
+[traffic +01:18:41] bug A trigger answered 500
+[traffic +01:19:00] bug A trigger answered 500
+[traffic +01:19:01] shopper requests: reserve 201: 1902, cart 200: 1842, order 200: 1939, refund 200: 1858, browse 200: 1758
+[traffic +01:19:01] bug A triggers: 500: 150
+[traffic +01:19:20] bug A trigger answered 500
+[traffic +01:19:41] bug A trigger answered 500
+[traffic +01:19:57] bug A trigger answered 500
+[traffic +01:20:01] shopper requests: reserve 201: 1928, cart 200: 1867, order 200: 1963, refund 200: 1878, browse 200: 1775
+[traffic +01:20:01] bug A triggers: 500: 153
+[traffic +01:20:12] bug A trigger answered 500
+[traffic +01:20:35] bug A trigger answered 500
+[traffic +01:20:54] bug A trigger answered 500
+[traffic +01:21:01] shopper requests: reserve 201: 1950, cart 200: 1884, order 200: 1992, refund 200: 1903, browse 200: 1796
+[traffic +01:21:01] bug A triggers: 500: 156
+[traffic +01:21:13] bug A trigger answered 500
+[traffic +01:21:38] bug A trigger answered 500
+[traffic +01:21:58] bug A trigger answered 500
+[traffic +01:22:01] shopper requests: reserve 201: 1967, cart 200: 1907, order 200: 2019, refund 200: 1920, browse 200: 1827
+[traffic +01:22:01] bug A triggers: 500: 159
+[traffic +01:22:19] bug A trigger answered 500
+[traffic +01:22:44] bug A trigger answered 500
+[traffic +01:23:01] shopper requests: reserve 201: 1994, cart 200: 1934, order 200: 2042, refund 200: 1934, browse 200: 1846
+[traffic +01:23:01] bug A triggers: 500: 161
+[traffic +01:23:02] bug A trigger answered 500
+[traffic +01:23:18] bug A trigger answered 500
+[traffic +01:23:34] bug A trigger answered 500
+[traffic +01:23:53] bug A trigger answered 500
+[traffic +01:24:01] shopper requests: reserve 201: 2015, cart 200: 1950, order 200: 2068, refund 200: 1964, browse 200: 1869
+[traffic +01:24:01] bug A triggers: 500: 165
+[traffic +01:24:12] bug A trigger answered 500
+[traffic +01:24:33] bug A trigger answered 500
+[traffic +01:24:55] bug A trigger answered 500
+[traffic +01:25:01] shopper requests: reserve 201: 2042, cart 200: 1970, order 200: 2094, refund 200: 1987, browse 200: 1894
+[traffic +01:25:01] bug A triggers: 500: 168
+[traffic +01:25:15] bug A trigger answered 500
+[traffic +01:25:38] bug A trigger answered 500
+[traffic +01:25:55] bug A trigger answered 500
+[traffic +01:26:01] shopper requests: reserve 201: 2055, cart 200: 1997, order 200: 2117, refund 200: 2011, browse 200: 1922
+[traffic +01:26:01] bug A triggers: 500: 171
+[traffic +01:26:14] bug A trigger answered 500
+[traffic +01:26:36] bug A trigger answered 500
+[traffic +01:26:56] bug A trigger answered 500
+[traffic +01:27:01] shopper requests: reserve 201: 2078, cart 200: 2020, order 200: 2141, refund 200: 2031, browse 200: 1951
+[traffic +01:27:01] bug A triggers: 500: 174
+[traffic +01:27:18] bug A trigger answered 500
+[traffic +01:27:41] bug A trigger answered 500
+[traffic +01:27:57] bug A trigger answered 500
+[traffic +01:28:01] shopper requests: reserve 201: 2103, cart 200: 2047, order 200: 2160, refund 200: 2058, browse 200: 1980
+[traffic +01:28:01] bug A triggers: 500: 177
+[traffic +01:28:20] bug A trigger answered 500
+[traffic +01:28:37] bug A trigger answered 500
+[traffic +01:28:58] bug A trigger answered 500
+[traffic +01:29:01] shopper requests: reserve 201: 2120, cart 200: 2069, order 200: 2189, refund 200: 2085, browse 200: 2003
+[traffic +01:29:01] bug A triggers: 500: 180
+[traffic +01:29:16] bug A trigger answered 500
+[traffic +01:29:39] bug A trigger answered 500
+[traffic +01:29:57] bug A trigger answered 500
+[traffic +01:30:01] shopper requests: reserve 201: 2146, cart 200: 2092, order 200: 2210, refund 200: 2109, browse 200: 2030
+[traffic +01:30:01] bug A triggers: 500: 183
+[traffic +01:30:18] bug A trigger answered 500
+[traffic +01:30:37] bug A trigger answered 500
+[traffic +01:30:56] bug A trigger answered 500
+[traffic +01:31:01] shopper requests: reserve 201: 2172, cart 200: 2122, order 200: 2233, refund 200: 2129, browse 200: 2056
+[traffic +01:31:01] bug A triggers: 500: 186
+[traffic +01:31:19] bug A trigger answered 500
+[traffic +01:31:41] bug A trigger answered 500
+[traffic +01:32:00] bug A trigger answered 500
+[traffic +01:32:01] shopper requests: reserve 201: 2196, cart 200: 2148, order 200: 2251, refund 200: 2153, browse 200: 2079
+[traffic +01:32:01] bug A triggers: 500: 189
+[traffic +01:32:17] bug A trigger answered 500
+[traffic +01:32:35] bug A trigger answered 500
+[traffic +01:32:55] bug A trigger answered 500
+[traffic +01:33:01] shopper requests: reserve 201: 2223, cart 200: 2178, order 200: 2271, refund 200: 2173, browse 200: 2108
+[traffic +01:33:01] bug A triggers: 500: 192
+[traffic +01:33:17] bug A trigger answered 500
+[traffic +01:33:39] bug A trigger answered 500
+[traffic +01:33:56] bug A trigger answered 500
+[traffic +01:34:01] shopper requests: reserve 201: 2244, cart 200: 2206, order 200: 2294, refund 200: 2196, browse 200: 2135
+[traffic +01:34:01] bug A triggers: 500: 195
+[traffic +01:34:20] bug A trigger answered 500
+[traffic +01:34:39] bug A trigger answered 500
+[traffic +01:35:00] bug A trigger answered 500
+[traffic +01:35:01] shopper requests: reserve 201: 2275, cart 200: 2222, order 200: 2309, refund 200: 2219, browse 200: 2161
+[traffic +01:35:01] bug A triggers: 500: 198
+[traffic +01:35:17] bug A trigger answered 500
+[traffic +01:35:37] bug A trigger answered 500
+[traffic +01:35:54] bug A trigger answered 500
+[traffic +01:36:01] shopper requests: reserve 201: 2298, cart 200: 2243, order 200: 2327, refund 200: 2239, browse 200: 2192
+[traffic +01:36:01] bug A triggers: 500: 201
+[traffic +01:36:15] bug A trigger answered 500
+[traffic +01:36:31] bug A trigger answered 500
+[traffic +01:36:50] bug A trigger answered 500
+[traffic +01:37:01] shopper requests: reserve 201: 2331, cart 200: 2264, order 200: 2347, refund 200: 2255, browse 200: 2217
+[traffic +01:37:01] bug A triggers: 500: 204
+[traffic +01:37:09] bug A trigger answered 500
+[traffic +01:37:24] bug A trigger answered 500
+[traffic +01:37:39] bug A trigger answered 500
+[traffic +01:37:56] bug A trigger answered 500
+[traffic +01:38:01] shopper requests: reserve 201: 2361, cart 200: 2288, order 200: 2368, refund 200: 2280, browse 200: 2233
+[traffic +01:38:01] bug A triggers: 500: 208
+[traffic +01:38:16] bug A trigger answered 500
+[traffic +01:38:33] bug A trigger answered 500
+[traffic +01:38:58] bug A trigger answered 500
+[traffic +01:39:01] shopper requests: reserve 201: 2383, cart 200: 2314, order 200: 2395, refund 200: 2296, browse 200: 2257
+[traffic +01:39:01] bug A triggers: 500: 211
+[traffic +01:39:13] bug A trigger answered 500
+[traffic +01:39:33] bug A trigger answered 500
+[traffic +01:39:58] bug A trigger answered 500
+[traffic +01:40:01] shopper requests: reserve 201: 2402, cart 200: 2341, order 200: 2422, refund 200: 2325, browse 200: 2277
+[traffic +01:40:01] bug A triggers: 500: 214
+[traffic +01:40:20] bug A trigger answered 500
+[traffic +01:40:42] bug A trigger answered 500
+[traffic +01:41:01] shopper requests: reserve 201: 2427, cart 200: 2369, order 200: 2442, refund 200: 2343, browse 200: 2301
+[traffic +01:41:01] bug A triggers: 500: 216
+[traffic +01:41:04] bug A trigger answered 500
+[traffic +01:41:22] bug A trigger answered 500
+[traffic +01:41:40] bug A trigger answered 500
+[traffic +01:41:57] bug A trigger answered 500
+[traffic +01:42:01] shopper requests: reserve 201: 2440, cart 200: 2400, order 200: 2467, refund 200: 2368, browse 200: 2324
+[traffic +01:42:01] bug A triggers: 500: 220
+[traffic +01:42:21] bug A trigger answered 500
+[traffic +01:42:38] bug A trigger answered 500
+[traffic +01:42:54] bug A trigger answered 500
+[traffic +01:43:01] shopper requests: reserve 201: 2461, cart 200: 2426, order 200: 2492, refund 200: 2389, browse 200: 2348
+[traffic +01:43:01] bug A triggers: 500: 223
+[traffic +01:43:18] bug A trigger answered 500
+[traffic +01:43:38] bug A trigger answered 500
+[traffic +01:43:56] bug A trigger answered 500
+[traffic +01:44:01] shopper requests: reserve 201: 2483, cart 200: 2454, order 200: 2509, refund 200: 2413, browse 200: 2376
+[traffic +01:44:01] bug A triggers: 500: 226
+[traffic +01:44:14] bug A trigger answered 500
+[traffic +01:44:37] bug A trigger answered 500
+[traffic +01:45:00] bug A trigger answered 500
+[traffic +01:45:01] shopper requests: reserve 201: 2508, cart 200: 2467, order 200: 2533, refund 200: 2443, browse 200: 2402
+[traffic +01:45:01] bug A triggers: 500: 229
+[traffic +01:45:17] bug A trigger answered 500
+[traffic +01:45:40] bug A trigger answered 500
+[traffic +01:45:59] bug A trigger answered 500
+[traffic +01:46:01] shopper requests: reserve 201: 2536, cart 200: 2489, order 200: 2557, refund 200: 2461, browse 200: 2426
+[traffic +01:46:01] bug A triggers: 500: 232
+[traffic +01:46:14] bug A trigger answered 500
+[traffic +01:46:34] bug A trigger answered 500
+[traffic +01:46:57] bug A trigger answered 500
+[traffic +01:47:01] shopper requests: reserve 201: 2558, cart 200: 2510, order 200: 2591, refund 200: 2479, browse 200: 2448
+[traffic +01:47:01] bug A triggers: 500: 235
+[traffic +01:47:13] bug A trigger answered 500
+[traffic +01:47:30] bug A trigger answered 500
+[traffic +01:47:53] bug A trigger answered 500
+[traffic +01:48:01] shopper requests: reserve 201: 2585, cart 200: 2537, order 200: 2603, refund 200: 2510, browse 200: 2468
+[traffic +01:48:01] bug A triggers: 500: 238
+[traffic +01:48:10] bug A trigger answered 500
+[traffic +01:48:34] bug A trigger answered 500
+[traffic +01:48:51] bug A trigger answered 500
+[traffic +01:49:01] shopper requests: reserve 201: 2613, cart 200: 2571, order 200: 2624, refund 200: 2527, browse 200: 2489
+[traffic +01:49:01] bug A triggers: 500: 241
+[traffic +01:49:15] bug A trigger answered 500
+[traffic +01:49:37] bug A trigger answered 500
+[traffic +01:49:59] bug A trigger answered 500
+[traffic +01:50:01] shopper requests: reserve 201: 2637, cart 200: 2590, order 200: 2648, refund 200: 2553, browse 200: 2514
+[traffic +01:50:01] bug A triggers: 500: 244
+[traffic +01:50:22] bug A trigger answered 500
+[traffic +01:50:37] bug A trigger answered 500
+[traffic +01:51:01] shopper requests: reserve 201: 2664, cart 200: 2620, order 200: 2666, refund 200: 2569, browse 200: 2536
+[traffic +01:51:01] bug A triggers: 500: 246
+[traffic +01:51:01] bug A trigger answered 500
+[traffic +01:51:17] bug A trigger answered 500
+[traffic +01:51:39] bug A trigger answered 500
+[traffic +01:51:59] bug A trigger answered 500
+[traffic +01:52:01] shopper requests: reserve 201: 2694, cart 200: 2641, order 200: 2686, refund 200: 2596, browse 200: 2558
+[traffic +01:52:01] bug A triggers: 500: 250
+[traffic +01:52:18] bug A trigger answered 500
+[traffic +01:52:38] bug A trigger answered 500
+[traffic +01:52:54] bug A trigger answered 500
+[traffic +01:53:01] shopper requests: reserve 201: 2719, cart 200: 2664, order 200: 2706, refund 200: 2623, browse 200: 2581
+[traffic +01:53:01] bug A triggers: 500: 253
+[traffic +01:53:14] bug A trigger answered 500
+[traffic +01:53:32] bug A trigger answered 500
+[traffic +01:53:57] bug A trigger answered 500
+[traffic +01:54:01] shopper requests: reserve 201: 2738, cart 200: 2689, order 200: 2735, refund 200: 2646, browse 200: 2601
+[traffic +01:54:01] bug A triggers: 500: 256
+[traffic +01:54:19] bug A trigger answered 500
+[traffic +01:54:36] bug A trigger answered 500
+[traffic +01:54:54] bug A trigger answered 500
+[traffic +01:55:01] shopper requests: reserve 201: 2759, cart 200: 2706, order 200: 2760, refund 200: 2669, browse 200: 2629
+[traffic +01:55:01] bug A triggers: 500: 259
+[traffic +01:55:14] bug A trigger answered 500
+[traffic +01:55:32] bug A trigger answered 500
+[traffic +01:55:54] bug A trigger answered 500
+[traffic +01:56:01] shopper requests: reserve 201: 2785, cart 200: 2736, order 200: 2781, refund 200: 2686, browse 200: 2651
+[traffic +01:56:01] bug A triggers: 500: 262
+[traffic +01:56:16] bug A trigger answered 500
+[traffic +01:56:36] bug A trigger answered 500
+[traffic +01:56:59] bug A trigger answered 500
+[traffic +01:57:01] shopper requests: reserve 201: 2811, cart 200: 2755, order 200: 2804, refund 200: 2706, browse 200: 2678
+[traffic +01:57:01] bug A triggers: 500: 265
+[traffic +01:57:18] bug A trigger answered 500
+[traffic +01:57:34] bug A trigger answered 500
+[traffic +01:57:59] bug A trigger answered 500
+[traffic +01:58:01] shopper requests: reserve 201: 2825, cart 200: 2776, order 200: 2829, refund 200: 2733, browse 200: 2703
+[traffic +01:58:01] bug A triggers: 500: 268
+[traffic +01:58:21] bug A trigger answered 500
+[traffic +01:58:41] bug A trigger answered 500
+[traffic +01:59:01] shopper requests: reserve 201: 2843, cart 200: 2802, order 200: 2860, refund 200: 2759, browse 200: 2725
+[traffic +01:59:01] bug A triggers: 500: 270
+[traffic +01:59:04] bug A trigger answered 500
+[traffic +01:59:24] bug A trigger answered 500
+[traffic +01:59:44] bug A trigger answered 500
+[traffic +02:00:00] bug B starts: POST /inventory/reserve with an unknown sku
+[traffic +02:00:00] bug B trigger answered 500
+[traffic +02:00:01] shopper requests: reserve 201: 2875, cart 200: 2822, order 200: 2884, refund 200: 2772, browse 200: 2758
+[traffic +02:00:01] bug A triggers: 500: 273
+[traffic +02:00:01] bug B triggers: 500: 1
+[traffic +02:00:07] bug A trigger answered 500
+[traffic +02:00:23] bug A trigger answered 500
+[traffic +02:00:24] bug B trigger answered 500
+[traffic +02:00:40] bug B trigger answered 500
+[traffic +02:00:44] bug A trigger answered 500
+[traffic +02:00:56] bug B trigger answered 500
+[traffic +02:01:01] bug A trigger answered 500
+[traffic +02:01:01] shopper requests: reserve 201: 2896, cart 200: 2848, order 200: 2905, refund 200: 2798, browse 200: 2784
+[traffic +02:01:01] bug A triggers: 500: 277
+[traffic +02:01:01] bug B triggers: 500: 4
+[traffic +02:01:16] bug B trigger answered 500
+[traffic +02:01:24] bug A trigger answered 500
+[traffic +02:01:34] bug B trigger answered 500
+[traffic +02:01:43] bug A trigger answered 500
+[traffic +02:01:49] bug B trigger answered 500
+[traffic +02:02:01] shopper requests: reserve 201: 2919, cart 200: 2878, order 200: 2924, refund 200: 2822, browse 200: 2807
+[traffic +02:02:01] bug A triggers: 500: 279
+[traffic +02:02:01] bug B triggers: 500: 7
+[traffic +02:02:04] bug A trigger answered 500
+[traffic +02:02:10] bug B trigger answered 500
+[traffic +02:02:25] bug B trigger answered 500
+[traffic +02:02:26] bug A trigger answered 500
+[traffic +02:02:47] bug B trigger answered 500
+[traffic +02:02:49] bug A trigger answered 500
+[traffic +02:03:01] shopper requests: reserve 201: 2942, cart 200: 2904, order 200: 2942, refund 200: 2847, browse 200: 2835
+[traffic +02:03:01] bug A triggers: 500: 282
+[traffic +02:03:01] bug B triggers: 500: 10
+[traffic +02:03:10] bug B trigger answered 500
+[traffic +02:03:12] bug A trigger answered 500
+[traffic +02:03:26] bug B trigger answered 500
+[traffic +02:03:36] bug A trigger answered 500
+[traffic +02:03:47] bug B trigger answered 500
+[traffic +02:03:51] bug A trigger answered 500
+[traffic +02:04:01] shopper requests: reserve 201: 2965, cart 200: 2925, order 200: 2973, refund 200: 2871, browse 200: 2859
+[traffic +02:04:01] bug A triggers: 500: 285
+[traffic +02:04:01] bug B triggers: 500: 13
+[traffic +02:04:03] bug B trigger answered 500
+[traffic +02:04:13] bug A trigger answered 500
+[traffic +02:04:20] bug B trigger answered 500
+[traffic +02:04:32] bug A trigger answered 500
+[traffic +02:04:36] bug B trigger answered 500
+[traffic +02:04:52] bug A trigger answered 500
+[traffic +02:05:00] bug B trigger answered 500
+[traffic +02:05:01] shopper requests: reserve 201: 2994, cart 200: 2937, order 200: 3000, refund 200: 2892, browse 200: 2889
+[traffic +02:05:01] bug A triggers: 500: 288
+[traffic +02:05:01] bug B triggers: 500: 17
+[traffic +02:05:13] bug A trigger answered 500
+[traffic +02:05:15] bug B trigger answered 500
+[traffic +02:05:35] bug A trigger answered 500
+[traffic +02:05:36] bug B trigger answered 500
+[traffic +02:05:53] bug A trigger answered 500
+[traffic +02:05:59] bug B trigger answered 500
+[traffic +02:06:01] shopper requests: reserve 201: 3019, cart 200: 2961, order 200: 3020, refund 200: 2919, browse 200: 2912
+[traffic +02:06:01] bug A triggers: 500: 291
+[traffic +02:06:01] bug B triggers: 500: 20
+[traffic +02:06:13] bug A trigger answered 500
+[traffic +02:06:15] bug B trigger answered 500
+[traffic +02:06:33] bug B trigger answered 500
+[traffic +02:06:35] bug A trigger answered 500
+[traffic +02:06:54] bug B trigger answered 500
+[traffic +02:06:57] bug A trigger answered 500
+[traffic +02:07:01] shopper requests: reserve 201: 3045, cart 200: 2988, order 200: 3042, refund 200: 2940, browse 200: 2932
+[traffic +02:07:01] bug A triggers: 500: 294
+[traffic +02:07:01] bug B triggers: 500: 23
+[traffic +02:07:13] bug B trigger answered 500
+[traffic +02:07:15] bug A trigger answered 500
+[traffic +02:07:38] bug B trigger answered 500
+[traffic +02:07:39] bug A trigger answered 500
+[traffic +02:07:58] bug A trigger answered 500
+[traffic +02:08:00] bug B trigger answered 500
+[traffic +02:08:01] shopper requests: reserve 201: 3071, cart 200: 3013, order 200: 3074, refund 200: 2960, browse 200: 2953
+[traffic +02:08:01] bug A triggers: 500: 297
+[traffic +02:08:01] bug B triggers: 500: 26
+[traffic +02:08:17] bug A trigger answered 500
+[traffic +02:08:21] bug B trigger answered 500
+[traffic +02:08:38] bug B trigger answered 500
+[traffic +02:08:39] bug A trigger answered 500
+[traffic +02:08:55] bug A trigger answered 500
+[traffic +02:08:55] bug B trigger answered 500
+[traffic +02:09:01] shopper requests: reserve 201: 3091, cart 200: 3035, order 200: 3096, refund 200: 2980, browse 200: 2980
+[traffic +02:09:01] bug A triggers: 500: 300
+[traffic +02:09:01] bug B triggers: 500: 29
+[traffic +02:09:13] bug A trigger answered 500
+[traffic +02:09:15] bug B trigger answered 500
+[traffic +02:09:32] bug A trigger answered 500
+[traffic +02:09:34] bug B trigger answered 500
+[traffic +02:09:50] bug A trigger answered 500
+[traffic +02:09:50] bug B trigger answered 500
+[traffic +02:10:01] shopper requests: reserve 201: 3112, cart 200: 3061, order 200: 3122, refund 200: 3002, browse 200: 3007
+[traffic +02:10:01] bug A triggers: 500: 303
+[traffic +02:10:01] bug B triggers: 500: 32
+[traffic +02:10:05] bug A trigger answered 500
+[traffic +02:10:08] bug B trigger answered 500
+[traffic +02:10:23] bug A trigger answered 500
+[traffic +02:10:24] bug B trigger answered 500
+[traffic +02:10:41] bug B trigger answered 500
+[traffic +02:10:44] bug A trigger answered 500
+[traffic +02:11:01] shopper requests: reserve 201: 3131, cart 200: 3091, order 200: 3142, refund 200: 3025, browse 200: 3029
+[traffic +02:11:01] bug A triggers: 500: 306
+[traffic +02:11:01] bug B triggers: 500: 35
+[traffic +02:11:02] bug B trigger answered 500
+[traffic +02:11:06] bug A trigger answered 500
+[traffic +02:11:23] bug B trigger answered 500
+[traffic +02:11:24] bug A trigger answered 500
+[traffic +02:11:45] bug B trigger answered 500
+[traffic +02:11:47] bug A trigger answered 500
+[traffic +02:12:01] shopper requests: reserve 201: 3152, cart 200: 3114, order 200: 3164, refund 200: 3057, browse 200: 3055
+[traffic +02:12:01] bug A triggers: 500: 309
+[traffic +02:12:01] bug B triggers: 500: 38
+[traffic +02:12:08] bug B trigger answered 500
+[traffic +02:12:11] bug A trigger answered 500
+[traffic +02:12:27] bug B trigger answered 500
+[traffic +02:12:31] bug A trigger answered 500
+[traffic +02:12:46] bug B trigger answered 500
+[traffic +02:12:50] bug A trigger answered 500
+[traffic +02:13:01] shopper requests: reserve 201: 3173, cart 200: 3136, order 200: 3187, refund 200: 3075, browse 200: 3084
+[traffic +02:13:01] bug A triggers: 500: 312
+[traffic +02:13:01] bug B triggers: 500: 41
+[traffic +02:13:06] bug B trigger answered 500
+[traffic +02:13:15] bug A trigger answered 500
+[traffic +02:13:28] bug B trigger answered 500
+[traffic +02:13:35] bug A trigger answered 500
+[traffic +02:13:53] bug B trigger answered 500
+[traffic +02:13:55] bug A trigger answered 500
+[traffic +02:14:01] shopper requests: reserve 201: 3193, cart 200: 3162, order 200: 3217, refund 200: 3103, browse 200: 3103
+[traffic +02:14:01] bug A triggers: 500: 315
+[traffic +02:14:01] bug B triggers: 500: 44
+[traffic +02:14:12] bug A trigger answered 500
+[traffic +02:14:16] bug B trigger answered 500
+[traffic +02:14:36] bug A trigger answered 500
+[traffic +02:14:38] bug B trigger answered 500
+[traffic +02:14:53] bug A trigger answered 500
+[traffic +02:15:01] shopper requests: reserve 201: 3213, cart 200: 3183, order 200: 3245, refund 200: 3129, browse 200: 3125
+[traffic +02:15:01] bug A triggers: 500: 318
+[traffic +02:15:01] bug B triggers: 500: 46
+[traffic +02:15:03] bug B trigger answered 500
+[traffic +02:15:10] bug A trigger answered 500
+[traffic +02:15:25] bug B trigger answered 500
+[traffic +02:15:31] bug A trigger answered 500
+[traffic +02:15:46] bug A trigger answered 500
+[traffic +02:15:47] bug B trigger answered 500
+[traffic +02:16:01] shopper requests: reserve 201: 3235, cart 200: 3208, order 200: 3264, refund 200: 3153, browse 200: 3153
+[traffic +02:16:01] bug A triggers: 500: 321
+[traffic +02:16:01] bug B triggers: 500: 49
+[traffic +02:16:04] bug A trigger answered 500
+[traffic +02:16:09] bug B trigger answered 500
+[traffic +02:16:26] bug A trigger answered 500
+[traffic +02:16:28] bug B trigger answered 500
+[traffic +02:16:44] bug A trigger answered 500
+[traffic +02:16:46] bug B trigger answered 500
+[traffic +02:16:59] bug A trigger answered 500
+[traffic +02:17:01] shopper requests: reserve 201: 3264, cart 200: 3231, order 200: 3292, refund 200: 3173, browse 200: 3170
+[traffic +02:17:01] bug A triggers: 500: 325
+[traffic +02:17:01] bug B triggers: 500: 52
+[traffic +02:17:06] bug B trigger answered 500
+[traffic +02:17:22] bug A trigger answered 500
+[traffic +02:17:23] bug B trigger answered 500
+[traffic +02:17:39] bug A trigger answered 500
+[traffic +02:17:39] bug B trigger answered 500
+[traffic +02:18:01] shopper requests: reserve 201: 3295, cart 200: 3254, order 200: 3321, refund 200: 3200, browse 200: 3188
+[traffic +02:18:01] bug A triggers: 500: 327
+[traffic +02:18:01] bug B triggers: 500: 55
+[traffic +02:18:03] bug A trigger answered 500
+[traffic +02:18:04] bug B trigger answered 500
+[traffic +02:18:22] bug A trigger answered 500
+[traffic +02:18:26] bug B trigger answered 500
+[traffic +02:18:41] bug A trigger answered 500
+[traffic +02:18:47] bug B trigger answered 500
+[traffic +02:18:58] bug A trigger answered 500
+[traffic +02:19:01] shopper requests: reserve 201: 3325, cart 200: 3279, order 200: 3338, refund 200: 3221, browse 200: 3214
+[traffic +02:19:01] bug A triggers: 500: 331
+[traffic +02:19:01] bug B triggers: 500: 58
+[traffic +02:19:11] bug B trigger answered 500
+[traffic +02:19:20] bug A trigger answered 500
+[traffic +02:19:29] bug B trigger answered 500
+[traffic +02:19:37] bug A trigger answered 500
+[traffic +02:19:52] bug B trigger answered 500
+[traffic +02:19:59] bug A trigger answered 500
+[traffic +02:20:01] shopper requests: reserve 201: 3353, cart 200: 3297, order 200: 3358, refund 200: 3245, browse 200: 3237
+[traffic +02:20:01] bug A triggers: 500: 334
+[traffic +02:20:01] bug B triggers: 500: 61
+[traffic +02:20:10] bug B trigger answered 500
+[traffic +02:20:15] bug A trigger answered 500
+[traffic +02:20:29] bug B trigger answered 500
+[traffic +02:20:35] bug A trigger answered 500
+[traffic +02:20:52] bug B trigger answered 500
+[traffic +02:21:00] bug A trigger answered 500
+[traffic +02:21:01] shopper requests: reserve 201: 3383, cart 200: 3321, order 200: 3375, refund 200: 3269, browse 200: 3261
+[traffic +02:21:01] bug A triggers: 500: 337
+[traffic +02:21:01] bug B triggers: 500: 64
+[traffic +02:21:07] bug B trigger answered 500
+[traffic +02:21:23] bug A trigger answered 500
+[traffic +02:21:25] bug B trigger answered 500
+[traffic +02:21:44] bug B trigger answered 500
+[traffic +02:21:46] bug A trigger answered 500
+[traffic +02:22:01] bug A trigger answered 500
+[traffic +02:22:01] shopper requests: reserve 201: 3412, cart 200: 3341, order 200: 3395, refund 200: 3290, browse 200: 3287
+[traffic +02:22:01] bug A triggers: 500: 340
+[traffic +02:22:01] bug B triggers: 500: 67
+[traffic +02:22:04] bug B trigger answered 500
+[traffic +02:22:19] bug A trigger answered 500
+[traffic +02:22:22] bug B trigger answered 500
+[traffic +02:22:41] bug B trigger answered 500
+[traffic +02:22:42] bug A trigger answered 500
+[traffic +02:22:59] bug B trigger answered 500
+[traffic +02:23:01] shopper requests: reserve 201: 3431, cart 200: 3365, order 200: 3419, refund 200: 3313, browse 200: 3309
+[traffic +02:23:01] bug A triggers: 500: 342
+[traffic +02:23:01] bug B triggers: 500: 71
+[traffic +02:23:03] bug A trigger answered 500
+[traffic +02:23:15] bug B trigger answered 500
+[traffic +02:23:19] bug A trigger answered 500
+[traffic +02:23:31] bug B trigger answered 500
+[traffic +02:23:37] bug A trigger answered 500
+[traffic +02:23:48] bug B trigger answered 500
+[traffic +02:23:58] bug A trigger answered 500
+[traffic +02:24:01] shopper requests: reserve 201: 3455, cart 200: 3389, order 200: 3442, refund 200: 3335, browse 200: 3330
+[traffic +02:24:01] bug A triggers: 500: 346
+[traffic +02:24:01] bug B triggers: 500: 74
+[traffic +02:24:04] bug B trigger answered 500
+[traffic +02:24:15] bug A trigger answered 500
+[traffic +02:24:26] bug B trigger answered 500
+[traffic +02:24:33] bug A trigger answered 500
+[traffic +02:24:43] bug B trigger answered 500
+[traffic +02:24:58] bug A trigger answered 500
+[traffic +02:25:00] bug B trigger answered 500
+[traffic +02:25:01] shopper requests: reserve 201: 3472, cart 200: 3414, order 200: 3473, refund 200: 3353, browse 200: 3351
+[traffic +02:25:01] bug A triggers: 500: 349
+[traffic +02:25:01] bug B triggers: 500: 78
+[traffic +02:25:16] bug B trigger answered 500
+[traffic +02:25:22] bug A trigger answered 500
+[traffic +02:25:40] bug B trigger answered 500
+[traffic +02:25:40] bug A trigger answered 500
+[traffic +02:26:01] shopper requests: reserve 201: 3490, cart 200: 3443, order 200: 3494, refund 200: 3376, browse 200: 3380
+[traffic +02:26:01] bug A triggers: 500: 351
+[traffic +02:26:01] bug B triggers: 500: 80
+[traffic +02:26:02] bug B trigger answered 500
+[traffic +02:26:05] bug A trigger answered 500
+[traffic +02:26:23] bug B trigger answered 500
+[traffic +02:26:24] bug A trigger answered 500
+[traffic +02:26:41] bug A trigger answered 500
+[traffic +02:26:43] bug B trigger answered 500
+[traffic +02:27:01] shopper requests: reserve 201: 3508, cart 200: 3469, order 200: 3524, refund 200: 3394, browse 200: 3402
+[traffic +02:27:01] bug A triggers: 500: 354
+[traffic +02:27:01] bug B triggers: 500: 83
+[traffic +02:27:03] bug B trigger answered 500
+[traffic +02:27:03] bug A trigger answered 500
+[traffic +02:27:23] bug A trigger answered 500
+[traffic +02:27:26] bug B trigger answered 500
+[traffic +02:27:42] bug A trigger answered 500
+[traffic +02:27:48] bug B trigger answered 500
+[traffic +02:28:01] shopper requests: reserve 201: 3529, cart 200: 3491, order 200: 3552, refund 200: 3417, browse 200: 3425
+[traffic +02:28:01] bug A triggers: 500: 357
+[traffic +02:28:01] bug B triggers: 500: 86
+[traffic +02:28:01] bug A trigger answered 500
+[traffic +02:28:10] bug B trigger answered 500
+[traffic +02:28:18] bug A trigger answered 500
+[traffic +02:28:34] bug B trigger answered 500
+[traffic +02:28:42] bug A trigger answered 500
+[traffic +02:28:53] bug B trigger answered 500
+[traffic +02:29:01] shopper requests: reserve 201: 3555, cart 200: 3514, order 200: 3576, refund 200: 3442, browse 200: 3451
+[traffic +02:29:01] bug A triggers: 500: 360
+[traffic +02:29:01] bug B triggers: 500: 89
+[traffic +02:29:04] bug A trigger answered 500
+[traffic +02:29:10] bug B trigger answered 500
+[traffic +02:29:27] bug A trigger answered 500
+[traffic +02:29:34] bug B trigger answered 500
+[traffic +02:29:52] bug A trigger answered 500
+[traffic +02:29:56] bug B trigger answered 500
+[traffic +02:30:01] shopper requests: reserve 201: 3578, cart 200: 3535, order 200: 3604, refund 200: 3464, browse 200: 3482
+[traffic +02:30:01] bug A triggers: 500: 363
+[traffic +02:30:01] bug B triggers: 500: 92
+[traffic +02:30:15] bug A trigger answered 500
+[traffic +02:30:20] bug B trigger answered 500
+[traffic +02:30:34] bug A trigger answered 500
+[traffic +02:30:42] bug B trigger answered 500
+[traffic +02:30:49] bug A trigger answered 500
+[traffic +02:31:01] shopper requests: reserve 201: 3597, cart 200: 3562, order 200: 3626, refund 200: 3492, browse 200: 3503
+[traffic +02:31:01] bug A triggers: 500: 366
+[traffic +02:31:01] bug B triggers: 500: 94
+[traffic +02:31:01] bug B trigger answered 500
+[traffic +02:31:05] bug A trigger answered 500
+[traffic +02:31:23] bug B trigger answered 500
+[traffic +02:31:24] bug A trigger answered 500
+[traffic +02:31:39] bug B trigger answered 500
+[traffic +02:31:47] bug A trigger answered 500
+[traffic +02:32:00] bug B trigger answered 500
+[traffic +02:32:01] shopper requests: reserve 201: 3621, cart 200: 3591, order 200: 3643, refund 200: 3518, browse 200: 3529
+[traffic +02:32:01] bug A triggers: 500: 369
+[traffic +02:32:01] bug B triggers: 500: 98
+[traffic +02:32:12] bug A trigger answered 500
+[traffic +02:32:24] bug B trigger answered 500
+[traffic +02:32:29] bug A trigger answered 500
+[traffic +02:32:39] bug B trigger answered 500
+[traffic +02:32:50] bug A trigger answered 500
+[traffic +02:33:00] bug B trigger answered 500
+[traffic +02:33:01] shopper requests: reserve 201: 3652, cart 200: 3613, order 200: 3662, refund 200: 3536, browse 200: 3556
+[traffic +02:33:01] bug A triggers: 500: 372
+[traffic +02:33:01] bug B triggers: 500: 101
+[traffic +02:33:12] bug A trigger answered 500
+[traffic +02:33:24] bug B trigger answered 500
+[traffic +02:33:30] bug A trigger answered 500
+[traffic +02:33:47] bug B trigger answered 500
+[traffic +02:33:53] bug A trigger answered 500
+[traffic +02:34:01] shopper requests: reserve 201: 3674, cart 200: 3632, order 200: 3691, refund 200: 3563, browse 200: 3580
+[traffic +02:34:01] bug A triggers: 500: 375
+[traffic +02:34:01] bug B triggers: 500: 103
+[traffic +02:34:10] bug B trigger answered 500
+[traffic +02:34:14] bug A trigger answered 500
+[traffic +02:34:30] bug B trigger answered 500
+[traffic +02:34:38] bug A trigger answered 500
+[traffic +02:34:48] bug B trigger answered 500
+[traffic +02:34:53] bug A trigger answered 500
+[traffic +02:35:01] shopper requests: reserve 201: 3693, cart 200: 3654, order 200: 3718, refund 200: 3587, browse 200: 3605
+[traffic +02:35:01] bug A triggers: 500: 378
+[traffic +02:35:01] bug B triggers: 500: 106
+[traffic +02:35:04] bug B trigger answered 500
+[traffic +02:35:10] bug A trigger answered 500
+[traffic +02:35:24] bug B trigger answered 500
+[traffic +02:35:31] bug A trigger answered 500
+[traffic +02:35:43] bug B trigger answered 500
+[traffic +02:35:52] bug A trigger answered 500
+[traffic +02:36:00] bug B trigger answered 500
+[traffic +02:36:01] shopper requests: reserve 201: 3721, cart 200: 3675, order 200: 3742, refund 200: 3611, browse 200: 3627
+[traffic +02:36:01] bug A triggers: 500: 381
+[traffic +02:36:01] bug B triggers: 500: 110
+[traffic +02:36:10] bug A trigger answered 500
+[traffic +02:36:19] bug B trigger answered 500
+[traffic +02:36:31] bug A trigger answered 500
+[traffic +02:36:41] bug B trigger answered 500
+[traffic +02:36:47] bug A trigger answered 500
+[traffic +02:36:57] bug B trigger answered 500
+[traffic +02:37:01] shopper requests: reserve 201: 3744, cart 200: 3701, order 200: 3767, refund 200: 3636, browse 200: 3646
+[traffic +02:37:01] bug A triggers: 500: 384
+[traffic +02:37:01] bug B triggers: 500: 113
+[traffic +02:37:07] bug A trigger answered 500
+[traffic +02:37:21] bug B trigger answered 500
+[traffic +02:37:30] bug A trigger answered 500
+[traffic +02:37:41] bug B trigger answered 500
+[traffic +02:37:51] bug A trigger answered 500
+[traffic +02:38:01] shopper requests: reserve 201: 3771, cart 200: 3723, order 200: 3786, refund 200: 3660, browse 200: 3674
+[traffic +02:38:01] bug A triggers: 500: 387
+[traffic +02:38:01] bug B triggers: 500: 115
+[traffic +02:38:05] bug B trigger answered 500
+[traffic +02:38:12] bug A trigger answered 500
+[traffic +02:38:28] bug B trigger answered 500
+[traffic +02:38:32] bug A trigger answered 500
+[traffic +02:38:43] bug B trigger answered 500
+[traffic +02:38:52] bug A trigger answered 500
+[traffic +02:39:00] bug B trigger answered 500
+[traffic +02:39:01] shopper requests: reserve 201: 3791, cart 200: 3751, order 200: 3817, refund 200: 3680, browse 200: 3699
+[traffic +02:39:01] bug A triggers: 500: 390
+[traffic +02:39:01] bug B triggers: 500: 119
+[traffic +02:39:13] bug A trigger answered 500
+[traffic +02:39:21] bug B trigger answered 500
+[traffic +02:39:37] bug A trigger answered 500
+[traffic +02:39:42] bug B trigger answered 500
+[traffic +02:40:01] bug A trigger answered 500
+[traffic +02:40:01] shopper requests: reserve 201: 3818, cart 200: 3776, order 200: 3835, refund 200: 3699, browse 200: 3721
+[traffic +02:40:01] bug A triggers: 500: 393
+[traffic +02:40:01] bug B triggers: 500: 121
+[traffic +02:40:06] bug B trigger answered 500
+[traffic +02:40:16] bug A trigger answered 500
+[traffic +02:40:22] bug B trigger answered 500
+[traffic +02:40:34] bug A trigger answered 500
+[traffic +02:40:46] bug B trigger answered 500
+[traffic +02:40:57] bug A trigger answered 500
+[traffic +02:41:01] shopper requests: reserve 201: 3841, cart 200: 3796, order 200: 3862, refund 200: 3719, browse 200: 3749
+[traffic +02:41:01] bug A triggers: 500: 396
+[traffic +02:41:01] bug B triggers: 500: 124
+[traffic +02:41:09] bug B trigger answered 500
+[traffic +02:41:19] bug A trigger answered 500
+[traffic +02:41:30] bug B trigger answered 500
+[traffic +02:41:39] bug A trigger answered 500
+[traffic +02:41:46] bug B trigger answered 500
+[traffic +02:41:59] bug A trigger answered 500
+[traffic +02:42:01] shopper requests: reserve 201: 3862, cart 200: 3815, order 200: 3891, refund 200: 3743, browse 200: 3771
+[traffic +02:42:01] bug A triggers: 500: 399
+[traffic +02:42:01] bug B triggers: 500: 127
+[traffic +02:42:05] bug B trigger answered 500
+[traffic +02:42:18] bug A trigger answered 500
+[traffic +02:42:21] bug B trigger answered 500
+[traffic +02:42:39] bug A trigger answered 500
+[traffic +02:42:41] bug B trigger answered 500
+[traffic +02:42:58] bug A trigger answered 500
+[traffic +02:43:01] shopper requests: reserve 201: 3883, cart 200: 3835, order 200: 3915, refund 200: 3770, browse 200: 3791
+[traffic +02:43:01] bug A triggers: 500: 402
+[traffic +02:43:01] bug B triggers: 500: 130
+[traffic +02:43:05] bug B trigger answered 500
+[traffic +02:43:22] bug A trigger answered 500
+[traffic +02:43:25] bug B trigger answered 500
+[traffic +02:43:44] bug A trigger answered 500
+[traffic +02:43:46] bug B trigger answered 500
+[traffic +02:44:01] shopper requests: reserve 201: 3907, cart 200: 3858, order 200: 3937, refund 200: 3797, browse 200: 3813
+[traffic +02:44:01] bug A triggers: 500: 404
+[traffic +02:44:01] bug B triggers: 500: 133
+[traffic +02:44:07] bug A trigger answered 500
+[traffic +02:44:10] bug B trigger answered 500
+[traffic +02:44:27] bug A trigger answered 500
+[traffic +02:44:32] bug B trigger answered 500
+[traffic +02:44:50] bug A trigger answered 500
+[traffic +02:44:55] bug B trigger answered 500
+[traffic +02:45:01] shopper requests: reserve 201: 3926, cart 200: 3890, order 200: 3958, refund 200: 3817, browse 200: 3839
+[traffic +02:45:01] bug A triggers: 500: 407
+[traffic +02:45:01] bug B triggers: 500: 136
+[traffic +02:45:08] bug A trigger answered 500
+[traffic +02:45:14] bug B trigger answered 500
+[traffic +02:45:32] bug B trigger answered 500
+[traffic +02:45:32] bug A trigger answered 500
+[traffic +02:45:54] bug A trigger answered 500
+[traffic +02:45:55] bug B trigger answered 500
+[traffic +02:46:01] shopper requests: reserve 201: 3945, cart 200: 3913, order 200: 3982, refund 200: 3841, browse 200: 3864
+[traffic +02:46:01] bug A triggers: 500: 410
+[traffic +02:46:01] bug B triggers: 500: 139
+[traffic +02:46:11] bug B trigger answered 500
+[traffic +02:46:17] bug A trigger answered 500
+[traffic +02:46:33] bug B trigger answered 500
+[traffic +02:46:35] bug A trigger answered 500
+[traffic +02:46:52] bug A trigger answered 500
+[traffic +02:46:55] bug B trigger answered 500
+[traffic +02:47:01] shopper requests: reserve 201: 3966, cart 200: 3938, order 200: 3996, refund 200: 3867, browse 200: 3896
+[traffic +02:47:01] bug A triggers: 500: 413
+[traffic +02:47:01] bug B triggers: 500: 142
+[traffic +02:47:14] bug A trigger answered 500
+[traffic +02:47:16] bug B trigger answered 500
+[traffic +02:47:32] bug B trigger answered 500
+[traffic +02:47:36] bug A trigger answered 500
+[traffic +02:47:48] bug B trigger answered 500
+[traffic +02:47:56] bug A trigger answered 500
+[traffic +02:48:01] shopper requests: reserve 201: 3996, cart 200: 3954, order 200: 4023, refund 200: 3894, browse 200: 3918
+[traffic +02:48:01] bug A triggers: 500: 416
+[traffic +02:48:01] bug B triggers: 500: 145
+[traffic +02:48:07] bug B trigger answered 500
+[traffic +02:48:12] bug A trigger answered 500
+[traffic +02:48:31] bug B trigger answered 500
+[traffic +02:48:34] bug A trigger answered 500
+[traffic +02:48:53] bug B trigger answered 500
+[traffic +02:48:54] bug A trigger answered 500
+[traffic +02:49:01] shopper requests: reserve 201: 4019, cart 200: 3973, order 200: 4053, refund 200: 3910, browse 200: 3946
+[traffic +02:49:01] bug A triggers: 500: 419
+[traffic +02:49:01] bug B triggers: 500: 148
+[traffic +02:49:11] bug A trigger answered 500
+[traffic +02:49:12] bug B trigger answered 500
+[traffic +02:49:29] bug A trigger answered 500
+[traffic +02:49:30] bug B trigger answered 500
+[traffic +02:49:48] bug B trigger answered 500
+[traffic +02:49:51] bug A trigger answered 500
+[traffic +02:50:01] shopper requests: reserve 201: 4036, cart 200: 3999, order 200: 4078, refund 200: 3933, browse 200: 3968
+[traffic +02:50:01] bug A triggers: 500: 422
+[traffic +02:50:01] bug B triggers: 500: 151
+[traffic +02:50:04] bug B trigger answered 500
+[traffic +02:50:15] bug A trigger answered 500
+[traffic +02:50:20] bug B trigger answered 500
+[traffic +02:50:34] bug A trigger answered 500
+[traffic +02:50:45] bug B trigger answered 500
+[traffic +02:50:56] bug A trigger answered 500
+[traffic +02:51:01] shopper requests: reserve 201: 4066, cart 200: 4021, order 200: 4100, refund 200: 3954, browse 200: 3993
+[traffic +02:51:01] bug A triggers: 500: 425
+[traffic +02:51:01] bug B triggers: 500: 154
+[traffic +02:51:06] bug B trigger answered 500
+[traffic +02:51:20] bug A trigger answered 500
+[traffic +02:51:31] bug B trigger answered 500
+[traffic +02:51:41] bug A trigger answered 500
+[traffic +02:51:52] bug B trigger answered 500
+[traffic +02:51:58] bug A trigger answered 500
+[traffic +02:52:01] shopper requests: reserve 201: 4092, cart 200: 4044, order 200: 4125, refund 200: 3974, browse 200: 4017
+[traffic +02:52:01] bug A triggers: 500: 428
+[traffic +02:52:01] bug B triggers: 500: 157
+[traffic +02:52:17] bug B trigger answered 500
+[traffic +02:52:18] bug A trigger answered 500
+[traffic +02:52:37] bug A trigger answered 500
+[traffic +02:52:39] bug B trigger answered 500
+[traffic +02:53:01] bug A trigger answered 500
+[traffic +02:53:01] shopper requests: reserve 201: 4112, cart 200: 4068, order 200: 4156, refund 200: 3994, browse 200: 4037
+[traffic +02:53:01] bug A triggers: 500: 431
+[traffic +02:53:01] bug B triggers: 500: 159
+[traffic +02:53:02] bug B trigger answered 500
+[traffic +02:53:19] bug B trigger answered 500
+[traffic +02:53:23] bug A trigger answered 500
+[traffic +02:53:35] bug B trigger answered 500
+[traffic +02:53:41] bug A trigger answered 500
+[traffic +02:53:57] bug B trigger answered 500
+[traffic +02:54:01] shopper requests: reserve 201: 4134, cart 200: 4094, order 200: 4182, refund 200: 4014, browse 200: 4057
+[traffic +02:54:01] bug A triggers: 500: 433
+[traffic +02:54:01] bug B triggers: 500: 163
+[traffic +02:54:01] bug A trigger answered 500
+[traffic +02:54:19] bug B trigger answered 500
+[traffic +02:54:21] bug A trigger answered 500
+[traffic +02:54:39] bug B trigger answered 500
+[traffic +02:54:44] bug A trigger answered 500
+[traffic +02:55:01] shopper requests: reserve 201: 4152, cart 200: 4125, order 200: 4202, refund 200: 4042, browse 200: 4080
+[traffic +02:55:01] bug A triggers: 500: 436
+[traffic +02:55:01] bug B triggers: 500: 165
+[traffic +02:55:02] bug B trigger answered 500
+[traffic +02:55:08] bug A trigger answered 500
+[traffic +02:55:22] bug B trigger answered 500
+[traffic +02:55:26] bug A trigger answered 500
+[traffic +02:55:41] bug A trigger answered 500
+[traffic +02:55:46] bug B trigger answered 500
+[traffic +02:56:01] shopper requests: reserve 201: 4177, cart 200: 4145, order 200: 4222, refund 200: 4066, browse 200: 4103
+[traffic +02:56:01] bug A triggers: 500: 439
+[traffic +02:56:01] bug B triggers: 500: 168
+[traffic +02:56:04] bug B trigger answered 500
+[traffic +02:56:05] bug A trigger answered 500
+[traffic +02:56:20] bug B trigger answered 500
+[traffic +02:56:25] bug A trigger answered 500
+[traffic +02:56:43] bug B trigger answered 500
+[traffic +02:56:45] bug A trigger answered 500
+[traffic +02:57:01] shopper requests: reserve 201: 4208, cart 200: 4172, order 200: 4238, refund 200: 4090, browse 200: 4130
+[traffic +02:57:01] bug A triggers: 500: 442
+[traffic +02:57:01] bug B triggers: 500: 171
+[traffic +02:57:02] bug B trigger answered 500
+[traffic +02:57:03] bug A trigger answered 500
+[traffic +02:57:22] bug B trigger answered 500
+[traffic +02:57:25] bug A trigger answered 500
+[traffic +02:57:41] bug B trigger answered 500
+[traffic +02:57:48] bug A trigger answered 500
+[traffic +02:58:01] shopper requests: reserve 201: 4237, cart 200: 4194, order 200: 4262, refund 200: 4111, browse 200: 4148
+[traffic +02:58:01] bug A triggers: 500: 445
+[traffic +02:58:01] bug B triggers: 500: 174
+[traffic +02:58:05] bug B trigger answered 500
+[traffic +02:58:12] bug A trigger answered 500
+[traffic +02:58:21] bug B trigger answered 500
+[traffic +02:58:28] bug A trigger answered 500
+[traffic +02:58:45] bug B trigger answered 500
+[traffic +02:58:51] bug A trigger answered 500
+[traffic +02:59:01] bug B trigger answered 500
+[traffic +02:59:01] shopper requests: reserve 201: 4267, cart 200: 4210, order 200: 4286, refund 200: 4137, browse 200: 4170
+[traffic +02:59:01] bug A triggers: 500: 448
+[traffic +02:59:01] bug B triggers: 500: 178
+[traffic +02:59:14] bug A trigger answered 500
+[traffic +02:59:23] bug B trigger answered 500
+[traffic +02:59:35] bug A trigger answered 500
+[traffic +02:59:45] bug B trigger answered 500
+[traffic +02:59:52] bug A trigger answered 500
+[traffic +03:00:01] shopper requests: reserve 201: 4287, cart 200: 4235, order 200: 4308, refund 200: 4161, browse 200: 4197
+[traffic +03:00:01] bug A triggers: 500: 451
+[traffic +03:00:01] bug B triggers: 500: 180
+[traffic +03:00:07] bug B trigger answered 500
+[traffic +03:00:14] bug A trigger answered 500
+[traffic +03:00:26] bug B trigger answered 500
+[traffic +03:00:32] bug A trigger answered 500
+[traffic +03:00:48] bug A trigger answered 500
+[traffic +03:00:50] bug B trigger answered 500
+[traffic +03:01:01] shopper requests: reserve 201: 4311, cart 200: 4257, order 200: 4330, refund 200: 4188, browse 200: 4224
+[traffic +03:01:01] bug A triggers: 500: 454
+[traffic +03:01:01] bug B triggers: 500: 183
+[traffic +03:01:09] bug B trigger answered 500
+[traffic +03:01:12] bug A trigger answered 500
+[traffic +03:01:32] bug A trigger answered 500
+[traffic +03:01:34] bug B trigger answered 500
+[traffic +03:01:54] bug A trigger answered 500
+[traffic +03:01:57] bug B trigger answered 500
+[traffic +03:02:01] shopper requests: reserve 201: 4331, cart 200: 4280, order 200: 4360, refund 200: 4207, browse 200: 4250
+[traffic +03:02:01] bug A triggers: 500: 457
+[traffic +03:02:01] bug B triggers: 500: 186
+[traffic +03:02:10] bug A trigger answered 500
+[traffic +03:02:20] bug B trigger answered 500
+[traffic +03:02:35] bug A trigger answered 500
+[traffic +03:02:37] bug B trigger answered 500
+[traffic +03:02:55] bug A trigger answered 500
+[traffic +03:02:56] bug B trigger answered 500
+[traffic +03:03:01] shopper requests: reserve 201: 4354, cart 200: 4300, order 200: 4381, refund 200: 4230, browse 200: 4273
+[traffic +03:03:01] bug A triggers: 500: 460
+[traffic +03:03:01] bug B triggers: 500: 189
+[traffic +03:03:11] bug A trigger answered 500
+[traffic +03:03:15] bug B trigger answered 500
+[traffic +03:03:30] bug B trigger answered 500
+[traffic +03:03:32] bug A trigger answered 500
+[traffic +03:03:47] bug B trigger answered 500
+[traffic +03:03:50] bug A trigger answered 500
+[traffic +03:04:01] shopper requests: reserve 201: 4370, cart 200: 4322, order 200: 4400, refund 200: 4259, browse 200: 4303
+[traffic +03:04:01] bug A triggers: 500: 463
+[traffic +03:04:01] bug B triggers: 500: 192
+[traffic +03:04:05] bug B trigger answered 500
+[traffic +03:04:13] bug A trigger answered 500
+[traffic +03:04:25] bug B trigger answered 500
+[traffic +03:04:37] bug A trigger answered 500
+[traffic +03:04:46] bug B trigger answered 500
+[traffic +03:04:53] bug A trigger answered 500
+[traffic +03:05:01] shopper requests: reserve 201: 4393, cart 200: 4348, order 200: 4428, refund 200: 4278, browse 200: 4326
+[traffic +03:05:01] bug A triggers: 500: 466
+[traffic +03:05:01] bug B triggers: 500: 195
+[traffic +03:05:04] bug B trigger answered 500
+[traffic +03:05:15] bug A trigger answered 500
+[traffic +03:05:27] bug B trigger answered 500
+[traffic +03:05:38] bug A trigger answered 500
+[traffic +03:05:43] bug B trigger answered 500
+[traffic +03:05:56] bug A trigger answered 500
+[traffic +03:06:01] shopper requests: reserve 201: 4420, cart 200: 4369, order 200: 4455, refund 200: 4295, browse 200: 4351
+[traffic +03:06:01] bug A triggers: 500: 469
+[traffic +03:06:01] bug B triggers: 500: 198
+[traffic +03:06:07] bug B trigger answered 500
+[traffic +03:06:12] bug A trigger answered 500
+[traffic +03:06:28] bug B trigger answered 500
+[traffic +03:06:35] bug A trigger answered 500
+[traffic +03:06:51] bug A trigger answered 500
+[traffic +03:06:52] bug B trigger answered 500
+[traffic +03:07:01] shopper requests: reserve 201: 4441, cart 200: 4393, order 200: 4481, refund 200: 4317, browse 200: 4372
+[traffic +03:07:01] bug A triggers: 500: 472
+[traffic +03:07:01] bug B triggers: 500: 201
+[traffic +03:07:07] bug B trigger answered 500
+[traffic +03:07:15] bug A trigger answered 500
+[traffic +03:07:29] bug B trigger answered 500
+[traffic +03:07:31] bug A trigger answered 500
+[traffic +03:07:50] bug A trigger answered 500
+[traffic +03:07:52] bug B trigger answered 500
+[traffic +03:08:01] shopper requests: reserve 201: 4466, cart 200: 4415, order 200: 4509, refund 200: 4342, browse 200: 4393
+[traffic +03:08:01] bug A triggers: 500: 475
+[traffic +03:08:01] bug B triggers: 500: 204
+[traffic +03:08:07] bug A trigger answered 500
+[traffic +03:08:09] bug B trigger answered 500
+[traffic +03:08:26] bug B trigger answered 500
+[traffic +03:08:32] bug A trigger answered 500
+[traffic +03:08:48] bug A trigger answered 500
+[traffic +03:08:50] bug B trigger answered 500
+[traffic +03:09:01] shopper requests: reserve 201: 4496, cart 200: 4441, order 200: 4530, refund 200: 4364, browse 200: 4410
+[traffic +03:09:01] bug A triggers: 500: 478
+[traffic +03:09:01] bug B triggers: 500: 207
+[traffic +03:09:07] bug B trigger answered 500
+[traffic +03:09:13] bug A trigger answered 500
+[traffic +03:09:32] bug B trigger answered 500
+[traffic +03:09:36] bug A trigger answered 500
+[traffic +03:09:47] bug B trigger answered 500
+[traffic +03:09:55] bug A trigger answered 500
+[traffic +03:10:01] shopper requests: reserve 201: 4525, cart 200: 4462, order 200: 4552, refund 200: 4390, browse 200: 4434
+[traffic +03:10:01] bug A triggers: 500: 481
+[traffic +03:10:01] bug B triggers: 500: 210
+[traffic +03:10:03] bug B trigger answered 500
+[traffic +03:10:13] bug A trigger answered 500
+[traffic +03:10:21] bug B trigger answered 500
+[traffic +03:10:32] bug A trigger answered 500
+[traffic +03:10:42] bug B trigger answered 500
+[traffic +03:10:55] bug A trigger answered 500
+[traffic +03:11:01] shopper requests: reserve 201: 4551, cart 200: 4480, order 200: 4572, refund 200: 4417, browse 200: 4459
+[traffic +03:11:01] bug A triggers: 500: 484
+[traffic +03:11:01] bug B triggers: 500: 213
+[traffic +03:11:06] bug B trigger answered 500
+[traffic +03:11:13] bug A trigger answered 500
+[traffic +03:11:26] bug B trigger answered 500
+[traffic +03:11:36] bug A trigger answered 500
+[traffic +03:11:50] bug B trigger answered 500
+[traffic +03:11:54] bug A trigger answered 500
+[traffic +03:12:01] shopper requests: reserve 201: 4577, cart 200: 4497, order 200: 4594, refund 200: 4440, browse 200: 4485
+[traffic +03:12:01] bug A triggers: 500: 487
+[traffic +03:12:01] bug B triggers: 500: 216
+[traffic +03:12:08] bug B trigger answered 500
+[traffic +03:12:18] bug A trigger answered 500
+[traffic +03:12:31] bug B trigger answered 500
+[traffic +03:12:40] bug A trigger answered 500
+[traffic +03:12:51] bug B trigger answered 500
+[traffic +03:12:56] bug A trigger answered 500
+[traffic +03:13:01] shopper requests: reserve 201: 4600, cart 200: 4527, order 200: 4612, refund 200: 4466, browse 200: 4510
+[traffic +03:13:01] bug A triggers: 500: 490
+[traffic +03:13:01] bug B triggers: 500: 219
+[traffic +03:13:12] bug B trigger answered 500
+[traffic +03:13:12] bug A trigger answered 500
+[traffic +03:13:32] bug A trigger answered 500
+[traffic +03:13:35] bug B trigger answered 500
+[traffic +03:13:56] bug A trigger answered 500
+[traffic +03:13:58] bug B trigger answered 500
+[traffic +03:14:01] shopper requests: reserve 201: 4627, cart 200: 4553, order 200: 4637, refund 200: 4487, browse 200: 4537
+[traffic +03:14:01] bug A triggers: 500: 493
+[traffic +03:14:01] bug B triggers: 500: 222
+[traffic +03:14:18] bug A trigger answered 500
+[traffic +03:14:18] bug B trigger answered 500
+[traffic +03:14:34] bug A trigger answered 500
+[traffic +03:14:37] bug B trigger answered 500
+[traffic +03:14:55] bug B trigger answered 500
+[traffic +03:14:58] bug A trigger answered 500
+[traffic +03:15:01] shopper requests: reserve 201: 4650, cart 200: 4580, order 200: 4656, refund 200: 4508, browse 200: 4557
+[traffic +03:15:01] bug A triggers: 500: 496
+[traffic +03:15:01] bug B triggers: 500: 225
+[traffic +03:15:16] bug A trigger answered 500
+[traffic +03:15:18] bug B trigger answered 500
+[traffic +03:15:39] bug A trigger answered 500
+[traffic +03:15:43] bug B trigger answered 500
+[traffic +03:16:00] bug A trigger answered 500
+[traffic +03:16:02] shopper requests: reserve 201: 4669, cart 200: 4603, order 200: 4689, refund 200: 4533, browse 200: 4576
+[traffic +03:16:02] bug A triggers: 500: 499
+[traffic +03:16:02] bug B triggers: 500: 227
+[traffic +03:16:06] bug B trigger answered 500
+[traffic +03:16:19] bug A trigger answered 500
+[traffic +03:16:28] bug B trigger answered 500
+[traffic +03:16:39] bug A trigger answered 500
+[traffic +03:16:46] bug B trigger answered 500
+[traffic +03:17:01] bug A trigger answered 500
+[traffic +03:17:02] shopper requests: reserve 201: 4696, cart 200: 4618, order 200: 4711, refund 200: 4562, browse 200: 4597
+[traffic +03:17:02] bug A triggers: 500: 502
+[traffic +03:17:02] bug B triggers: 500: 230
+[traffic +03:17:04] bug B trigger answered 500
+[traffic +03:17:18] bug A trigger answered 500
+[traffic +03:17:28] bug B trigger answered 500
+[traffic +03:17:34] bug A trigger answered 500
+[traffic +03:17:44] bug B trigger answered 500
+[traffic +03:17:53] bug A trigger answered 500
+[traffic +03:18:00] bug B trigger answered 500
+[traffic +03:18:02] shopper requests: reserve 201: 4717, cart 200: 4645, order 200: 4732, refund 200: 4586, browse 200: 4628
+[traffic +03:18:02] bug A triggers: 500: 505
+[traffic +03:18:02] bug B triggers: 500: 234
+[traffic +03:18:13] bug A trigger answered 500
+[traffic +03:18:20] bug B trigger answered 500
+[traffic +03:18:31] bug A trigger answered 500
+[traffic +03:18:42] bug B trigger answered 500
+[traffic +03:18:53] bug A trigger answered 500
+[traffic +03:19:00] bug B trigger answered 500
+[traffic +03:19:02] shopper requests: reserve 201: 4744, cart 200: 4667, order 200: 4758, refund 200: 4605, browse 200: 4658
+[traffic +03:19:02] bug A triggers: 500: 508
+[traffic +03:19:02] bug B triggers: 500: 237
+[traffic +03:19:18] bug A trigger answered 500
+[traffic +03:19:24] bug B trigger answered 500
+[traffic +03:19:35] bug A trigger answered 500
+[traffic +03:19:41] bug B trigger answered 500
+[traffic +03:19:57] bug B trigger answered 500
+[traffic +03:19:59] bug A trigger answered 500
+[traffic +03:20:02] shopper requests: reserve 201: 4760, cart 200: 4693, order 200: 4782, refund 200: 4626, browse 200: 4686
+[traffic +03:20:02] bug A triggers: 500: 511
+[traffic +03:20:02] bug B triggers: 500: 240
+[traffic +03:20:16] bug A trigger answered 500
+[traffic +03:20:22] bug B trigger answered 500
+[traffic +03:20:36] bug A trigger answered 500
+[traffic +03:20:47] bug B trigger answered 500
+[traffic +03:20:52] bug A trigger answered 500
+[traffic +03:21:02] shopper requests: reserve 201: 4783, cart 200: 4720, order 200: 4806, refund 200: 4648, browse 200: 4709
+[traffic +03:21:02] bug A triggers: 500: 514
+[traffic +03:21:02] bug B triggers: 500: 242
+[traffic +03:21:09] bug B trigger answered 500
+[traffic +03:21:14] bug A trigger answered 500
+[traffic +03:21:28] bug B trigger answered 500
+[traffic +03:21:31] bug A trigger answered 500
+[traffic +03:21:47] bug A trigger answered 500
+[traffic +03:21:49] bug B trigger answered 500
+[traffic +03:22:02] shopper requests: reserve 201: 4809, cart 200: 4748, order 200: 4831, refund 200: 4670, browse 200: 4729
+[traffic +03:22:02] bug A triggers: 500: 517
+[traffic +03:22:02] bug B triggers: 500: 245
+[traffic +03:22:04] bug B trigger answered 500
+[traffic +03:22:11] bug A trigger answered 500
+[traffic +03:22:22] bug B trigger answered 500
+[traffic +03:22:33] bug A trigger answered 500
+[traffic +03:22:38] bug B trigger answered 500
+[traffic +03:22:53] bug A trigger answered 500
+[traffic +03:23:01] bug B trigger answered 500
+[traffic +03:23:02] shopper requests: reserve 201: 4831, cart 200: 4771, order 200: 4858, refund 200: 4690, browse 200: 4753
+[traffic +03:23:02] bug A triggers: 500: 520
+[traffic +03:23:02] bug B triggers: 500: 249
+[traffic +03:23:10] bug A trigger answered 500
+[traffic +03:23:26] bug B trigger answered 500
+[traffic +03:23:34] bug A trigger answered 500
+[traffic +03:23:49] bug A trigger answered 500
+[traffic +03:23:50] bug B trigger answered 500
+[traffic +03:24:02] shopper requests: reserve 201: 4851, cart 200: 4798, order 200: 4873, refund 200: 4715, browse 200: 4780
+[traffic +03:24:02] bug A triggers: 500: 523
+[traffic +03:24:02] bug B triggers: 500: 251
+[traffic +03:24:09] bug A trigger answered 500
+[traffic +03:24:12] bug B trigger answered 500
+[traffic +03:24:27] bug A trigger answered 500
+[traffic +03:24:31] bug B trigger answered 500
+[traffic +03:24:46] bug A trigger answered 500
+[traffic +03:24:55] bug B trigger answered 500
+[traffic +03:25:02] shopper requests: reserve 201: 4875, cart 200: 4822, order 200: 4898, refund 200: 4739, browse 200: 4800
+[traffic +03:25:02] bug A triggers: 500: 526
+[traffic +03:25:02] bug B triggers: 500: 254
+[traffic +03:25:08] bug A trigger answered 500
+[traffic +03:25:13] bug B trigger answered 500
+[traffic +03:25:24] bug A trigger answered 500
+[traffic +03:25:36] bug B trigger answered 500
+[traffic +03:25:40] bug A trigger answered 500
+[traffic +03:25:53] bug B trigger answered 500
+[traffic +03:26:01] bug A trigger answered 500
+[traffic +03:26:02] shopper requests: reserve 201: 4900, cart 200: 4848, order 200: 4922, refund 200: 4759, browse 200: 4827
+[traffic +03:26:02] bug A triggers: 500: 530
+[traffic +03:26:02] bug B triggers: 500: 257
+[traffic +03:26:13] bug B trigger answered 500
+[traffic +03:26:21] bug A trigger answered 500
+[traffic +03:26:36] bug B trigger answered 500
+[traffic +03:26:46] bug A trigger answered 500
+[traffic +03:26:52] bug B trigger answered 500
+[traffic +03:27:02] shopper requests: reserve 201: 4931, cart 200: 4872, order 200: 4943, refund 200: 4775, browse 200: 4854
+[traffic +03:27:02] bug A triggers: 500: 532
+[traffic +03:27:02] bug B triggers: 500: 260
+[traffic +03:27:07] bug B trigger answered 500
+[traffic +03:27:07] bug A trigger answered 500
+[traffic +03:27:29] bug B trigger answered 500
+[traffic +03:27:31] bug A trigger answered 500
+[traffic +03:27:52] bug B trigger answered 500
+[traffic +03:27:53] bug A trigger answered 500
+[traffic +03:28:02] shopper requests: reserve 201: 4948, cart 200: 4897, order 200: 4974, refund 200: 4795, browse 200: 4877
+[traffic +03:28:02] bug A triggers: 500: 535
+[traffic +03:28:02] bug B triggers: 500: 263
+[traffic +03:28:07] bug B trigger answered 500
+[traffic +03:28:09] bug A trigger answered 500
+[traffic +03:28:24] bug B trigger answered 500
+[traffic +03:28:26] bug A trigger answered 500
+[traffic +03:28:41] bug A trigger answered 500
+[traffic +03:28:46] bug B trigger answered 500
+[traffic +03:29:02] shopper requests: reserve 201: 4966, cart 200: 4933, order 200: 4992, refund 200: 4818, browse 200: 4904
+[traffic +03:29:02] bug A triggers: 500: 538
+[traffic +03:29:02] bug B triggers: 500: 266
+[traffic +03:29:05] bug A trigger answered 500
+[traffic +03:29:08] bug B trigger answered 500
+[traffic +03:29:25] bug A trigger answered 500
+[traffic +03:29:27] bug B trigger answered 500
+[traffic +03:29:42] bug A trigger answered 500
+[traffic +03:29:51] bug B trigger answered 500
+[traffic +03:29:59] bug A trigger answered 500
+[traffic +03:30:00] bug C starts: POST /webhooks/payment with a cut-off JSON body
+[traffic +03:30:00] bug C trigger answered 500
+[traffic +03:30:02] shopper requests: reserve 201: 4987, cart 200: 4961, order 200: 5011, refund 200: 4841, browse 200: 4923
+[traffic +03:30:02] bug A triggers: 500: 542
+[traffic +03:30:02] bug B triggers: 500: 269
+[traffic +03:30:02] bug C triggers: 500: 1
+[traffic +03:30:14] bug B trigger answered 500
+[traffic +03:30:17] bug A trigger answered 500
+[traffic +03:30:20] bug C trigger answered 500
+[traffic +03:30:29] bug B trigger answered 500
+[traffic +03:30:38] bug A trigger answered 500
+[traffic +03:30:44] bug C trigger answered 500
+[traffic +03:30:49] bug B trigger answered 500
+[traffic +03:30:57] bug A trigger answered 500
+[traffic +03:31:02] shopper requests: reserve 201: 5010, cart 200: 4983, order 200: 5042, refund 200: 4863, browse 200: 4944
+[traffic +03:31:02] bug A triggers: 500: 545
+[traffic +03:31:02] bug B triggers: 500: 272
+[traffic +03:31:02] bug C triggers: 500: 3
+[traffic +03:31:05] bug C trigger answered 500
+[traffic +03:31:08] bug B trigger answered 500
+[traffic +03:31:21] bug A trigger answered 500
+[traffic +03:31:28] bug C trigger answered 500
+[traffic +03:31:30] bug B trigger answered 500
+[traffic +03:31:45] bug A trigger answered 500
+[traffic +03:31:48] bug B trigger answered 500
+[traffic +03:31:52] bug C trigger answered 500
+[traffic +03:32:02] shopper requests: reserve 201: 5030, cart 200: 5010, order 200: 5058, refund 200: 4889, browse 200: 4967
+[traffic +03:32:02] bug A triggers: 500: 547
+[traffic +03:32:02] bug B triggers: 500: 275
+[traffic +03:32:02] bug C triggers: 500: 6
+[traffic +03:32:03] bug A trigger answered 500
+[traffic +03:32:09] bug C trigger answered 500
+[traffic +03:32:12] bug B trigger answered 500
+[traffic +03:32:23] bug A trigger answered 500
+[traffic +03:32:24] bug C trigger answered 500
+[traffic +03:32:28] bug B trigger answered 500
+[traffic +03:32:42] bug A trigger answered 500
+[traffic +03:32:44] bug C trigger answered 500
+[traffic +03:32:51] bug B trigger answered 500
+[traffic +03:32:58] bug A trigger answered 500
+[traffic +03:33:02] shopper requests: reserve 201: 5057, cart 200: 5036, order 200: 5075, refund 200: 4914, browse 200: 4984
+[traffic +03:33:02] bug A triggers: 500: 551
+[traffic +03:33:02] bug B triggers: 500: 278
+[traffic +03:33:02] bug C triggers: 500: 9
+[traffic +03:33:03] bug C trigger answered 500
+[traffic +03:33:15] bug B trigger answered 500
+[traffic +03:33:19] bug A trigger answered 500
+[traffic +03:33:20] bug C trigger answered 500
+[traffic +03:33:35] bug B trigger answered 500
+[traffic +03:33:40] bug C trigger answered 500
+[traffic +03:33:43] bug A trigger answered 500
+[traffic +03:33:57] bug B trigger answered 500
+[traffic +03:34:02] shopper requests: reserve 201: 5083, cart 200: 5063, order 200: 5102, refund 200: 4931, browse 200: 5005
+[traffic +03:34:02] bug A triggers: 500: 553
+[traffic +03:34:02] bug B triggers: 500: 281
+[traffic +03:34:02] bug C triggers: 500: 12
+[traffic +03:34:04] bug A trigger answered 500
+[traffic +03:34:05] bug C trigger answered 500
+[traffic +03:34:21] bug C trigger answered 500
+[traffic +03:34:22] bug B trigger answered 500
+[traffic +03:34:28] bug A trigger answered 500
+[traffic +03:34:45] bug C trigger answered 500
+[traffic +03:34:46] bug A trigger answered 500
+[traffic +03:34:47] bug B trigger answered 500
+[traffic +03:35:02] shopper requests: reserve 201: 5108, cart 200: 5089, order 200: 5125, refund 200: 4953, browse 200: 5029
+[traffic +03:35:02] bug A triggers: 500: 556
+[traffic +03:35:02] bug B triggers: 500: 283
+[traffic +03:35:02] bug C triggers: 500: 15
+[traffic +03:35:03] bug B trigger answered 500
+[traffic +03:35:05] bug A trigger answered 500
+[traffic +03:35:09] bug C trigger answered 500
+[traffic +03:35:25] bug B trigger answered 500
+[traffic +03:35:29] bug A trigger answered 500
+[traffic +03:35:32] bug C trigger answered 500
+[traffic +03:35:47] bug B trigger answered 500
+[traffic +03:35:48] bug A trigger answered 500
+[traffic +03:35:57] bug C trigger answered 500
+[traffic +03:36:02] shopper requests: reserve 201: 5140, cart 200: 5114, order 200: 5141, refund 200: 4974, browse 200: 5052
+[traffic +03:36:02] bug A triggers: 500: 559
+[traffic +03:36:02] bug B triggers: 500: 286
+[traffic +03:36:02] bug C triggers: 500: 18
+[traffic +03:36:04] bug A trigger answered 500
+[traffic +03:36:07] bug B trigger answered 500
+[traffic +03:36:18] bug C trigger answered 500
+[traffic +03:36:22] bug A trigger answered 500
+[traffic +03:36:28] bug B trigger answered 500
+[traffic +03:36:41] bug C trigger answered 500
+[traffic +03:36:46] bug B trigger answered 500
+[traffic +03:36:46] bug A trigger answered 500
+[traffic +03:37:02] shopper requests: reserve 201: 5163, cart 200: 5132, order 200: 5161, refund 200: 5003, browse 200: 5082
+[traffic +03:37:02] bug A triggers: 500: 562
+[traffic +03:37:02] bug B triggers: 500: 289
+[traffic +03:37:02] bug C triggers: 500: 20
+[traffic +03:37:03] bug C trigger answered 500
+[traffic +03:37:04] bug A trigger answered 500
+[traffic +03:37:09] bug B trigger answered 500
+[traffic +03:37:21] bug C trigger answered 500
+[traffic +03:37:21] bug A trigger answered 500
+[traffic +03:37:29] bug B trigger answered 500
+[traffic +03:37:38] bug C trigger answered 500
+[traffic +03:37:44] bug A trigger answered 500
+[traffic +03:37:48] bug B trigger answered 500
+[traffic +03:38:02] bug C trigger answered 500
+[traffic +03:38:02] shopper requests: reserve 201: 5184, cart 200: 5154, order 200: 5191, refund 200: 5024, browse 200: 5102
+[traffic +03:38:02] bug A triggers: 500: 565
+[traffic +03:38:02] bug B triggers: 500: 292
+[traffic +03:38:02] bug C triggers: 500: 24
+[traffic +03:38:08] bug A trigger answered 500
+[traffic +03:38:13] bug B trigger answered 500
+[traffic +03:38:19] bug C trigger answered 500
+[traffic +03:38:27] bug A trigger answered 500
+[traffic +03:38:33] bug B trigger answered 500
+[traffic +03:38:39] bug C trigger answered 500
+[traffic +03:38:49] bug A trigger answered 500
+[traffic +03:38:57] bug C trigger answered 500
+[traffic +03:38:58] bug B trigger answered 500
+[traffic +03:39:02] shopper requests: reserve 201: 5216, cart 200: 5180, order 200: 5209, refund 200: 5046, browse 200: 5126
+[traffic +03:39:02] bug A triggers: 500: 568
+[traffic +03:39:02] bug B triggers: 500: 295
+[traffic +03:39:02] bug C triggers: 500: 27
+[traffic +03:39:12] bug A trigger answered 500
+[traffic +03:39:14] bug C trigger answered 500
+[traffic +03:39:15] bug B trigger answered 500
+[traffic +03:39:32] bug A trigger answered 500
+[traffic +03:39:35] bug B trigger answered 500
+[traffic +03:39:36] bug C trigger answered 500
+[traffic +03:39:52] bug B trigger answered 500
+[traffic +03:39:53] bug A trigger answered 500
+[traffic +03:39:58] bug C trigger answered 500
+[traffic +03:40:02] shopper requests: reserve 201: 5235, cart 200: 5208, order 200: 5234, refund 200: 5074, browse 200: 5145
+[traffic +03:40:02] bug A triggers: 500: 571
+[traffic +03:40:02] bug B triggers: 500: 298
+[traffic +03:40:02] bug C triggers: 500: 30
+[traffic +03:40:15] bug B trigger answered 500
+[traffic +03:40:16] bug A trigger answered 500
+[traffic +03:40:20] bug C trigger answered 500
+[traffic +03:40:33] bug B trigger answered 500
+[traffic +03:40:35] bug A trigger answered 500
+[traffic +03:40:40] bug C trigger answered 500
+[traffic +03:40:54] bug A trigger answered 500
+[traffic +03:40:57] bug B trigger answered 500
+[traffic +03:40:59] bug C trigger answered 500
+[traffic +03:41:02] shopper requests: reserve 201: 5262, cart 200: 5226, order 200: 5258, refund 200: 5102, browse 200: 5170
+[traffic +03:41:02] bug A triggers: 500: 574
+[traffic +03:41:02] bug B triggers: 500: 301
+[traffic +03:41:02] bug C triggers: 500: 33
+[traffic +03:41:17] bug A trigger answered 500
+[traffic +03:41:18] bug C trigger answered 500
+[traffic +03:41:18] bug B trigger answered 500
+[traffic +03:41:34] bug A trigger answered 500
+[traffic +03:41:42] bug C trigger answered 500
+[traffic +03:41:42] bug B trigger answered 500
+[traffic +03:41:54] bug A trigger answered 500
+[traffic +03:42:02] shopper requests: reserve 201: 5283, cart 200: 5253, order 200: 5276, refund 200: 5123, browse 200: 5203
+[traffic +03:42:02] bug A triggers: 500: 577
+[traffic +03:42:02] bug B triggers: 500: 303
+[traffic +03:42:02] bug C triggers: 500: 35
+[traffic +03:42:05] bug C trigger answered 500
+[traffic +03:42:05] bug B trigger answered 500
+[traffic +03:42:18] bug A trigger answered 500
+[traffic +03:42:20] bug C trigger answered 500
+[traffic +03:42:30] bug B trigger answered 500
+[traffic +03:42:37] bug A trigger answered 500
+[traffic +03:42:38] bug C trigger answered 500
+[traffic +03:42:49] bug B trigger answered 500
+[traffic +03:42:55] bug A trigger answered 500
+[traffic +03:43:00] bug C trigger answered 500
+[traffic +03:43:02] shopper requests: reserve 201: 5307, cart 200: 5276, order 200: 5296, refund 200: 5147, browse 200: 5226
+[traffic +03:43:02] bug A triggers: 500: 580
+[traffic +03:43:02] bug B triggers: 500: 306
+[traffic +03:43:02] bug C triggers: 500: 39
+[traffic +03:43:12] bug B trigger answered 500
+[traffic +03:43:19] bug A trigger answered 500
+[traffic +03:43:22] bug C trigger answered 500
+[traffic +03:43:29] bug B trigger answered 500
+[traffic +03:43:37] bug C trigger answered 500
+[traffic +03:43:42] bug A trigger answered 500
+[traffic +03:43:47] bug B trigger answered 500
+[traffic +03:43:55] bug C trigger answered 500
+[traffic +03:44:02] shopper requests: reserve 201: 5327, cart 200: 5307, order 200: 5320, refund 200: 5168, browse 200: 5250
+[traffic +03:44:02] bug A triggers: 500: 582
+[traffic +03:44:02] bug B triggers: 500: 309
+[traffic +03:44:02] bug C triggers: 500: 42
+[traffic +03:44:03] bug A trigger answered 500
+[traffic +03:44:05] bug B trigger answered 500
+[traffic +03:44:14] bug C trigger answered 500
+[traffic +03:44:19] bug A trigger answered 500
+[traffic +03:44:28] bug B trigger answered 500
+[traffic +03:44:29] bug C trigger answered 500
+[traffic +03:44:35] bug A trigger answered 500
+[traffic +03:44:50] bug B trigger answered 500
+[traffic +03:44:52] bug C trigger answered 500
+[traffic +03:44:52] bug A trigger answered 500
+[traffic +03:45:02] shopper requests: reserve 201: 5358, cart 200: 5327, order 200: 5335, refund 200: 5191, browse 200: 5281
+[traffic +03:45:02] bug A triggers: 500: 586
+[traffic +03:45:02] bug B triggers: 500: 312
+[traffic +03:45:02] bug C triggers: 500: 45
+[traffic +03:45:06] bug B trigger answered 500
+[traffic +03:45:15] bug A trigger answered 500
+[traffic +03:45:15] bug C trigger answered 500
+[traffic +03:45:28] bug B trigger answered 500
+[traffic +03:45:37] bug C trigger answered 500
+[traffic +03:45:38] bug A trigger answered 500
+[traffic +03:45:52] bug B trigger answered 500
+[traffic +03:45:56] bug C trigger answered 500
+[traffic +03:45:57] bug A trigger answered 500
+[traffic +03:46:02] shopper requests: reserve 201: 5379, cart 200: 5353, order 200: 5364, refund 200: 5208, browse 200: 5308
+[traffic +03:46:02] bug A triggers: 500: 589
+[traffic +03:46:02] bug B triggers: 500: 315
+[traffic +03:46:02] bug C triggers: 500: 48
+[traffic +03:46:16] bug B trigger answered 500
+[traffic +03:46:17] bug A trigger answered 500
+[traffic +03:46:18] bug C trigger answered 500
+[traffic +03:46:34] bug B trigger answered 500
+[traffic +03:46:38] bug A trigger answered 500
+[traffic +03:46:40] bug C trigger answered 500
+[traffic +03:46:58] bug B trigger answered 500
+[traffic +03:46:59] bug A trigger answered 500
+[traffic +03:47:02] shopper requests: reserve 201: 5401, cart 200: 5372, order 200: 5389, refund 200: 5233, browse 200: 5329
+[traffic +03:47:02] bug A triggers: 500: 592
+[traffic +03:47:02] bug B triggers: 500: 318
+[traffic +03:47:02] bug C triggers: 500: 50
+[traffic +03:47:02] bug C trigger answered 500
+[traffic +03:47:14] bug B trigger answered 500
+[traffic +03:47:18] bug C trigger answered 500
+[traffic +03:47:21] bug A trigger answered 500
+[traffic +03:47:30] bug B trigger answered 500
+[traffic +03:47:41] bug C trigger answered 500
+[traffic +03:47:43] bug A trigger answered 500
+[traffic +03:47:51] bug B trigger answered 500
+[traffic +03:47:57] bug C trigger answered 500
+[traffic +03:47:59] bug A trigger answered 500
+[traffic +03:48:02] shopper requests: reserve 201: 5425, cart 200: 5393, order 200: 5415, refund 200: 5257, browse 200: 5351
+[traffic +03:48:02] bug A triggers: 500: 595
+[traffic +03:48:02] bug B triggers: 500: 321
+[traffic +03:48:02] bug C triggers: 500: 54
+[traffic +03:48:08] bug B trigger answered 500
+[traffic +03:48:19] bug A trigger answered 500
+[traffic +03:48:19] bug C trigger answered 500
+[traffic +03:48:23] bug B trigger answered 500
+[traffic +03:48:39] bug A trigger answered 500
+[traffic +03:48:43] bug C trigger answered 500
+[traffic +03:48:44] bug B trigger answered 500
+[traffic +03:48:58] bug C trigger answered 500
+[traffic +03:48:59] bug B trigger answered 500
+[traffic +03:49:02] shopper requests: reserve 201: 5446, cart 200: 5413, order 200: 5439, refund 200: 5285, browse 200: 5381
+[traffic +03:49:02] bug A triggers: 500: 597
+[traffic +03:49:02] bug B triggers: 500: 325
+[traffic +03:49:02] bug C triggers: 500: 57
+[traffic +03:49:02] bug A trigger answered 500
+[traffic +03:49:14] bug C trigger answered 500
+[traffic +03:49:20] bug B trigger answered 500
+[traffic +03:49:23] bug A trigger answered 500
+[traffic +03:49:33] bug C trigger answered 500
+[traffic +03:49:40] bug B trigger answered 500
+[traffic +03:49:48] bug A trigger answered 500
+[traffic +03:49:50] bug C trigger answered 500
+[traffic +03:49:55] bug B trigger answered 500
+[traffic +03:50:02] shopper requests: reserve 201: 5476, cart 200: 5436, order 200: 5458, refund 200: 5301, browse 200: 5407
+[traffic +03:50:02] bug A triggers: 500: 600
+[traffic +03:50:02] bug B triggers: 500: 328
+[traffic +03:50:02] bug C triggers: 500: 60
+[traffic +03:50:06] bug C trigger answered 500
+[traffic +03:50:06] bug A trigger answered 500
+[traffic +03:50:14] bug B trigger answered 500
+[traffic +03:50:27] bug C trigger answered 500
+[traffic +03:50:31] bug A trigger answered 500
+[traffic +03:50:37] bug B trigger answered 500
+[traffic +03:50:49] bug A trigger answered 500
+[traffic +03:50:50] bug C trigger answered 500
+[traffic +03:51:00] bug B trigger answered 500
+[traffic +03:51:02] shopper requests: reserve 201: 5503, cart 200: 5461, order 200: 5486, refund 200: 5317, browse 200: 5428
+[traffic +03:51:02] bug A triggers: 500: 603
+[traffic +03:51:02] bug B triggers: 500: 331
+[traffic +03:51:02] bug C triggers: 500: 63
+[traffic +03:51:09] bug A trigger answered 500
+[traffic +03:51:10] bug C trigger answered 500
+[traffic +03:51:23] bug B trigger answered 500
+[traffic +03:51:31] bug A trigger answered 500
+[traffic +03:51:33] bug C trigger answered 500
+[traffic +03:51:45] bug B trigger answered 500
+[traffic +03:51:48] bug A trigger answered 500
+[traffic +03:51:53] bug C trigger answered 500
+[traffic +03:52:02] shopper requests: reserve 201: 5517, cart 200: 5488, order 200: 5509, refund 200: 5339, browse 200: 5456
+[traffic +03:52:02] bug A triggers: 500: 606
+[traffic +03:52:02] bug B triggers: 500: 333
+[traffic +03:52:02] bug C triggers: 500: 66
+[traffic +03:52:03] bug A trigger answered 500
+[traffic +03:52:08] bug B trigger answered 500
+[traffic +03:52:12] bug C trigger answered 500
+[traffic +03:52:22] bug A trigger answered 500
+[traffic +03:52:29] bug B trigger answered 500
+[traffic +03:52:35] bug C trigger answered 500
+[traffic +03:52:45] bug A trigger answered 500
+[traffic +03:52:52] bug B trigger answered 500
+[traffic +03:52:56] bug C trigger answered 500
+[traffic +03:53:02] shopper requests: reserve 201: 5536, cart 200: 5506, order 200: 5528, refund 200: 5365, browse 200: 5483
+[traffic +03:53:02] bug A triggers: 500: 609
+[traffic +03:53:02] bug B triggers: 500: 336
+[traffic +03:53:02] bug C triggers: 500: 69
+[traffic +03:53:03] bug A trigger answered 500
+[traffic +03:53:11] bug B trigger answered 500
+[traffic +03:53:13] bug C trigger answered 500
+[traffic +03:53:19] bug A trigger answered 500
+[traffic +03:53:29] bug C trigger answered 500
+[traffic +03:53:32] bug B trigger answered 500
+[traffic +03:53:37] bug A trigger answered 500
+[traffic +03:53:52] bug C trigger answered 500
+[traffic +03:53:52] bug B trigger answered 500
+[traffic +03:53:53] bug A trigger answered 500
+[traffic +03:54:02] shopper requests: reserve 201: 5559, cart 200: 5536, order 200: 5549, refund 200: 5386, browse 200: 5504
+[traffic +03:54:02] bug A triggers: 500: 613
+[traffic +03:54:02] bug B triggers: 500: 339
+[traffic +03:54:02] bug C triggers: 500: 72
+[traffic +03:54:09] bug A trigger answered 500
+[traffic +03:54:10] bug C trigger answered 500
+[traffic +03:54:13] bug B trigger answered 500
+[traffic +03:54:25] bug C trigger answered 500
+[traffic +03:54:26] bug A trigger answered 500
+[traffic +03:54:33] bug B trigger answered 500
+[traffic +03:54:41] bug C trigger answered 500
+[traffic +03:54:41] bug A trigger answered 500
+[traffic +03:54:51] bug B trigger answered 500
+[traffic +03:54:57] bug C trigger answered 500
+[traffic +03:55:02] bug A trigger answered 500
+[traffic +03:55:02] shopper requests: reserve 201: 5575, cart 200: 5556, order 200: 5583, refund 200: 5408, browse 200: 5535
+[traffic +03:55:02] bug A triggers: 500: 617
+[traffic +03:55:02] bug B triggers: 500: 342
+[traffic +03:55:02] bug C triggers: 500: 76
+[traffic +03:55:11] bug B trigger answered 500
+[traffic +03:55:15] bug C trigger answered 500
+[traffic +03:55:26] bug A trigger answered 500
+[traffic +03:55:30] bug B trigger answered 500
+[traffic +03:55:34] bug C trigger answered 500
+[traffic +03:55:43] bug A trigger answered 500
+[traffic +03:55:52] bug C trigger answered 500
+[traffic +03:55:53] bug B trigger answered 500
+[traffic +03:56:02] shopper requests: reserve 201: 5607, cart 200: 5575, order 200: 5608, refund 200: 5431, browse 200: 5553
+[traffic +03:56:02] bug A triggers: 500: 619
+[traffic +03:56:02] bug B triggers: 500: 345
+[traffic +03:56:02] bug C triggers: 500: 79
+[traffic +03:56:07] bug A trigger answered 500
+[traffic +03:56:10] bug C trigger answered 500
+[traffic +03:56:13] bug B trigger answered 500
+[traffic +03:56:31] bug B trigger answered 500
+[traffic +03:56:32] bug A trigger answered 500
+[traffic +03:56:34] bug C trigger answered 500
+[traffic +03:56:46] bug B trigger answered 500
+[traffic +03:56:52] bug A trigger answered 500
+[traffic +03:56:54] bug C trigger answered 500
+[traffic +03:57:02] shopper requests: reserve 201: 5631, cart 200: 5598, order 200: 5633, refund 200: 5451, browse 200: 5575
+[traffic +03:57:02] bug A triggers: 500: 622
+[traffic +03:57:02] bug B triggers: 500: 348
+[traffic +03:57:02] bug C triggers: 500: 82
+[traffic +03:57:09] bug B trigger answered 500
+[traffic +03:57:09] bug C trigger answered 500
+[traffic +03:57:17] bug A trigger answered 500
+[traffic +03:57:27] bug C trigger answered 500
+[traffic +03:57:33] bug B trigger answered 500
+[traffic +03:57:39] bug A trigger answered 500
+[traffic +03:57:47] bug C trigger answered 500
+[traffic +03:57:53] bug B trigger answered 500
+[traffic +03:58:02] bug C trigger answered 500
+[traffic +03:58:02] shopper requests: reserve 201: 5657, cart 200: 5617, order 200: 5662, refund 200: 5479, browse 200: 5589
+[traffic +03:58:02] bug A triggers: 500: 624
+[traffic +03:58:02] bug B triggers: 500: 351
+[traffic +03:58:02] bug C triggers: 500: 86
+[traffic +03:58:02] bug A trigger answered 500
+[traffic +03:58:13] bug B trigger answered 500
+[traffic +03:58:23] bug A trigger answered 500
+[traffic +03:58:27] bug C trigger answered 500
+[traffic +03:58:37] bug B trigger answered 500
+[traffic +03:58:46] bug A trigger answered 500
+[traffic +03:58:51] bug C trigger answered 500
+[traffic +03:59:02] shopper requests: reserve 201: 5677, cart 200: 5641, order 200: 5682, refund 200: 5504, browse 200: 5616
+[traffic +03:59:02] bug A triggers: 500: 627
+[traffic +03:59:02] bug B triggers: 500: 353
+[traffic +03:59:02] bug C triggers: 500: 88
+[traffic +03:59:02] bug B trigger answered 500
+[traffic +03:59:05] bug A trigger answered 500
+[traffic +03:59:15] bug C trigger answered 500
+[traffic +03:59:21] bug B trigger answered 500
+[traffic +03:59:22] bug A trigger answered 500
+[traffic +03:59:37] bug A trigger answered 500
+[traffic +03:59:37] bug C trigger answered 500
+[traffic +03:59:39] bug B trigger answered 500
+[traffic +03:59:55] bug C trigger answered 500
+[traffic +03:59:57] bug A trigger answered 500
+[traffic +04:00:00] bug B trigger answered 500
+[traffic +04:00:02] shopper requests: reserve 201: 5700, cart 200: 5667, order 200: 5707, refund 200: 5526, browse 200: 5641
+[traffic +04:00:02] bug A triggers: 500: 631
+[traffic +04:00:02] bug B triggers: 500: 357
+[traffic +04:00:02] bug C triggers: 500: 91
+[traffic +04:00:13] bug A trigger answered 500
+[traffic +04:00:16] bug B trigger answered 500
+[traffic +04:00:17] bug C trigger answered 500
+[traffic +04:00:29] bug A trigger answered 500
+[traffic +04:00:39] bug B trigger answered 500
+[traffic +04:00:40] bug C trigger answered 500
+[traffic +04:00:50] bug A trigger answered 500
+[traffic +04:00:57] bug C trigger answered 500
+[traffic +04:00:58] bug B trigger answered 500
+[traffic +04:01:02] shopper requests: reserve 201: 5718, cart 200: 5692, order 200: 5733, refund 200: 5547, browse 200: 5664
+[traffic +04:01:02] bug A triggers: 500: 634
+[traffic +04:01:02] bug B triggers: 500: 360
+[traffic +04:01:02] bug C triggers: 500: 94
+[traffic +04:01:05] bug A trigger answered 500
+[traffic +04:01:17] bug B trigger answered 500
+[traffic +04:01:21] bug A trigger answered 500
+[traffic +04:01:22] bug C trigger answered 500
+[traffic +04:01:37] bug B trigger answered 500
+[traffic +04:01:40] bug C trigger answered 500
+[traffic +04:01:46] bug A trigger answered 500
+[traffic +04:01:53] bug B trigger answered 500
+[traffic +04:02:02] shopper requests: reserve 201: 5746, cart 200: 5717, order 200: 5754, refund 200: 5563, browse 200: 5696
+[traffic +04:02:02] bug A triggers: 500: 637
+[traffic +04:02:02] bug B triggers: 500: 363
+[traffic +04:02:02] bug C triggers: 500: 96
+[traffic +04:02:03] bug A trigger answered 500
+[traffic +04:02:04] bug C trigger answered 500
+[traffic +04:02:14] bug B trigger answered 500
+[traffic +04:02:27] bug A trigger answered 500
+[traffic +04:02:28] bug C trigger answered 500
+[traffic +04:02:32] bug B trigger answered 500
+[traffic +04:02:50] bug C trigger answered 500
+[traffic +04:02:51] bug A trigger answered 500
+[traffic +04:02:53] bug B trigger answered 500
+[traffic +04:03:02] shopper requests: reserve 201: 5773, cart 200: 5735, order 200: 5776, refund 200: 5585, browse 200: 5725
+[traffic +04:03:02] bug A triggers: 500: 640
+[traffic +04:03:02] bug B triggers: 500: 366
+[traffic +04:03:02] bug C triggers: 500: 99
+[traffic +04:03:08] bug A trigger answered 500
+[traffic +04:03:14] bug C trigger answered 500
+[traffic +04:03:15] bug B trigger answered 500
+[traffic +04:03:25] bug A trigger answered 500
+[traffic +04:03:30] bug B trigger answered 500
+[traffic +04:03:34] bug C trigger answered 500
+[traffic +04:03:45] bug A trigger answered 500
+[traffic +04:03:47] bug B trigger answered 500
+[traffic +04:03:54] bug C trigger answered 500
+[traffic +04:04:00] bug A trigger answered 500
+[traffic +04:04:02] shopper requests: reserve 201: 5802, cart 200: 5754, order 200: 5799, refund 200: 5609, browse 200: 5749
+[traffic +04:04:02] bug A triggers: 500: 644
+[traffic +04:04:02] bug B triggers: 500: 369
+[traffic +04:04:02] bug C triggers: 500: 102
+[traffic +04:04:05] bug B trigger answered 500
+[traffic +04:04:12] bug C trigger answered 500
+[traffic +04:04:24] bug A trigger answered 500
+[traffic +04:04:27] bug C trigger answered 500
+[traffic +04:04:30] bug B trigger answered 500
+[traffic +04:04:47] bug A trigger answered 500
+[traffic +04:04:51] bug C trigger answered 500
+[traffic +04:04:52] bug B trigger answered 500
+[traffic +04:05:02] shopper requests: reserve 201: 5830, cart 200: 5782, order 200: 5817, refund 200: 5631, browse 200: 5766
+[traffic +04:05:02] bug A triggers: 500: 646
+[traffic +04:05:02] bug B triggers: 500: 372
+[traffic +04:05:02] bug C triggers: 500: 105
+[traffic +04:05:07] bug C trigger answered 500
+[traffic +04:05:07] bug A trigger answered 500
+[traffic +04:05:14] bug B trigger answered 500
+[traffic +04:05:25] bug C trigger answered 500
+[traffic +04:05:28] bug A trigger answered 500
+[traffic +04:05:30] bug B trigger answered 500
+[traffic +04:05:46] bug B trigger answered 500
+[traffic +04:05:47] bug C trigger answered 500
+[traffic +04:05:47] bug A trigger answered 500
+[traffic +04:06:01] bug B trigger answered 500
+[traffic +04:06:02] shopper requests: reserve 201: 5859, cart 200: 5803, order 200: 5839, refund 200: 5655, browse 200: 5794
+[traffic +04:06:02] bug A triggers: 500: 649
+[traffic +04:06:02] bug B triggers: 500: 376
+[traffic +04:06:02] bug C triggers: 500: 108
+[traffic +04:06:05] bug C trigger answered 500
+[traffic +04:06:11] bug A trigger answered 500
+[traffic +04:06:22] bug B trigger answered 500
+[traffic +04:06:27] bug C trigger answered 500
+[traffic +04:06:30] bug A trigger answered 500
+[traffic +04:06:43] bug B trigger answered 500
+[traffic +04:06:48] bug C trigger answered 500
+[traffic +04:06:52] bug A trigger answered 500
+[traffic +04:07:02] shopper requests: reserve 201: 5888, cart 200: 5833, order 200: 5861, refund 200: 5674, browse 200: 5816
+[traffic +04:07:02] bug A triggers: 500: 652
+[traffic +04:07:02] bug B triggers: 500: 378
+[traffic +04:07:02] bug C triggers: 500: 111
+[traffic +04:07:04] bug B trigger answered 500
+[traffic +04:07:10] bug A trigger answered 500
+[traffic +04:07:10] bug C trigger answered 500
+[traffic +04:07:27] bug C trigger answered 500
+[traffic +04:07:29] bug B trigger answered 500
+[traffic +04:07:34] bug A trigger answered 500
+[traffic +04:07:43] bug C trigger answered 500
+[traffic +04:07:53] bug B trigger answered 500
+[traffic +04:07:58] bug A trigger answered 500
+[traffic +04:08:02] shopper requests: reserve 201: 5920, cart 200: 5862, order 200: 5883, refund 200: 5693, browse 200: 5830
+[traffic +04:08:02] bug A triggers: 500: 655
+[traffic +04:08:02] bug B triggers: 500: 381
+[traffic +04:08:02] bug C triggers: 500: 114
+[traffic +04:08:07] bug C trigger answered 500
+[traffic +04:08:16] bug B trigger answered 500
+[traffic +04:08:21] bug A trigger answered 500
+[traffic +04:08:32] bug C trigger answered 500
+[traffic +04:08:34] bug B trigger answered 500
+[traffic +04:08:40] bug A trigger answered 500
+[traffic +04:08:49] bug C trigger answered 500
+[traffic +04:08:55] bug B trigger answered 500
+[traffic +04:09:02] shopper requests: reserve 201: 5941, cart 200: 5893, order 200: 5907, refund 200: 5718, browse 200: 5855
+[traffic +04:09:02] bug A triggers: 500: 657
+[traffic +04:09:02] bug B triggers: 500: 384
+[traffic +04:09:02] bug C triggers: 500: 117
+[traffic +04:09:02] bug A trigger answered 500
+[traffic +04:09:13] bug C trigger answered 500
+[traffic +04:09:17] bug A trigger answered 500
+[traffic +04:09:20] bug B trigger answered 500
+[traffic +04:09:36] bug C trigger answered 500
+[traffic +04:09:37] bug B trigger answered 500
+[traffic +04:09:42] bug A trigger answered 500
+[traffic +04:09:52] bug C trigger answered 500
+[traffic +04:09:55] bug B trigger answered 500
+[traffic +04:10:01] bug A trigger answered 500
+[traffic +04:10:02] shopper requests: reserve 201: 5970, cart 200: 5908, order 200: 5926, refund 200: 5744, browse 200: 5884
+[traffic +04:10:02] bug A triggers: 500: 661
+[traffic +04:10:02] bug B triggers: 500: 387
+[traffic +04:10:02] bug C triggers: 500: 120
+[traffic +04:10:14] bug C trigger answered 500
+[traffic +04:10:16] bug B trigger answered 500
+[traffic +04:10:25] bug A trigger answered 500
+[traffic +04:10:34] bug B trigger answered 500
+[traffic +04:10:37] bug C trigger answered 500
+[traffic +04:10:47] bug A trigger answered 500
+[traffic +04:10:54] bug B trigger answered 500
+[traffic +04:10:58] bug C trigger answered 500
+[traffic +04:11:02] shopper requests: reserve 201: 5993, cart 200: 5937, order 200: 5945, refund 200: 5768, browse 200: 5905
+[traffic +04:11:02] bug A triggers: 500: 663
+[traffic +04:11:02] bug B triggers: 500: 390
+[traffic +04:11:02] bug C triggers: 500: 123
+[traffic +04:11:03] bug A trigger answered 500
+[traffic +04:11:13] bug B trigger answered 500
+[traffic +04:11:19] bug A trigger answered 500
+[traffic +04:11:20] bug C trigger answered 500
+[traffic +04:11:35] bug A trigger answered 500
+[traffic +04:11:36] bug B trigger answered 500
+[traffic +04:11:41] bug C trigger answered 500
+[traffic +04:11:56] bug A trigger answered 500
+[traffic +04:11:59] bug C trigger answered 500
+[traffic +04:11:59] bug B trigger answered 500
+[traffic +04:12:02] shopper requests: reserve 201: 6015, cart 200: 5953, order 200: 5966, refund 200: 5792, browse 200: 5942
+[traffic +04:12:02] bug A triggers: 500: 667
+[traffic +04:12:02] bug B triggers: 500: 393
+[traffic +04:12:02] bug C triggers: 500: 126
+[traffic +04:12:15] bug A trigger answered 500
+[traffic +04:12:17] bug C trigger answered 500
+[traffic +04:12:21] bug B trigger answered 500
+[traffic +04:12:32] bug A trigger answered 500
+[traffic +04:12:39] bug B trigger answered 500
+[traffic +04:12:40] bug C trigger answered 500
+[traffic +04:12:50] bug A trigger answered 500
+[traffic +04:12:56] bug B trigger answered 500
+[traffic +04:13:02] shopper requests: reserve 201: 6035, cart 200: 5972, order 200: 5995, refund 200: 5813, browse 200: 5970
+[traffic +04:13:02] bug A triggers: 500: 670
+[traffic +04:13:02] bug B triggers: 500: 396
+[traffic +04:13:02] bug C triggers: 500: 128
+[traffic +04:13:02] bug C trigger answered 500
+[traffic +04:13:09] bug A trigger answered 500
+[traffic +04:13:20] bug B trigger answered 500
+[traffic +04:13:26] bug C trigger answered 500
+[traffic +04:13:33] bug A trigger answered 500
+[traffic +04:13:37] bug B trigger answered 500
+[traffic +04:13:46] bug C trigger answered 500
+[traffic +04:13:52] bug A trigger answered 500
+[traffic +04:13:54] bug B trigger answered 500
+[traffic +04:14:02] shopper requests: reserve 201: 6057, cart 200: 5995, order 200: 6014, refund 200: 5836, browse 200: 5996
+[traffic +04:14:02] bug A triggers: 500: 673
+[traffic +04:14:02] bug B triggers: 500: 399
+[traffic +04:14:02] bug C triggers: 500: 131
+[traffic +04:14:08] bug C trigger answered 500
+[traffic +04:14:09] bug B trigger answered 500
+[traffic +04:14:12] bug A trigger answered 500
+[traffic +04:14:29] bug A trigger answered 500
+[traffic +04:14:31] bug B trigger answered 500
+[traffic +04:14:32] bug C trigger answered 500
+[traffic +04:14:50] bug A trigger answered 500
+[traffic +04:14:52] bug B trigger answered 500
+[traffic +04:14:57] bug C trigger answered 500
+[traffic +04:15:02] shopper requests: reserve 201: 6090, cart 200: 6016, order 200: 6031, refund 200: 5857, browse 200: 6027
+[traffic +04:15:02] bug A triggers: 500: 676
+[traffic +04:15:02] bug B triggers: 500: 402
+[traffic +04:15:02] bug C triggers: 500: 134
+[traffic +04:15:10] bug A trigger answered 500
+[traffic +04:15:12] bug B trigger answered 500
+[traffic +04:15:21] bug C trigger answered 500
+[traffic +04:15:28] bug A trigger answered 500
+[traffic +04:15:34] bug B trigger answered 500
+[traffic +04:15:42] bug C trigger answered 500
+[traffic +04:15:45] bug A trigger answered 500
+[traffic +04:15:55] bug B trigger answered 500
+[traffic +04:15:58] bug C trigger answered 500
+[traffic +04:16:02] shopper requests: reserve 201: 6112, cart 200: 6039, order 200: 6060, refund 200: 5882, browse 200: 6046
+[traffic +04:16:02] bug A triggers: 500: 679
+[traffic +04:16:02] bug B triggers: 500: 405
+[traffic +04:16:02] bug C triggers: 500: 137
+[traffic +04:16:07] bug A trigger answered 500
+[traffic +04:16:11] bug B trigger answered 500
+[traffic +04:16:23] bug C trigger answered 500
+[traffic +04:16:23] bug A trigger answered 500
+[traffic +04:16:35] bug B trigger answered 500
+[traffic +04:16:41] bug A trigger answered 500
+[traffic +04:16:46] bug C trigger answered 500
+[traffic +04:16:53] bug B trigger answered 500
+[traffic +04:17:01] bug A trigger answered 500
+[traffic +04:17:02] shopper requests: reserve 201: 6138, cart 200: 6065, order 200: 6086, refund 200: 5898, browse 200: 6070
+[traffic +04:17:02] bug A triggers: 500: 683
+[traffic +04:17:02] bug B triggers: 500: 408
+[traffic +04:17:02] bug C triggers: 500: 139
+[traffic +04:17:03] bug C trigger answered 500
+[traffic +04:17:11] bug B trigger answered 500
+[traffic +04:17:16] bug A trigger answered 500
+[traffic +04:17:22] bug C trigger answered 500
+[traffic +04:17:34] bug B trigger answered 500
+[traffic +04:17:40] bug A trigger answered 500
+[traffic +04:17:44] bug C trigger answered 500
+[traffic +04:17:56] bug B trigger answered 500
+[traffic +04:18:02] shopper requests: reserve 201: 6157, cart 200: 6089, order 200: 6106, refund 200: 5925, browse 200: 6091
+[traffic +04:18:02] bug A triggers: 500: 685
+[traffic +04:18:02] bug B triggers: 500: 411
+[traffic +04:18:02] bug C triggers: 500: 142
+[traffic +04:18:03] bug A trigger answered 500
+[traffic +04:18:07] bug C trigger answered 500
+[traffic +04:18:11] bug B trigger answered 500
+[traffic +04:18:25] bug A trigger answered 500
+[traffic +04:18:26] bug B trigger answered 500
+[traffic +04:18:32] bug C trigger answered 500
+[traffic +04:18:40] bug A trigger answered 500
+[traffic +04:18:42] bug B trigger answered 500
+[traffic +04:18:49] bug C trigger answered 500
+[traffic +04:19:02] shopper requests: reserve 201: 6182, cart 200: 6113, order 200: 6130, refund 200: 5943, browse 200: 6117
+[traffic +04:19:02] bug A triggers: 500: 688
+[traffic +04:19:02] bug B triggers: 500: 414
+[traffic +04:19:02] bug C triggers: 500: 145
+[traffic +04:19:03] bug A trigger answered 500
+[traffic +04:19:06] bug B trigger answered 500
+[traffic +04:19:12] bug C trigger answered 500
+[traffic +04:19:20] bug A trigger answered 500
+[traffic +04:19:25] bug B trigger answered 500
+[traffic +04:19:37] bug C trigger answered 500
+[traffic +04:19:38] bug A trigger answered 500
+[traffic +04:19:44] bug B trigger answered 500
+[traffic +04:19:58] bug A trigger answered 500
+[traffic +04:19:59] bug C trigger answered 500
+[traffic +04:20:02] shopper requests: reserve 201: 6216, cart 200: 6130, order 200: 6149, refund 200: 5958, browse 200: 6141
+[traffic +04:20:02] bug A triggers: 500: 692
+[traffic +04:20:02] bug B triggers: 500: 417
+[traffic +04:20:02] bug C triggers: 500: 148
+[traffic +04:20:06] bug B trigger answered 500
+[traffic +04:20:17] bug A trigger answered 500
+[traffic +04:20:18] bug C trigger answered 500
+[traffic +04:20:23] bug B trigger answered 500
+[traffic +04:20:37] bug C trigger answered 500
+[traffic +04:20:39] bug B trigger answered 500
+[traffic +04:20:41] bug A trigger answered 500
+[traffic +04:20:58] bug B trigger answered 500
+[traffic +04:21:02] shopper requests: reserve 201: 6239, cart 200: 6152, order 200: 6170, refund 200: 5983, browse 200: 6163
+[traffic +04:21:02] bug A triggers: 500: 694
+[traffic +04:21:02] bug B triggers: 500: 421
+[traffic +04:21:02] bug C triggers: 500: 150
+[traffic +04:21:02] bug A trigger answered 500
+[traffic +04:21:02] bug C trigger answered 500
+[traffic +04:21:16] bug B trigger answered 500
+[traffic +04:21:21] bug C trigger answered 500
+[traffic +04:21:24] bug A trigger answered 500
+[traffic +04:21:33] bug B trigger answered 500
+[traffic +04:21:36] bug C trigger answered 500
+[traffic +04:21:42] bug A trigger answered 500
+[traffic +04:21:52] bug B trigger answered 500
+[traffic +04:22:00] bug C trigger answered 500
+[traffic +04:22:02] shopper requests: reserve 201: 6263, cart 200: 6174, order 200: 6190, refund 200: 6008, browse 200: 6191
+[traffic +04:22:02] bug A triggers: 500: 697
+[traffic +04:22:02] bug B triggers: 500: 424
+[traffic +04:22:02] bug C triggers: 500: 154
+[traffic +04:22:02] bug A trigger answered 500
+[traffic +04:22:13] bug B trigger answered 500
+[traffic +04:22:24] bug C trigger answered 500
+[traffic +04:22:25] bug A trigger answered 500
+[traffic +04:22:34] bug B trigger answered 500
+[traffic +04:22:46] bug C trigger answered 500
+[traffic +04:22:47] bug A trigger answered 500
+[traffic +04:22:53] bug B trigger answered 500
+[traffic +04:23:02] shopper requests: reserve 201: 6282, cart 200: 6200, order 200: 6210, refund 200: 6033, browse 200: 6213
+[traffic +04:23:02] bug A triggers: 500: 700
+[traffic +04:23:02] bug B triggers: 500: 427
+[traffic +04:23:02] bug C triggers: 500: 156
+[traffic +04:23:03] bug A trigger answered 500
+[traffic +04:23:10] bug C trigger answered 500
+[traffic +04:23:16] bug B trigger answered 500
+[traffic +04:23:24] bug A trigger answered 500
+[traffic +04:23:29] bug C trigger answered 500
+[traffic +04:23:33] bug B trigger answered 500
+[traffic +04:23:47] bug C trigger answered 500
+[traffic +04:23:48] bug A trigger answered 500
+[traffic +04:23:53] bug B trigger answered 500
+[traffic +04:24:02] shopper requests: reserve 201: 6304, cart 200: 6223, order 200: 6229, refund 200: 6056, browse 200: 6238
+[traffic +04:24:02] bug A triggers: 500: 703
+[traffic +04:24:02] bug B triggers: 500: 430
+[traffic +04:24:02] bug C triggers: 500: 159
+[traffic +04:24:07] bug C trigger answered 500
+[traffic +04:24:09] bug A trigger answered 500
+[traffic +04:24:14] bug B trigger answered 500
+[traffic +04:24:27] bug C trigger answered 500
+[traffic +04:24:33] bug A trigger answered 500
+[traffic +04:24:36] bug B trigger answered 500
+[traffic +04:24:46] bug C trigger answered 500
+[traffic +04:24:53] bug A trigger answered 500
+[traffic +04:24:58] bug B trigger answered 500
+[traffic +04:25:02] shopper requests: reserve 201: 6331, cart 200: 6247, order 200: 6254, refund 200: 6082, browse 200: 6259
+[traffic +04:25:02] bug A triggers: 500: 706
+[traffic +04:25:02] bug B triggers: 500: 433
+[traffic +04:25:02] bug C triggers: 500: 162
+[traffic +04:25:05] bug C trigger answered 500
+[traffic +04:25:16] bug A trigger answered 500
+[traffic +04:25:21] bug B trigger answered 500
+[traffic +04:25:26] bug C trigger answered 500
+[traffic +04:25:32] bug A trigger answered 500
+[traffic +04:25:40] bug B trigger answered 500
+[traffic +04:25:48] bug A trigger answered 500
+[traffic +04:25:48] bug C trigger answered 500
+[traffic +04:25:57] bug B trigger answered 500
+[traffic +04:26:02] shopper requests: reserve 201: 6355, cart 200: 6278, order 200: 6283, refund 200: 6100, browse 200: 6273
+[traffic +04:26:02] bug A triggers: 500: 709
+[traffic +04:26:02] bug B triggers: 500: 436
+[traffic +04:26:02] bug C triggers: 500: 165
+[traffic +04:26:10] bug C trigger answered 500
+[traffic +04:26:13] bug B trigger answered 500
+[traffic +04:26:13] bug A trigger answered 500
+[traffic +04:26:31] bug C trigger answered 500
+[traffic +04:26:33] bug A trigger answered 500
+[traffic +04:26:34] bug B trigger answered 500
+[traffic +04:26:52] bug C trigger answered 500
+[traffic +04:26:52] bug A trigger answered 500
+[traffic +04:26:58] bug B trigger answered 500
+[traffic +04:27:02] shopper requests: reserve 201: 6374, cart 200: 6298, order 200: 6311, refund 200: 6129, browse 200: 6296
+[traffic +04:27:02] bug A triggers: 500: 712
+[traffic +04:27:02] bug B triggers: 500: 439
+[traffic +04:27:02] bug C triggers: 500: 168
+[traffic +04:27:15] bug C trigger answered 500
+[traffic +04:27:16] bug B trigger answered 500
+[traffic +04:27:17] bug A trigger answered 500
+[traffic +04:27:31] bug B trigger answered 500
+[traffic +04:27:33] bug C trigger answered 500
+[traffic +04:27:35] bug A trigger answered 500
+[traffic +04:27:51] bug A trigger answered 500
+[traffic +04:27:52] bug B trigger answered 500
+[traffic +04:27:54] bug C trigger answered 500
+[traffic +04:28:02] shopper requests: reserve 201: 6390, cart 200: 6328, order 200: 6327, refund 200: 6159, browse 200: 6315
+[traffic +04:28:02] bug A triggers: 500: 715
+[traffic +04:28:02] bug B triggers: 500: 442
+[traffic +04:28:02] bug C triggers: 500: 171
+[traffic +04:28:08] bug B trigger answered 500
+[traffic +04:28:08] bug A trigger answered 500
+[traffic +04:28:17] bug C trigger answered 500
+[traffic +04:28:29] bug A trigger answered 500
+[traffic +04:28:30] bug B trigger answered 500
+[traffic +04:28:32] bug C trigger answered 500
+[traffic +04:28:47] bug A trigger answered 500
+[traffic +04:28:52] bug B trigger answered 500
+[traffic +04:28:52] bug C trigger answered 500
+[traffic +04:29:02] shopper requests: reserve 201: 6421, cart 200: 6350, order 200: 6346, refund 200: 6180, browse 200: 6342
+[traffic +04:29:02] bug A triggers: 500: 718
+[traffic +04:29:02] bug B triggers: 500: 445
+[traffic +04:29:02] bug C triggers: 500: 174
+[traffic +04:29:08] bug C trigger answered 500
+[traffic +04:29:09] bug A trigger answered 500
+[traffic +04:29:13] bug B trigger answered 500
+[traffic +04:29:29] bug B trigger answered 500
+[traffic +04:29:31] bug C trigger answered 500
+[traffic +04:29:32] bug A trigger answered 500
+[traffic +04:29:47] bug A trigger answered 500
+[traffic +04:29:50] bug B trigger answered 500
+[traffic +04:29:53] bug C trigger answered 500
+[traffic +04:30:02] shopper requests: reserve 201: 6450, cart 200: 6363, order 200: 6367, refund 200: 6206, browse 200: 6366
+[traffic +04:30:02] bug A triggers: 500: 721
+[traffic +04:30:02] bug B triggers: 500: 448
+[traffic +04:30:02] bug C triggers: 500: 177
+[traffic +04:30:08] bug B trigger answered 500
+[traffic +04:30:09] bug A trigger answered 500
+[traffic +04:30:15] bug C trigger answered 500
+[traffic +04:30:30] bug A trigger answered 500
+[traffic +04:30:31] bug C trigger answered 500
+[traffic +04:30:31] bug B trigger answered 500
+[traffic +04:30:51] bug C trigger answered 500
+[traffic +04:30:55] bug A trigger answered 500
+[traffic +04:30:56] bug B trigger answered 500
+[traffic +04:31:02] shopper requests: reserve 201: 6472, cart 200: 6389, order 200: 6393, refund 200: 6229, browse 200: 6387
+[traffic +04:31:02] bug A triggers: 500: 724
+[traffic +04:31:02] bug B triggers: 500: 451
+[traffic +04:31:02] bug C triggers: 500: 180
+[traffic +04:31:08] bug C trigger answered 500
+[traffic +04:31:13] bug B trigger answered 500
+[traffic +04:31:17] bug A trigger answered 500
+[traffic +04:31:30] bug C trigger answered 500
+[traffic +04:31:33] bug B trigger answered 500
+[traffic +04:31:36] bug A trigger answered 500
+[traffic +04:31:50] bug C trigger answered 500
+[traffic +04:31:53] bug B trigger answered 500
+[traffic +04:32:00] bug A trigger answered 500
+[traffic +04:32:02] shopper requests: reserve 201: 6493, cart 200: 6415, order 200: 6415, refund 200: 6257, browse 200: 6407
+[traffic +04:32:02] bug A triggers: 500: 727
+[traffic +04:32:02] bug B triggers: 500: 454
+[traffic +04:32:02] bug C triggers: 500: 183
+[traffic +04:32:09] bug C trigger answered 500
+[traffic +04:32:13] bug B trigger answered 500
+[traffic +04:32:17] bug A trigger answered 500
+[traffic +04:32:32] bug C trigger answered 500
+[traffic +04:32:35] bug A trigger answered 500
+[traffic +04:32:38] bug B trigger answered 500
+[traffic +04:32:48] bug C trigger answered 500
+[traffic +04:33:00] bug A trigger answered 500
+[traffic +04:33:00] bug B trigger answered 500
+[traffic +04:33:02] shopper requests: reserve 201: 6523, cart 200: 6439, order 200: 6445, refund 200: 6274, browse 200: 6427
+[traffic +04:33:02] bug A triggers: 500: 730
+[traffic +04:33:02] bug B triggers: 500: 457
+[traffic +04:33:02] bug C triggers: 500: 186
+[traffic +04:33:09] bug C trigger answered 500
+[traffic +04:33:25] bug A trigger answered 500
+[traffic +04:33:25] bug B trigger answered 500
+[traffic +04:33:28] bug C trigger answered 500
+[traffic +04:33:42] bug B trigger answered 500
+[traffic +04:33:47] bug A trigger answered 500
+[traffic +04:33:51] bug C trigger answered 500
+[traffic +04:33:58] bug B trigger answered 500
+[traffic +04:34:02] shopper requests: reserve 201: 6544, cart 200: 6460, order 200: 6461, refund 200: 6304, browse 200: 6450
+[traffic +04:34:02] bug A triggers: 500: 732
+[traffic +04:34:02] bug B triggers: 500: 460
+[traffic +04:34:02] bug C triggers: 500: 189
+[traffic +04:34:03] bug A trigger answered 500
+[traffic +04:34:08] bug C trigger answered 500
+[traffic +04:34:13] bug B trigger answered 500
+[traffic +04:34:23] bug A trigger answered 500
+[traffic +04:34:28] bug C trigger answered 500
+[traffic +04:34:34] bug B trigger answered 500
+[traffic +04:34:42] bug A trigger answered 500
+[traffic +04:34:49] bug C trigger answered 500
+[traffic +04:34:57] bug B trigger answered 500
+[traffic +04:35:02] shopper requests: reserve 201: 6562, cart 200: 6486, order 200: 6486, refund 200: 6326, browse 200: 6475
+[traffic +04:35:02] bug A triggers: 500: 735
+[traffic +04:35:02] bug B triggers: 500: 463
+[traffic +04:35:02] bug C triggers: 500: 192
+[traffic +04:35:05] bug A trigger answered 500
+[traffic +04:35:10] bug C trigger answered 500
+[traffic +04:35:21] bug B trigger answered 500
+[traffic +04:35:30] bug A trigger answered 500
+[traffic +04:35:33] bug C trigger answered 500
+[traffic +04:35:39] bug B trigger answered 500
+[traffic +04:35:49] bug A trigger answered 500
+[traffic +04:35:54] bug B trigger answered 500
+[traffic +04:35:57] bug C trigger answered 500
+[traffic +04:36:02] shopper requests: reserve 201: 6579, cart 200: 6506, order 200: 6509, refund 200: 6355, browse 200: 6502
+[traffic +04:36:02] bug A triggers: 500: 738
+[traffic +04:36:02] bug B triggers: 500: 466
+[traffic +04:36:02] bug C triggers: 500: 195
+[traffic +04:36:13] bug A trigger answered 500
+[traffic +04:36:14] bug C trigger answered 500
+[traffic +04:36:15] bug B trigger answered 500
+[traffic +04:36:30] bug B trigger answered 500
+[traffic +04:36:33] bug C trigger answered 500
+[traffic +04:36:35] bug A trigger answered 500
+[traffic +04:36:51] bug B trigger answered 500
+[traffic +04:36:54] bug C trigger answered 500
+[traffic +04:36:56] bug A trigger answered 500
+[traffic +04:37:02] shopper requests: reserve 201: 6601, cart 200: 6529, order 200: 6530, refund 200: 6378, browse 200: 6525
+[traffic +04:37:02] bug A triggers: 500: 741
+[traffic +04:37:02] bug B triggers: 500: 469
+[traffic +04:37:02] bug C triggers: 500: 198
+[traffic +04:37:09] bug C trigger answered 500
+[traffic +04:37:11] bug B trigger answered 500
+[traffic +04:37:16] bug A trigger answered 500
+[traffic +04:37:29] bug B trigger answered 500
+[traffic +04:37:33] bug C trigger answered 500
+[traffic +04:37:37] bug A trigger answered 500
+[traffic +04:37:46] bug B trigger answered 500
+[traffic +04:37:50] bug C trigger answered 500
+[traffic +04:38:02] bug A trigger answered 500
+[traffic +04:38:02] shopper requests: reserve 201: 6624, cart 200: 6559, order 200: 6560, refund 200: 6399, browse 200: 6546
+[traffic +04:38:02] bug A triggers: 500: 744
+[traffic +04:38:02] bug B triggers: 500: 472
+[traffic +04:38:02] bug C triggers: 500: 201
+[traffic +04:38:07] bug C trigger answered 500
+[traffic +04:38:08] bug B trigger answered 500
+[traffic +04:38:22] bug A trigger answered 500
+[traffic +04:38:32] bug C trigger answered 500
+[traffic +04:38:32] bug B trigger answered 500
+[traffic +04:38:46] bug A trigger answered 500
+[traffic +04:38:48] bug C trigger answered 500
+[traffic +04:38:53] bug B trigger answered 500
+[traffic +04:39:01] bug A trigger answered 500
+[traffic +04:39:02] shopper requests: reserve 201: 6642, cart 200: 6587, order 200: 6582, refund 200: 6428, browse 200: 6565
+[traffic +04:39:02] bug A triggers: 500: 747
+[traffic +04:39:02] bug B triggers: 500: 475
+[traffic +04:39:02] bug C triggers: 500: 204
+[traffic +04:39:07] bug C trigger answered 500
+[traffic +04:39:18] bug B trigger answered 500
+[traffic +04:39:22] bug A trigger answered 500
+[traffic +04:39:25] bug C trigger answered 500
+[traffic +04:39:38] bug A trigger answered 500
+[traffic +04:39:43] bug B trigger answered 500
+[traffic +04:39:44] bug C trigger answered 500
+[traffic +04:40:01] bug A trigger answered 500
+[traffic +04:40:02] shopper requests: reserve 201: 6664, cart 200: 6613, order 200: 6611, refund 200: 6449, browse 200: 6587
+[traffic +04:40:02] bug A triggers: 500: 750
+[traffic +04:40:02] bug B triggers: 500: 477
+[traffic +04:40:02] bug C triggers: 500: 207
+[traffic +04:40:04] bug B trigger answered 500
+[traffic +04:40:07] bug C trigger answered 500
+[traffic +04:40:20] bug A trigger answered 500
+[traffic +04:40:25] bug C trigger answered 500
+[traffic +04:40:28] bug B trigger answered 500
+[traffic +04:40:43] bug A trigger answered 500
+[traffic +04:40:47] bug B trigger answered 500
+[traffic +04:40:48] bug C trigger answered 500
+[traffic +04:40:59] bug A trigger answered 500
+[traffic +04:41:02] shopper requests: reserve 201: 6689, cart 200: 6636, order 200: 6638, refund 200: 6470, browse 200: 6607
+[traffic +04:41:02] bug A triggers: 500: 753
+[traffic +04:41:02] bug B triggers: 500: 480
+[traffic +04:41:02] bug C triggers: 500: 210
+[traffic +04:41:06] bug C trigger answered 500
+[traffic +04:41:11] bug B trigger answered 500
+[traffic +04:41:14] bug A trigger answered 500
+[traffic +04:41:22] bug C trigger answered 500
+[traffic +04:41:30] bug A trigger answered 500
+[traffic +04:41:33] bug B trigger answered 500
+[traffic +04:41:45] bug C trigger answered 500
+[traffic +04:41:49] bug B trigger answered 500
+[traffic +04:41:51] bug A trigger answered 500
+[traffic +04:42:02] shopper requests: reserve 201: 6718, cart 200: 6660, order 200: 6657, refund 200: 6496, browse 200: 6624
+[traffic +04:42:02] bug A triggers: 500: 756
+[traffic +04:42:02] bug B triggers: 500: 483
+[traffic +04:42:02] bug C triggers: 500: 213
+[traffic +04:42:05] bug C trigger answered 500
+[traffic +04:42:12] bug B trigger answered 500
+[traffic +04:42:12] bug A trigger answered 500
+[traffic +04:42:21] bug C trigger answered 500
+[traffic +04:42:32] bug B trigger answered 500
+[traffic +04:42:33] bug A trigger answered 500
+[traffic +04:42:40] bug C trigger answered 500
+[traffic +04:42:52] bug B trigger answered 500
+[traffic +04:42:54] bug A trigger answered 500
+[traffic +04:43:01] bug C trigger answered 500
+[traffic +04:43:02] shopper requests: reserve 201: 6743, cart 200: 6680, order 200: 6682, refund 200: 6523, browse 200: 6648
+[traffic +04:43:02] bug A triggers: 500: 759
+[traffic +04:43:02] bug B triggers: 500: 486
+[traffic +04:43:02] bug C triggers: 500: 217
+[traffic +04:43:16] bug A trigger answered 500
+[traffic +04:43:16] bug B trigger answered 500
+[traffic +04:43:23] bug C trigger answered 500
+[traffic +04:43:34] bug A trigger answered 500
+[traffic +04:43:40] bug B trigger answered 500
+[traffic +04:43:41] bug C trigger answered 500
+[traffic +04:43:55] bug A trigger answered 500
+[traffic +04:44:01] bug B trigger answered 500
+[traffic +04:44:01] bug C trigger answered 500
+[traffic +04:44:02] shopper requests: reserve 201: 6763, cart 200: 6696, order 200: 6711, refund 200: 6549, browse 200: 6672
+[traffic +04:44:02] bug A triggers: 500: 762
+[traffic +04:44:02] bug B triggers: 500: 489
+[traffic +04:44:02] bug C triggers: 500: 220
+[traffic +04:44:16] bug A trigger answered 500
+[traffic +04:44:17] bug B trigger answered 500
+[traffic +04:44:20] bug C trigger answered 500
+[traffic +04:44:34] bug B trigger answered 500
+[traffic +04:44:38] bug A trigger answered 500
+[traffic +04:44:40] bug C trigger answered 500
+[traffic +04:44:49] bug B trigger answered 500
+[traffic +04:44:55] bug A trigger answered 500
+[traffic +04:44:57] bug C trigger answered 500
+[traffic +04:45:02] shopper requests: reserve 201: 6788, cart 200: 6716, order 200: 6734, refund 200: 6578, browse 200: 6694
+[traffic +04:45:02] bug A triggers: 500: 765
+[traffic +04:45:02] bug B triggers: 500: 492
+[traffic +04:45:02] bug C triggers: 500: 223
+[traffic +04:45:06] bug B trigger answered 500
+[traffic +04:45:14] bug A trigger answered 500
+[traffic +04:45:20] bug C trigger answered 500
+[traffic +04:45:23] bug B trigger answered 500
+[traffic +04:45:31] bug A trigger answered 500
+[traffic +04:45:43] bug B trigger answered 500
+[traffic +04:45:43] bug C trigger answered 500
+[traffic +04:45:53] bug A trigger answered 500
+[traffic +04:46:02] shopper requests: reserve 201: 6812, cart 200: 6739, order 200: 6755, refund 200: 6597, browse 200: 6723
+[traffic +04:46:02] bug A triggers: 500: 768
+[traffic +04:46:02] bug B triggers: 500: 495
+[traffic +04:46:02] bug C triggers: 500: 225
+[traffic +04:46:04] bug C trigger answered 500
+[traffic +04:46:06] bug B trigger answered 500
+[traffic +04:46:11] bug A trigger answered 500
+[traffic +04:46:25] bug B trigger answered 500
+[traffic +04:46:28] bug C trigger answered 500
+[traffic +04:46:28] bug A trigger answered 500
+[traffic +04:46:41] bug B trigger answered 500
+[traffic +04:46:45] bug A trigger answered 500
+[traffic +04:46:49] bug C trigger answered 500
+[traffic +04:46:59] bug B trigger answered 500
+[traffic +04:47:02] shopper requests: reserve 201: 6834, cart 200: 6757, order 200: 6778, refund 200: 6620, browse 200: 6757
+[traffic +04:47:02] bug A triggers: 500: 771
+[traffic +04:47:02] bug B triggers: 500: 499
+[traffic +04:47:02] bug C triggers: 500: 228
+[traffic +04:47:07] bug C trigger answered 500
+[traffic +04:47:09] bug A trigger answered 500
+[traffic +04:47:16] bug B trigger answered 500
+[traffic +04:47:29] bug C trigger answered 500
+[traffic +04:47:33] bug B trigger answered 500
+[traffic +04:47:33] bug A trigger answered 500
+[traffic +04:47:52] bug B trigger answered 500
+[traffic +04:47:52] bug C trigger answered 500
+[traffic +04:47:52] bug A trigger answered 500
+[traffic +04:48:02] shopper requests: reserve 201: 6859, cart 200: 6780, order 200: 6793, refund 200: 6652, browse 200: 6781
+[traffic +04:48:02] bug A triggers: 500: 774
+[traffic +04:48:02] bug B triggers: 500: 502
+[traffic +04:48:02] bug C triggers: 500: 231
+[traffic +04:48:09] bug C trigger answered 500
+[traffic +04:48:11] bug A trigger answered 500
+[traffic +04:48:13] bug B trigger answered 500
+[traffic +04:48:30] bug C trigger answered 500
+[traffic +04:48:30] bug B trigger answered 500
+[traffic +04:48:31] bug A trigger answered 500
+[traffic +04:48:48] bug A trigger answered 500
+[traffic +04:48:48] bug B trigger answered 500
+[traffic +04:48:54] bug C trigger answered 500
+[traffic +04:49:02] shopper requests: reserve 201: 6881, cart 200: 6810, order 200: 6820, refund 200: 6677, browse 200: 6804
+[traffic +04:49:02] bug A triggers: 500: 777
+[traffic +04:49:02] bug B triggers: 500: 505
+[traffic +04:49:02] bug C triggers: 500: 234
+[traffic +04:49:09] bug B trigger answered 500
+[traffic +04:49:11] bug A trigger answered 500
+[traffic +04:49:15] bug C trigger answered 500
+[traffic +04:49:28] bug B trigger answered 500
+[traffic +04:49:32] bug A trigger answered 500
+[traffic +04:49:34] bug C trigger answered 500
+[traffic +04:49:52] bug B trigger answered 500
+[traffic +04:49:55] bug C trigger answered 500
+[traffic +04:49:55] bug A trigger answered 500
+[traffic +04:50:02] shopper requests: reserve 201: 6900, cart 200: 6835, order 200: 6843, refund 200: 6697, browse 200: 6826
+[traffic +04:50:02] bug A triggers: 500: 780
+[traffic +04:50:02] bug B triggers: 500: 508
+[traffic +04:50:02] bug C triggers: 500: 237
+[traffic +04:50:09] bug B trigger answered 500
+[traffic +04:50:10] bug A trigger answered 500
+[traffic +04:50:18] bug C trigger answered 500
+[traffic +04:50:25] bug B trigger answered 500
+[traffic +04:50:26] bug A trigger answered 500
+[traffic +04:50:40] bug C trigger answered 500
+[traffic +04:50:45] bug A trigger answered 500
+[traffic +04:50:46] bug B trigger answered 500
+[traffic +04:50:59] bug C trigger answered 500
+[traffic +04:51:02] shopper requests: reserve 201: 6930, cart 200: 6862, order 200: 6858, refund 200: 6723, browse 200: 6851
+[traffic +04:51:02] bug A triggers: 500: 783
+[traffic +04:51:02] bug B triggers: 500: 511
+[traffic +04:51:02] bug C triggers: 500: 240
+[traffic +04:51:05] bug A trigger answered 500
+[traffic +04:51:07] bug B trigger answered 500
+[traffic +04:51:18] bug C trigger answered 500
+[traffic +04:51:21] bug A trigger answered 500
+[traffic +04:51:28] bug B trigger answered 500
+[traffic +04:51:37] bug C trigger answered 500
+[traffic +04:51:41] bug A trigger answered 500
+[traffic +04:51:45] bug B trigger answered 500
+[traffic +04:52:01] bug C trigger answered 500
+[traffic +04:52:02] shopper requests: reserve 201: 6959, cart 200: 6891, order 200: 6882, refund 200: 6750, browse 200: 6860
+[traffic +04:52:02] bug A triggers: 500: 786
+[traffic +04:52:02] bug B triggers: 500: 514
+[traffic +04:52:02] bug C triggers: 500: 243
+[traffic +04:52:04] bug A trigger answered 500
+[traffic +04:52:09] bug B trigger answered 500
+[traffic +04:52:19] bug C trigger answered 500
+[traffic +04:52:24] bug A trigger answered 500
+[traffic +04:52:26] bug B trigger answered 500
+[traffic +04:52:38] bug C trigger answered 500
+[traffic +04:52:44] bug A trigger answered 500
+[traffic +04:52:50] bug B trigger answered 500
+[traffic +04:52:56] bug C trigger answered 500
+[traffic +04:53:02] shopper requests: reserve 201: 6989, cart 200: 6917, order 200: 6901, refund 200: 6771, browse 200: 6881
+[traffic +04:53:02] bug A triggers: 500: 789
+[traffic +04:53:02] bug B triggers: 500: 517
+[traffic +04:53:02] bug C triggers: 500: 246
+[traffic +04:53:05] bug A trigger answered 500
+[traffic +04:53:12] bug B trigger answered 500
+[traffic +04:53:17] bug C trigger answered 500
+[traffic +04:53:28] bug A trigger answered 500
+[traffic +04:53:37] bug B trigger answered 500
+[traffic +04:53:40] bug C trigger answered 500
+[traffic +04:53:44] bug A trigger answered 500
+[traffic +04:53:58] bug C trigger answered 500
+[traffic +04:54:01] bug B trigger answered 500
+[traffic +04:54:02] bug A trigger answered 500
+[traffic +04:54:02] shopper requests: reserve 201: 7012, cart 200: 6933, order 200: 6930, refund 200: 6802, browse 200: 6906
+[traffic +04:54:02] bug A triggers: 500: 793
+[traffic +04:54:02] bug B triggers: 500: 520
+[traffic +04:54:02] bug C triggers: 500: 249
+[traffic +04:54:21] bug A trigger answered 500
+[traffic +04:54:22] bug B trigger answered 500
+[traffic +04:54:22] bug C trigger answered 500
+[traffic +04:54:38] bug A trigger answered 500
+[traffic +04:54:42] bug B trigger answered 500
+[traffic +04:54:45] bug C trigger answered 500
+[traffic +04:54:59] bug A trigger answered 500
+[traffic +04:55:01] bug B trigger answered 500
+[traffic +04:55:02] shopper requests: reserve 201: 7040, cart 200: 6956, order 200: 6952, refund 200: 6826, browse 200: 6928
+[traffic +04:55:02] bug A triggers: 500: 796
+[traffic +04:55:02] bug B triggers: 500: 523
+[traffic +04:55:02] bug C triggers: 500: 251
+[traffic +04:55:07] bug C trigger answered 500
+[traffic +04:55:14] bug A trigger answered 500
+[traffic +04:55:23] bug B trigger answered 500
+[traffic +04:55:28] bug C trigger answered 500
+[traffic +04:55:31] bug A trigger answered 500
+[traffic +04:55:43] bug B trigger answered 500
+[traffic +04:55:45] bug C trigger answered 500
+[traffic +04:55:47] bug A trigger answered 500
+[traffic +04:56:02] bug A trigger answered 500
+[traffic +04:56:02] shopper requests: reserve 201: 7060, cart 200: 6977, order 200: 6979, refund 200: 6854, browse 200: 6957
+[traffic +04:56:02] bug A triggers: 500: 800
+[traffic +04:56:02] bug B triggers: 500: 525
+[traffic +04:56:02] bug C triggers: 500: 254
+[traffic +04:56:07] bug B trigger answered 500
+[traffic +04:56:09] bug C trigger answered 500
+[traffic +04:56:22] bug A trigger answered 500
+[traffic +04:56:23] bug B trigger answered 500
+[traffic +04:56:28] bug C trigger answered 500
+[traffic +04:56:42] bug B trigger answered 500
+[traffic +04:56:46] bug A trigger answered 500
+[traffic +04:56:50] bug C trigger answered 500
+[traffic +04:57:00] bug B trigger answered 500
+[traffic +04:57:02] shopper requests: reserve 201: 7078, cart 200: 7003, order 200: 7005, refund 200: 6876, browse 200: 6977
+[traffic +04:57:02] bug A triggers: 500: 802
+[traffic +04:57:02] bug B triggers: 500: 529
+[traffic +04:57:02] bug C triggers: 500: 257
+[traffic +04:57:06] bug A trigger answered 500
+[traffic +04:57:13] bug C trigger answered 500
+[traffic +04:57:23] bug B trigger answered 500
+[traffic +04:57:23] bug A trigger answered 500
+[traffic +04:57:35] bug C trigger answered 500
+[traffic +04:57:41] bug A trigger answered 500
+[traffic +04:57:43] bug B trigger answered 500
+[traffic +04:57:52] bug C trigger answered 500
+[traffic +04:58:01] bug B trigger answered 500
+[traffic +04:58:02] bug A trigger answered 500
+[traffic +04:58:02] shopper requests: reserve 201: 7098, cart 200: 7027, order 200: 7026, refund 200: 6898, browse 200: 7005
+[traffic +04:58:02] bug A triggers: 500: 806
+[traffic +04:58:02] bug B triggers: 500: 532
+[traffic +04:58:02] bug C triggers: 500: 260
+[traffic +04:58:08] bug C trigger answered 500
+[traffic +04:58:21] bug A trigger answered 500
+[traffic +04:58:25] bug C trigger answered 500
+[traffic +04:58:26] bug B trigger answered 500
+[traffic +04:58:38] bug A trigger answered 500
+[traffic +04:58:40] bug C trigger answered 500
+[traffic +04:58:41] bug B trigger answered 500
+[traffic +04:58:56] bug C trigger answered 500
+[traffic +04:59:00] bug A trigger answered 500
+[traffic +04:59:02] shopper requests: reserve 201: 7122, cart 200: 7047, order 200: 7047, refund 200: 6929, browse 200: 7027
+[traffic +04:59:02] bug A triggers: 500: 809
+[traffic +04:59:02] bug B triggers: 500: 534
+[traffic +04:59:02] bug C triggers: 500: 264
+[traffic +04:59:05] bug B trigger answered 500
+[traffic +04:59:17] bug C trigger answered 500
+[traffic +04:59:20] bug A trigger answered 500
+[traffic +04:59:30] bug B trigger answered 500
+[traffic +04:59:38] bug A trigger answered 500
+[traffic +04:59:39] bug C trigger answered 500
+[traffic +04:59:51] bug B trigger answered 500
+[traffic +05:00:00] bug D starts: POST /refunds for one line of a paid order
+[traffic +05:00:00] bug D trigger answered 500
+[traffic +05:00:00] bug A trigger answered 500
+[traffic +05:00:02] bug C trigger answered 500
+[traffic +05:00:02] shopper requests: reserve 201: 7144, cart 200: 7073, order 200: 7069, refund 200: 6957, browse 200: 7049
+[traffic +05:00:02] bug A triggers: 500: 812
+[traffic +05:00:02] bug B triggers: 500: 537
+[traffic +05:00:02] bug C triggers: 500: 267
+[traffic +05:00:02] bug D triggers: 500: 1
+[traffic +05:00:14] bug B trigger answered 500
+[traffic +05:00:15] bug D trigger answered 500
+[traffic +05:00:21] bug C trigger answered 500
+[traffic +05:00:21] bug A trigger answered 500
+[traffic +05:00:31] bug D trigger answered 500
+[traffic +05:00:37] bug A trigger answered 500
+[traffic +05:00:37] bug B trigger answered 500
+[traffic +05:00:38] bug C trigger answered 500
+[traffic +05:00:47] bug D trigger answered 500
+[traffic +05:00:54] bug C trigger answered 500
+[traffic +05:00:57] bug A trigger answered 500
+[traffic +05:00:58] bug B trigger answered 500
+[traffic +05:01:02] shopper requests: reserve 201: 7170, cart 200: 7106, order 200: 7087, refund 200: 6981, browse 200: 7065
+[traffic +05:01:02] bug A triggers: 500: 815
+[traffic +05:01:02] bug B triggers: 500: 540
+[traffic +05:01:02] bug C triggers: 500: 270
+[traffic +05:01:02] bug D triggers: 500: 4
+[traffic +05:01:07] bug D trigger answered 500
+[traffic +05:01:14] bug A trigger answered 500
+[traffic +05:01:16] bug C trigger answered 500
+[traffic +05:01:21] bug B trigger answered 500
+[traffic +05:01:27] bug D trigger answered 500
+[traffic +05:01:30] bug A trigger answered 500
+[traffic +05:01:33] bug C trigger answered 500
+[traffic +05:01:44] bug B trigger answered 500
+[traffic +05:01:47] bug A trigger answered 500
+[traffic +05:01:51] bug D trigger answered 500
+[traffic +05:01:53] bug C trigger answered 500
+[traffic +05:02:02] shopper requests: reserve 201: 7189, cart 200: 7128, order 200: 7114, refund 200: 7008, browse 200: 7089
+[traffic +05:02:02] bug A triggers: 500: 818
+[traffic +05:02:02] bug B triggers: 500: 542
+[traffic +05:02:02] bug C triggers: 500: 273
+[traffic +05:02:02] bug D triggers: 500: 7
+[traffic +05:02:05] bug B trigger answered 500
+[traffic +05:02:07] bug A trigger answered 500
+[traffic +05:02:14] bug D trigger answered 500
+[traffic +05:02:16] bug C trigger answered 500
+[traffic +05:02:23] bug B trigger answered 500
+[traffic +05:02:31] bug A trigger answered 500
+[traffic +05:02:38] bug D trigger answered 500
+[traffic +05:02:38] bug C trigger answered 500
+[traffic +05:02:47] bug B trigger answered 500
+[traffic +05:02:49] bug A trigger answered 500
+[traffic +05:03:01] bug C trigger answered 500
+[traffic +05:03:01] bug D trigger answered 500
+[traffic +05:03:02] shopper requests: reserve 201: 7207, cart 200: 7150, order 200: 7142, refund 200: 7032, browse 200: 7111
+[traffic +05:03:02] bug A triggers: 500: 821
+[traffic +05:03:02] bug B triggers: 500: 545
+[traffic +05:03:02] bug C triggers: 500: 276
+[traffic +05:03:02] bug D triggers: 500: 10
+[traffic +05:03:08] bug A trigger answered 500
+[traffic +05:03:08] bug B trigger answered 500
+[traffic +05:03:18] bug D trigger answered 500
+[traffic +05:03:25] bug C trigger answered 500
+[traffic +05:03:29] bug B trigger answered 500
+[traffic +05:03:29] bug A trigger answered 500
+[traffic +05:03:34] bug D trigger answered 500
+[traffic +05:03:44] bug B trigger answered 500
+[traffic +05:03:49] bug C trigger answered 500
+[traffic +05:03:51] bug A trigger answered 500
+[traffic +05:03:58] bug D trigger answered 500
+[traffic +05:04:02] shopper requests: reserve 201: 7231, cart 200: 7174, order 200: 7161, refund 200: 7064, browse 200: 7134
+[traffic +05:04:02] bug A triggers: 500: 824
+[traffic +05:04:02] bug B triggers: 500: 548
+[traffic +05:04:02] bug C triggers: 500: 278
+[traffic +05:04:02] bug D triggers: 500: 13
+[traffic +05:04:07] bug B trigger answered 500
+[traffic +05:04:08] bug C trigger answered 500
+[traffic +05:04:12] bug A trigger answered 500
+[traffic +05:04:13] bug D trigger answered 500
+[traffic +05:04:22] bug B trigger answered 500
+[traffic +05:04:28] bug C trigger answered 500
+[traffic +05:04:29] bug D trigger answered 500
+[traffic +05:04:30] bug A trigger answered 500
+[traffic +05:04:41] bug B trigger answered 500
+[traffic +05:04:47] bug D trigger answered 500
+[traffic +05:04:50] bug A trigger answered 500
+[traffic +05:04:51] bug C trigger answered 500
+[traffic +05:05:02] shopper requests: reserve 201: 7252, cart 200: 7192, order 200: 7189, refund 200: 7093, browse 200: 7159
+[traffic +05:05:02] bug A triggers: 500: 827
+[traffic +05:05:02] bug B triggers: 500: 551
+[traffic +05:05:02] bug C triggers: 500: 281
+[traffic +05:05:02] bug D triggers: 500: 16
+[traffic +05:05:03] bug B trigger answered 500
+[traffic +05:05:07] bug D trigger answered 500
+[traffic +05:05:08] bug A trigger answered 500
+[traffic +05:05:15] bug C trigger answered 500
+[traffic +05:05:22] bug B trigger answered 500
+[traffic +05:05:26] bug A trigger answered 500
+[traffic +05:05:26] bug D trigger answered 500
+[traffic +05:05:30] bug C trigger answered 500
+[traffic +05:05:42] bug A trigger answered 500
+[traffic +05:05:43] bug B trigger answered 500
+[traffic +05:05:44] bug D trigger answered 500
+[traffic +05:05:54] bug C trigger answered 500
+[traffic +05:05:58] bug A trigger answered 500
+[traffic +05:06:02] shopper requests: reserve 201: 7281, cart 200: 7211, order 200: 7209, refund 200: 7124, browse 200: 7179
+[traffic +05:06:02] bug A triggers: 500: 831
+[traffic +05:06:02] bug B triggers: 500: 554
+[traffic +05:06:02] bug C triggers: 500: 284
+[traffic +05:06:02] bug D triggers: 500: 19
+[traffic +05:06:03] bug B trigger answered 500
+[traffic +05:06:05] bug D trigger answered 500
+[traffic +05:06:14] bug A trigger answered 500
+[traffic +05:06:15] bug C trigger answered 500
+[traffic +05:06:28] bug B trigger answered 500
+[traffic +05:06:29] bug D trigger answered 500
+[traffic +05:06:31] bug A trigger answered 500
+[traffic +05:06:33] bug C trigger answered 500
+[traffic +05:06:49] bug D trigger answered 500
+[traffic +05:06:51] bug A trigger answered 500
+[traffic +05:06:51] bug C trigger answered 500
+[traffic +05:06:52] bug B trigger answered 500
+[traffic +05:07:02] shopper requests: reserve 201: 7302, cart 200: 7232, order 200: 7228, refund 200: 7145, browse 200: 7208
+[traffic +05:07:02] bug A triggers: 500: 834
+[traffic +05:07:02] bug B triggers: 500: 557
+[traffic +05:07:02] bug C triggers: 500: 287
+[traffic +05:07:02] bug D triggers: 500: 22
+[traffic +05:07:04] bug D trigger answered 500
+[traffic +05:07:10] bug A trigger answered 500
+[traffic +05:07:11] bug C trigger answered 500
+[traffic +05:07:16] bug B trigger answered 500
+[traffic +05:07:21] bug D trigger answered 500
+[traffic +05:07:29] bug A trigger answered 500
+[traffic +05:07:33] bug C trigger answered 500
+[traffic +05:07:37] bug B trigger answered 500
+[traffic +05:07:42] bug D trigger answered 500
+[traffic +05:07:48] bug A trigger answered 500
+[traffic +05:07:54] bug C trigger answered 500
+[traffic +05:08:00] bug B trigger answered 500
+[traffic +05:08:02] shopper requests: reserve 201: 7329, cart 200: 7253, order 200: 7262, refund 200: 7162, browse 200: 7229
+[traffic +05:08:02] bug A triggers: 500: 837
+[traffic +05:08:02] bug B triggers: 500: 560
+[traffic +05:08:02] bug C triggers: 500: 290
+[traffic +05:08:02] bug D triggers: 500: 25
+[traffic +05:08:04] bug D trigger answered 500
+[traffic +05:08:08] bug A trigger answered 500
+[traffic +05:08:17] bug C trigger answered 500
+[traffic +05:08:23] bug B trigger answered 500
+[traffic +05:08:26] bug D trigger answered 500
+[traffic +05:08:26] bug A trigger answered 500
+[traffic +05:08:38] bug B trigger answered 500
+[traffic +05:08:40] bug C trigger answered 500
+[traffic +05:08:45] bug A trigger answered 500
+[traffic +05:08:50] bug D trigger answered 500
+[traffic +05:08:57] bug B trigger answered 500
+[traffic +05:08:59] bug C trigger answered 500
+[traffic +05:09:02] shopper requests: reserve 201: 7356, cart 200: 7269, order 200: 7292, refund 200: 7187, browse 200: 7256
+[traffic +05:09:02] bug A triggers: 500: 840
+[traffic +05:09:02] bug B triggers: 500: 563
+[traffic +05:09:02] bug C triggers: 500: 293
+[traffic +05:09:02] bug D triggers: 500: 28
+[traffic +05:09:09] bug A trigger answered 500
+[traffic +05:09:15] bug D trigger answered 500
+[traffic +05:09:19] bug B trigger answered 500
+[traffic +05:09:21] bug C trigger answered 500
+[traffic +05:09:28] bug A trigger answered 500
+[traffic +05:09:36] bug D trigger answered 500
+[traffic +05:09:39] bug C trigger answered 500
+[traffic +05:09:42] bug B trigger answered 500
+[traffic +05:09:52] bug A trigger answered 500
+[traffic +05:09:59] bug D trigger answered 500
+[traffic +05:10:00] bug C trigger answered 500
+[traffic +05:10:02] shopper requests: reserve 201: 7371, cart 200: 7301, order 200: 7310, refund 200: 7217, browse 200: 7276
+[traffic +05:10:02] bug A triggers: 500: 843
+[traffic +05:10:02] bug B triggers: 500: 565
+[traffic +05:10:02] bug C triggers: 500: 296
+[traffic +05:10:02] bug D triggers: 500: 31
+[traffic +05:10:02] bug B trigger answered 500
+[traffic +05:10:09] bug A trigger answered 500
+[traffic +05:10:16] bug D trigger answered 500
+[traffic +05:10:19] bug B trigger answered 500
+[traffic +05:10:22] bug C trigger answered 500
+[traffic +05:10:30] bug A trigger answered 500
+[traffic +05:10:36] bug B trigger answered 500
+[traffic +05:10:38] bug D trigger answered 500
+[traffic +05:10:43] bug C trigger answered 500
+[traffic +05:10:45] bug A trigger answered 500
+[traffic +05:10:54] bug D trigger answered 500
+[traffic +05:10:58] bug B trigger answered 500
+[traffic +05:11:02] bug C trigger answered 500
+[traffic +05:11:02] shopper requests: reserve 201: 7388, cart 200: 7326, order 200: 7333, refund 200: 7252, browse 200: 7299
+[traffic +05:11:02] bug A triggers: 500: 846
+[traffic +05:11:02] bug B triggers: 500: 569
+[traffic +05:11:02] bug C triggers: 500: 299
+[traffic +05:11:02] bug D triggers: 500: 34
+[traffic +05:11:04] bug A trigger answered 500
+[traffic +05:11:18] bug B trigger answered 500
+[traffic +05:11:19] bug D trigger answered 500
+[traffic +05:11:23] bug C trigger answered 500
+[traffic +05:11:25] bug A trigger answered 500
+[traffic +05:11:36] bug B trigger answered 500
+[traffic +05:11:40] bug D trigger answered 500
+[traffic +05:11:41] bug A trigger answered 500
+[traffic +05:11:42] bug C trigger answered 500
+[traffic +05:11:54] bug B trigger answered 500
+[traffic +05:11:56] bug D trigger answered 500
+[traffic +05:11:57] bug A trigger answered 500
+[traffic +05:12:02] shopper requests: reserve 201: 7407, cart 200: 7346, order 200: 7361, refund 200: 7274, browse 200: 7324
+[traffic +05:12:02] bug A triggers: 500: 850
+[traffic +05:12:02] bug B triggers: 500: 572
+[traffic +05:12:02] bug C triggers: 500: 301
+[traffic +05:12:02] bug D triggers: 500: 37
+[traffic +05:12:03] bug C trigger answered 500
+[traffic +05:12:15] bug A trigger answered 500
+[traffic +05:12:16] bug B trigger answered 500
+[traffic +05:12:18] bug D trigger answered 500
+[traffic +05:12:20] bug C trigger answered 500
+[traffic +05:12:31] bug A trigger answered 500
+[traffic +05:12:40] bug B trigger answered 500
+[traffic +05:12:41] bug D trigger answered 500
+[traffic +05:12:45] bug C trigger answered 500
+[traffic +05:12:54] bug A trigger answered 500
+[traffic +05:13:02] bug B trigger answered 500
+[traffic +05:13:02] shopper requests: reserve 201: 7429, cart 200: 7366, order 200: 7379, refund 200: 7306, browse 200: 7350
+[traffic +05:13:02] bug A triggers: 500: 853
+[traffic +05:13:02] bug B triggers: 500: 575
+[traffic +05:13:02] bug C triggers: 500: 304
+[traffic +05:13:02] bug D triggers: 500: 39
+[traffic +05:13:04] bug D trigger answered 500
+[traffic +05:13:05] bug C trigger answered 500
+[traffic +05:13:16] bug A trigger answered 500
+[traffic +05:13:22] bug D trigger answered 500
+[traffic +05:13:23] bug C trigger answered 500
+[traffic +05:13:26] bug B trigger answered 500
+[traffic +05:13:35] bug A trigger answered 500
+[traffic +05:13:41] bug C trigger answered 500
+[traffic +05:13:45] bug D trigger answered 500
+[traffic +05:13:46] bug B trigger answered 500
+[traffic +05:13:51] bug A trigger answered 500
+[traffic +05:13:57] bug C trigger answered 500
+[traffic +05:14:02] shopper requests: reserve 201: 7453, cart 200: 7388, order 200: 7403, refund 200: 7329, browse 200: 7376
+[traffic +05:14:02] bug A triggers: 500: 856
+[traffic +05:14:02] bug B triggers: 500: 577
+[traffic +05:14:02] bug C triggers: 500: 308
+[traffic +05:14:02] bug D triggers: 500: 42
+[traffic +05:14:03] bug B trigger answered 500
+[traffic +05:14:07] bug A trigger answered 500
+[traffic +05:14:09] bug D trigger answered 500
+[traffic +05:14:12] bug C trigger answered 500
+[traffic +05:14:21] bug B trigger answered 500
+[traffic +05:14:23] bug A trigger answered 500
+[traffic +05:14:27] bug D trigger answered 500
+[traffic +05:14:36] bug C trigger answered 500
+[traffic +05:14:37] bug B trigger answered 500
+[traffic +05:14:41] bug A trigger answered 500
+[traffic +05:14:49] bug D trigger answered 500
+[traffic +05:14:54] bug C trigger answered 500
+[traffic +05:14:58] bug B trigger answered 500
+[traffic +05:15:02] shopper requests: reserve 201: 7475, cart 200: 7407, order 200: 7427, refund 200: 7353, browse 200: 7404
+[traffic +05:15:02] bug A triggers: 500: 859
+[traffic +05:15:02] bug B triggers: 500: 581
+[traffic +05:15:02] bug C triggers: 500: 311
+[traffic +05:15:02] bug D triggers: 500: 45
+[traffic +05:15:05] bug A trigger answered 500
+[traffic +05:15:08] bug D trigger answered 500
+[traffic +05:15:14] bug C trigger answered 500
+[traffic +05:15:18] bug B trigger answered 500
+[traffic +05:15:24] bug D trigger answered 500
+[traffic +05:15:27] bug A trigger answered 500
+[traffic +05:15:33] bug C trigger answered 500
+[traffic +05:15:40] bug B trigger answered 500
+[traffic +05:15:42] bug D trigger answered 500
+[traffic +05:15:44] bug A trigger answered 500
+[traffic +05:15:50] bug C trigger answered 500
+[traffic +05:16:00] bug A trigger answered 500
+[traffic +05:16:02] shopper requests: reserve 201: 7493, cart 200: 7442, order 200: 7456, refund 200: 7371, browse 200: 7424
+[traffic +05:16:02] bug A triggers: 500: 863
+[traffic +05:16:02] bug B triggers: 500: 583
+[traffic +05:16:02] bug C triggers: 500: 314
+[traffic +05:16:02] bug D triggers: 500: 48
+[traffic +05:16:03] bug B trigger answered 500
+[traffic +05:16:06] bug C trigger answered 500
+[traffic +05:16:06] bug D trigger answered 500
+[traffic +05:16:21] bug C trigger answered 500
+[traffic +05:16:21] bug A trigger answered 500
+[traffic +05:16:22] bug D trigger answered 500
+[traffic +05:16:25] bug B trigger answered 500
+[traffic +05:16:40] bug B trigger answered 500
+[traffic +05:16:41] bug D trigger answered 500
+[traffic +05:16:44] bug C trigger answered 500
+[traffic +05:16:44] bug A trigger answered 500
+[traffic +05:16:57] bug B trigger answered 500
+[traffic +05:17:02] shopper requests: reserve 201: 7513, cart 200: 7462, order 200: 7489, refund 200: 7393, browse 200: 7454
+[traffic +05:17:02] bug A triggers: 500: 865
+[traffic +05:17:02] bug B triggers: 500: 587
+[traffic +05:17:02] bug C triggers: 500: 317
+[traffic +05:17:02] bug D triggers: 500: 51
+[traffic +05:17:05] bug C trigger answered 500
+[traffic +05:17:06] bug D trigger answered 500
+[traffic +05:17:07] bug A trigger answered 500
+[traffic +05:17:15] bug B trigger answered 500
+[traffic +05:17:23] bug C trigger answered 500
+[traffic +05:17:25] bug D trigger answered 500
+[traffic +05:17:25] bug A trigger answered 500
+[traffic +05:17:36] bug B trigger answered 500
+[traffic +05:17:41] bug A trigger answered 500
+[traffic +05:17:45] bug C trigger answered 500
+[traffic +05:17:50] bug D trigger answered 500
+[traffic +05:18:01] bug B trigger answered 500
+[traffic +05:18:02] shopper requests: reserve 201: 7536, cart 200: 7484, order 200: 7515, refund 200: 7420, browse 200: 7475
+[traffic +05:18:02] bug A triggers: 500: 868
+[traffic +05:18:02] bug B triggers: 500: 590
+[traffic +05:18:02] bug C triggers: 500: 320
+[traffic +05:18:02] bug D triggers: 500: 54
+[traffic +05:18:03] bug C trigger answered 500
+[traffic +05:18:04] bug A trigger answered 500
+[traffic +05:18:05] bug D trigger answered 500
+[traffic +05:18:23] bug D trigger answered 500
+[traffic +05:18:24] bug A trigger answered 500
+[traffic +05:18:25] bug B trigger answered 500
+[traffic +05:18:25] bug C trigger answered 500
+[traffic +05:18:44] bug C trigger answered 500
+[traffic +05:18:47] bug A trigger answered 500
+[traffic +05:18:48] bug D trigger answered 500
+[traffic +05:18:49] bug B trigger answered 500
+[traffic +05:19:02] shopper requests: reserve 201: 7558, cart 200: 7509, order 200: 7537, refund 200: 7450, browse 200: 7495
+[traffic +05:19:02] bug A triggers: 500: 871
+[traffic +05:19:02] bug B triggers: 500: 592
+[traffic +05:19:02] bug C triggers: 500: 323
+[traffic +05:19:02] bug D triggers: 500: 57
+[traffic +05:19:05] bug A trigger answered 500
+[traffic +05:19:06] bug D trigger answered 500
+[traffic +05:19:07] bug C trigger answered 500
+[traffic +05:19:09] bug B trigger answered 500
+[traffic +05:19:21] bug D trigger answered 500
+[traffic +05:19:22] bug A trigger answered 500
+[traffic +05:19:25] bug B trigger answered 500
+[traffic +05:19:30] bug C trigger answered 500
+[traffic +05:19:41] bug B trigger answered 500
+[traffic +05:19:42] bug A trigger answered 500
+[traffic +05:19:46] bug D trigger answered 500
+[traffic +05:19:52] bug C trigger answered 500
+[traffic +05:20:00] bug B trigger answered 500
+[traffic +05:20:02] shopper requests: reserve 201: 7576, cart 200: 7537, order 200: 7565, refund 200: 7471, browse 200: 7514
+[traffic +05:20:02] bug A triggers: 500: 874
+[traffic +05:20:02] bug B triggers: 500: 596
+[traffic +05:20:02] bug C triggers: 500: 326
+[traffic +05:20:02] bug D triggers: 500: 60
+[traffic +05:20:06] bug A trigger answered 500
+[traffic +05:20:08] bug C trigger answered 500
+[traffic +05:20:10] bug D trigger answered 500
+[traffic +05:20:25] bug C trigger answered 500
+[traffic +05:20:25] bug B trigger answered 500
+[traffic +05:20:26] bug A trigger answered 500
+[traffic +05:20:29] bug D trigger answered 500
+[traffic +05:20:43] bug A trigger answered 500
+[traffic +05:20:44] bug C trigger answered 500
+[traffic +05:20:45] bug B trigger answered 500
+[traffic +05:20:49] bug D trigger answered 500
+[traffic +05:21:02] shopper requests: reserve 201: 7602, cart 200: 7558, order 200: 7583, refund 200: 7503, browse 200: 7539
+[traffic +05:21:02] bug A triggers: 500: 877
+[traffic +05:21:02] bug B triggers: 500: 598
+[traffic +05:21:02] bug C triggers: 500: 329
+[traffic +05:21:02] bug D triggers: 500: 63
+[traffic +05:21:07] bug B trigger answered 500
+[traffic +05:21:07] bug A trigger answered 500
+[traffic +05:21:07] bug D trigger answered 500
+[traffic +05:21:08] bug C trigger answered 500
+[traffic +05:21:23] bug B trigger answered 500
+[traffic +05:21:24] bug D trigger answered 500
+[traffic +05:21:29] bug C trigger answered 500
+[traffic +05:21:30] bug A trigger answered 500
+[traffic +05:21:40] bug D trigger answered 500
+[traffic +05:21:46] bug C trigger answered 500
+[traffic +05:21:47] bug B trigger answered 500
+[traffic +05:21:48] bug A trigger answered 500
+[traffic +05:22:00] bug D trigger answered 500
+[traffic +05:22:02] shopper requests: reserve 201: 7627, cart 200: 7579, order 200: 7607, refund 200: 7523, browse 200: 7562
+[traffic +05:22:02] bug A triggers: 500: 880
+[traffic +05:22:02] bug B triggers: 500: 601
+[traffic +05:22:02] bug C triggers: 500: 332
+[traffic +05:22:02] bug D triggers: 500: 67
+[traffic +05:22:05] bug A trigger answered 500
+[traffic +05:22:05] bug B trigger answered 500
+[traffic +05:22:06] bug C trigger answered 500
+[traffic +05:22:22] bug B trigger answered 500
+[traffic +05:22:23] bug C trigger answered 500
+[traffic +05:22:24] bug A trigger answered 500
+[traffic +05:22:24] bug D trigger answered 500
+[traffic +05:22:40] bug D trigger answered 500
+[traffic +05:22:42] bug A trigger answered 500
+[traffic +05:22:45] bug B trigger answered 500
+[traffic +05:22:47] bug C trigger answered 500
+[traffic +05:22:59] bug D trigger answered 500
+[traffic +05:23:02] shopper requests: reserve 201: 7647, cart 200: 7610, order 200: 7630, refund 200: 7547, browse 200: 7586
+[traffic +05:23:02] bug A triggers: 500: 883
+[traffic +05:23:02] bug B triggers: 500: 604
+[traffic +05:23:02] bug C triggers: 500: 335
+[traffic +05:23:02] bug D triggers: 500: 70
+[traffic +05:23:05] bug A trigger answered 500
+[traffic +05:23:08] bug B trigger answered 500
+[traffic +05:23:09] bug C trigger answered 500
+[traffic +05:23:17] bug D trigger answered 500
+[traffic +05:23:24] bug C trigger answered 500
+[traffic +05:23:27] bug A trigger answered 500
+[traffic +05:23:30] bug B trigger answered 500
+[traffic +05:23:38] bug D trigger answered 500
+[traffic +05:23:41] bug C trigger answered 500
+[traffic +05:23:44] bug A trigger answered 500
+[traffic +05:23:52] bug B trigger answered 500
+[traffic +05:23:56] bug D trigger answered 500
+[traffic +05:24:01] bug A trigger answered 500
+[traffic +05:24:02] shopper requests: reserve 201: 7669, cart 200: 7632, order 200: 7652, refund 200: 7565, browse 200: 7618
+[traffic +05:24:02] bug A triggers: 500: 887
+[traffic +05:24:02] bug B triggers: 500: 607
+[traffic +05:24:02] bug C triggers: 500: 338
+[traffic +05:24:02] bug D triggers: 500: 73
+[traffic +05:24:04] bug C trigger answered 500
+[traffic +05:24:11] bug D trigger answered 500
+[traffic +05:24:14] bug B trigger answered 500
+[traffic +05:24:16] bug A trigger answered 500
+[traffic +05:24:28] bug C trigger answered 500
+[traffic +05:24:30] bug B trigger answered 500
+[traffic +05:24:33] bug A trigger answered 500
+[traffic +05:24:34] bug D trigger answered 500
+[traffic +05:24:48] bug A trigger answered 500
+[traffic +05:24:52] bug C trigger answered 500
+[traffic +05:24:52] bug B trigger answered 500
+[traffic +05:24:54] bug D trigger answered 500
+[traffic +05:25:02] shopper requests: reserve 201: 7694, cart 200: 7657, order 200: 7668, refund 200: 7591, browse 200: 7643
+[traffic +05:25:02] bug A triggers: 500: 890
+[traffic +05:25:02] bug B triggers: 500: 610
+[traffic +05:25:02] bug C triggers: 500: 341
+[traffic +05:25:02] bug D triggers: 500: 76
+[traffic +05:25:08] bug A trigger answered 500
+[traffic +05:25:12] bug D trigger answered 500
+[traffic +05:25:14] bug B trigger answered 500
+[traffic +05:25:14] bug C trigger answered 500
+[traffic +05:25:23] bug A trigger answered 500
+[traffic +05:25:32] bug D trigger answered 500
+[traffic +05:25:35] bug B trigger answered 500
+[traffic +05:25:36] bug C trigger answered 500
+[traffic +05:25:45] bug A trigger answered 500
+[traffic +05:25:50] bug B trigger answered 500
+[traffic +05:25:57] bug D trigger answered 500
+[traffic +05:26:00] bug C trigger answered 500
+[traffic +05:26:01] bug A trigger answered 500
+[traffic +05:26:02] shopper requests: reserve 201: 7719, cart 200: 7684, order 200: 7692, refund 200: 7620, browse 200: 7660
+[traffic +05:26:02] bug A triggers: 500: 894
+[traffic +05:26:02] bug B triggers: 500: 613
+[traffic +05:26:02] bug C triggers: 500: 344
+[traffic +05:26:02] bug D triggers: 500: 79
+[traffic +05:26:14] bug B trigger answered 500
+[traffic +05:26:18] bug A trigger answered 500
+[traffic +05:26:21] bug D trigger answered 500
+[traffic +05:26:25] bug C trigger answered 500
+[traffic +05:26:35] bug B trigger answered 500
+[traffic +05:26:37] bug D trigger answered 500
+[traffic +05:26:39] bug A trigger answered 500
+[traffic +05:26:49] bug C trigger answered 500
+[traffic +05:26:55] bug B trigger answered 500
+[traffic +05:26:58] bug A trigger answered 500
+[traffic +05:27:01] bug D trigger answered 500
+[traffic +05:27:02] shopper requests: reserve 201: 7745, cart 200: 7702, order 200: 7723, refund 200: 7642, browse 200: 7677
+[traffic +05:27:02] bug A triggers: 500: 897
+[traffic +05:27:02] bug B triggers: 500: 616
+[traffic +05:27:02] bug C triggers: 500: 346
+[traffic +05:27:02] bug D triggers: 500: 82
+[traffic +05:27:09] bug C trigger answered 500
+[traffic +05:27:19] bug B trigger answered 500
+[traffic +05:27:20] bug A trigger answered 500
+[traffic +05:27:24] bug C trigger answered 500
+[traffic +05:27:25] bug D trigger answered 500
+[traffic +05:27:37] bug A trigger answered 500
+[traffic +05:27:38] bug B trigger answered 500
+[traffic +05:27:43] bug C trigger answered 500
+[traffic +05:27:48] bug D trigger answered 500
+[traffic +05:27:58] bug A trigger answered 500
+[traffic +05:28:01] bug B trigger answered 500
+[traffic +05:28:02] shopper requests: reserve 201: 7767, cart 200: 7720, order 200: 7752, refund 200: 7665, browse 200: 7700
+[traffic +05:28:02] bug A triggers: 500: 900
+[traffic +05:28:02] bug B triggers: 500: 619
+[traffic +05:28:02] bug C triggers: 500: 349
+[traffic +05:28:02] bug D triggers: 500: 84
+[traffic +05:28:05] bug D trigger answered 500
+[traffic +05:28:08] bug C trigger answered 500
+[traffic +05:28:19] bug A trigger answered 500
+[traffic +05:28:20] bug B trigger answered 500
+[traffic +05:28:25] bug D trigger answered 500
+[traffic +05:28:31] bug C trigger answered 500
+[traffic +05:28:39] bug A trigger answered 500
+[traffic +05:28:41] bug D trigger answered 500
+[traffic +05:28:44] bug B trigger answered 500
+[traffic +05:28:51] bug C trigger answered 500
+[traffic +05:28:57] bug D trigger answered 500
+[traffic +05:29:02] bug A trigger answered 500
+[traffic +05:29:02] shopper requests: reserve 201: 7791, cart 200: 7751, order 200: 7768, refund 200: 7691, browse 200: 7725
+[traffic +05:29:02] bug A triggers: 500: 903
+[traffic +05:29:02] bug B triggers: 500: 621
+[traffic +05:29:02] bug C triggers: 500: 352
+[traffic +05:29:02] bug D triggers: 500: 88
+[traffic +05:29:04] bug B trigger answered 500
+[traffic +05:29:12] bug C trigger answered 500
+[traffic +05:29:19] bug D trigger answered 500
+[traffic +05:29:21] bug A trigger answered 500
+[traffic +05:29:28] bug B trigger answered 500
+[traffic +05:29:31] bug C trigger answered 500
+[traffic +05:29:42] bug D trigger answered 500
+[traffic +05:29:46] bug A trigger answered 500
+[traffic +05:29:50] bug B trigger answered 500
+[traffic +05:29:51] bug C trigger answered 500
+[traffic +05:30:02] shopper requests: reserve 201: 7811, cart 200: 7777, order 200: 7796, refund 200: 7706, browse 200: 7749
+[traffic +05:30:02] bug A triggers: 500: 905
+[traffic +05:30:02] bug B triggers: 500: 624
+[traffic +05:30:02] bug C triggers: 500: 355
+[traffic +05:30:02] bug D triggers: 500: 90
+[traffic +05:30:06] bug D trigger answered 500
+[traffic +05:30:07] bug B trigger answered 500
+[traffic +05:30:08] bug A trigger answered 500
+[traffic +05:30:15] bug C trigger answered 500
+[traffic +05:30:29] bug B trigger answered 500
+[traffic +05:30:30] bug A trigger answered 500
+[traffic +05:30:31] bug D trigger answered 500
+[traffic +05:30:36] bug C trigger answered 500
+[traffic +05:30:46] bug D trigger answered 500
+[traffic +05:30:51] bug B trigger answered 500
+[traffic +05:30:52] bug A trigger answered 500
+[traffic +05:30:54] bug C trigger answered 500
+[traffic +05:31:02] shopper requests: reserve 201: 7843, cart 200: 7805, order 200: 7818, refund 200: 7728, browse 200: 7767
+[traffic +05:31:02] bug A triggers: 500: 908
+[traffic +05:31:02] bug B triggers: 500: 627
+[traffic +05:31:02] bug C triggers: 500: 358
+[traffic +05:31:02] bug D triggers: 500: 93
+[traffic +05:31:08] bug D trigger answered 500
+[traffic +05:31:12] bug B trigger answered 500
+[traffic +05:31:14] bug C trigger answered 500
+[traffic +05:31:17] bug A trigger answered 500
+[traffic +05:31:27] bug D trigger answered 500
+[traffic +05:31:32] bug B trigger answered 500
+[traffic +05:31:37] bug C trigger answered 500
+[traffic +05:31:38] bug A trigger answered 500
+[traffic +05:31:48] bug B trigger answered 500
+[traffic +05:31:49] bug D trigger answered 500
+[traffic +05:31:58] bug A trigger answered 500
+[traffic +05:32:02] bug C trigger answered 500
+[traffic +05:32:02] shopper requests: reserve 201: 7868, cart 200: 7827, order 200: 7846, refund 200: 7754, browse 200: 7790
+[traffic +05:32:02] bug A triggers: 500: 911
+[traffic +05:32:02] bug B triggers: 500: 630
+[traffic +05:32:02] bug C triggers: 500: 361
+[traffic +05:32:02] bug D triggers: 500: 96
+[traffic +05:32:06] bug D trigger answered 500
+[traffic +05:32:09] bug B trigger answered 500
+[traffic +05:32:21] bug A trigger answered 500
+[traffic +05:32:24] bug C trigger answered 500
+[traffic +05:32:30] bug D trigger answered 500
+[traffic +05:32:33] bug B trigger answered 500
+[traffic +05:32:38] bug A trigger answered 500
+[traffic +05:32:44] bug C trigger answered 500
+[traffic +05:32:48] bug D trigger answered 500
+[traffic +05:32:51] bug B trigger answered 500
+[traffic +05:32:58] bug A trigger answered 500
+[traffic +05:33:02] bug C trigger answered 500
+[traffic +05:33:02] shopper requests: reserve 201: 7889, cart 200: 7850, order 200: 7866, refund 200: 7779, browse 200: 7816
+[traffic +05:33:02] bug A triggers: 500: 914
+[traffic +05:33:02] bug B triggers: 500: 633
+[traffic +05:33:02] bug C triggers: 500: 364
+[traffic +05:33:02] bug D triggers: 500: 99
+[traffic +05:33:10] bug B trigger answered 500
+[traffic +05:33:13] bug D trigger answered 500
+[traffic +05:33:14] bug A trigger answered 500
+[traffic +05:33:26] bug C trigger answered 500
+[traffic +05:33:31] bug B trigger answered 500
+[traffic +05:33:35] bug D trigger answered 500
+[traffic +05:33:36] bug A trigger answered 500
+[traffic +05:33:45] bug C trigger answered 500
+[traffic +05:33:51] bug B trigger answered 500
+[traffic +05:33:56] bug D trigger answered 500
+[traffic +05:33:58] bug A trigger answered 500
+[traffic +05:34:01] bug C trigger answered 500
+[traffic +05:34:02] shopper requests: reserve 201: 7909, cart 200: 7879, order 200: 7894, refund 200: 7794, browse 200: 7840
+[traffic +05:34:02] bug A triggers: 500: 917
+[traffic +05:34:02] bug B triggers: 500: 636
+[traffic +05:34:02] bug C triggers: 500: 367
+[traffic +05:34:02] bug D triggers: 500: 102
+[traffic +05:34:14] bug B trigger answered 500
+[traffic +05:34:17] bug A trigger answered 500
+[traffic +05:34:18] bug D trigger answered 500
+[traffic +05:34:18] bug C trigger answered 500
+[traffic +05:34:37] bug C trigger answered 500
+[traffic +05:34:38] bug A trigger answered 500
+[traffic +05:34:38] bug B trigger answered 500
+[traffic +05:34:38] bug D trigger answered 500
+[traffic +05:34:53] bug C trigger answered 500
+[traffic +05:34:58] bug A trigger answered 500
+[traffic +05:34:59] bug B trigger answered 500
+[traffic +05:35:02] shopper requests: reserve 201: 7939, cart 200: 7898, order 200: 7922, refund 200: 7814, browse 200: 7857
+[traffic +05:35:03] bug A triggers: 500: 920
+[traffic +05:35:03] bug B triggers: 500: 639
+[traffic +05:35:03] bug C triggers: 500: 370
+[traffic +05:35:03] bug D triggers: 500: 104
+[traffic +05:35:03] bug D trigger answered 500
+[traffic +05:35:15] bug C trigger answered 500
+[traffic +05:35:19] bug A trigger answered 500
+[traffic +05:35:23] bug B trigger answered 500
+[traffic +05:35:24] bug D trigger answered 500
+[traffic +05:35:34] bug C trigger answered 500
+[traffic +05:35:37] bug A trigger answered 500
+[traffic +05:35:41] bug B trigger answered 500
+[traffic +05:35:46] bug D trigger answered 500
+[traffic +05:35:56] bug A trigger answered 500
+[traffic +05:35:57] bug C trigger answered 500
+[traffic +05:36:02] shopper requests: reserve 201: 7962, cart 200: 7918, order 200: 7941, refund 200: 7836, browse 200: 7883
+[traffic +05:36:03] bug A triggers: 500: 923
+[traffic +05:36:03] bug B triggers: 500: 641
+[traffic +05:36:03] bug C triggers: 500: 373
+[traffic +05:36:03] bug D triggers: 500: 107
+[traffic +05:36:05] bug D trigger answered 500
+[traffic +05:36:06] bug B trigger answered 500
+[traffic +05:36:17] bug A trigger answered 500
+[traffic +05:36:21] bug C trigger answered 500
+[traffic +05:36:23] bug D trigger answered 500
+[traffic +05:36:23] bug B trigger answered 500
+[traffic +05:36:33] bug A trigger answered 500
+[traffic +05:36:39] bug D trigger answered 500
+[traffic +05:36:43] bug C trigger answered 500
+[traffic +05:36:46] bug B trigger answered 500
+[traffic +05:36:57] bug A trigger answered 500
+[traffic +05:36:59] bug C trigger answered 500
+[traffic +05:37:00] bug D trigger answered 500
+[traffic +05:37:03] shopper requests: reserve 201: 7980, cart 200: 7946, order 200: 7964, refund 200: 7863, browse 200: 7904
+[traffic +05:37:03] bug A triggers: 500: 926
+[traffic +05:37:03] bug B triggers: 500: 644
+[traffic +05:37:03] bug C triggers: 500: 376
+[traffic +05:37:03] bug D triggers: 500: 111
+[traffic +05:37:08] bug B trigger answered 500
+[traffic +05:37:13] bug A trigger answered 500
+[traffic +05:37:24] bug C trigger answered 500
+[traffic +05:37:25] bug D trigger answered 500
+[traffic +05:37:29] bug A trigger answered 500
+[traffic +05:37:32] bug B trigger answered 500
+[traffic +05:37:45] bug C trigger answered 500
+[traffic +05:37:46] bug D trigger answered 500
+[traffic +05:37:50] bug A trigger answered 500
+[traffic +05:37:55] bug B trigger answered 500
+[traffic +05:38:03] shopper requests: reserve 201: 8007, cart 200: 7965, order 200: 7982, refund 200: 7895, browse 200: 7925
+[traffic +05:38:03] bug A triggers: 500: 929
+[traffic +05:38:03] bug B triggers: 500: 647
+[traffic +05:38:03] bug C triggers: 500: 378
+[traffic +05:38:03] bug D triggers: 500: 113
+[traffic +05:38:05] bug C trigger answered 500
+[traffic +05:38:07] bug D trigger answered 500
+[traffic +05:38:13] bug A trigger answered 500
+[traffic +05:38:16] bug B trigger answered 500
+[traffic +05:38:26] bug D trigger answered 500
+[traffic +05:38:26] bug C trigger answered 500
+[traffic +05:38:32] bug B trigger answered 500
+[traffic +05:38:36] bug A trigger answered 500
+[traffic +05:38:46] bug D trigger answered 500
+[traffic +05:38:48] bug C trigger answered 500
+[traffic +05:38:57] bug B trigger answered 500
+[traffic +05:38:58] bug A trigger answered 500
+[traffic +05:39:03] shopper requests: reserve 201: 8029, cart 200: 7985, order 200: 8005, refund 200: 7912, browse 200: 7954
+[traffic +05:39:03] bug A triggers: 500: 932
+[traffic +05:39:03] bug B triggers: 500: 650
+[traffic +05:39:03] bug C triggers: 500: 381
+[traffic +05:39:03] bug D triggers: 500: 116
+[traffic +05:39:07] bug D trigger answered 500
+[traffic +05:39:07] bug C trigger answered 500
+[traffic +05:39:15] bug B trigger answered 500
+[traffic +05:39:22] bug C trigger answered 500
+[traffic +05:39:22] bug A trigger answered 500
+[traffic +05:39:25] bug D trigger answered 500
+[traffic +05:39:37] bug B trigger answered 500
+[traffic +05:39:38] bug A trigger answered 500
+[traffic +05:39:42] bug C trigger answered 500
+[traffic +05:39:48] bug D trigger answered 500
+[traffic +05:39:57] bug A trigger answered 500
+[traffic +05:39:58] bug B trigger answered 500
+[traffic +05:40:03] shopper requests: reserve 201: 8052, cart 200: 8003, order 200: 8031, refund 200: 7936, browse 200: 7972
+[traffic +05:40:03] bug A triggers: 500: 935
+[traffic +05:40:03] bug B triggers: 500: 653
+[traffic +05:40:03] bug C triggers: 500: 384
+[traffic +05:40:03] bug D triggers: 500: 119
+[traffic +05:40:05] bug C trigger answered 500
+[traffic +05:40:11] bug D trigger answered 500
+[traffic +05:40:15] bug A trigger answered 500
+[traffic +05:40:22] bug B trigger answered 500
+[traffic +05:40:26] bug C trigger answered 500
+[traffic +05:40:33] bug A trigger answered 500
+[traffic +05:40:35] bug D trigger answered 500
+[traffic +05:40:39] bug B trigger answered 500
+[traffic +05:40:47] bug C trigger answered 500
+[traffic +05:40:49] bug A trigger answered 500
+[traffic +05:40:54] bug B trigger answered 500
+[traffic +05:40:56] bug D trigger answered 500
+[traffic +05:41:03] shopper requests: reserve 201: 8077, cart 200: 8028, order 200: 8054, refund 200: 7958, browse 200: 7997
+[traffic +05:41:03] bug A triggers: 500: 938
+[traffic +05:41:03] bug B triggers: 500: 656
+[traffic +05:41:03] bug C triggers: 500: 387
+[traffic +05:41:03] bug D triggers: 500: 122
+[traffic +05:41:09] bug C trigger answered 500
+[traffic +05:41:12] bug B trigger answered 500
+[traffic +05:41:13] bug A trigger answered 500
+[traffic +05:41:14] bug D trigger answered 500
+[traffic +05:41:28] bug C trigger answered 500
+[traffic +05:41:28] bug B trigger answered 500
+[traffic +05:41:32] bug A trigger answered 500
+[traffic +05:41:33] bug D trigger answered 500
+[traffic +05:41:45] bug B trigger answered 500
+[traffic +05:41:51] bug A trigger answered 500
+[traffic +05:41:52] bug C trigger answered 500
+[traffic +05:41:55] bug D trigger answered 500
+[traffic +05:42:03] shopper requests: reserve 201: 8097, cart 200: 8051, order 200: 8080, refund 200: 7984, browse 200: 8020
+[traffic +05:42:03] bug A triggers: 500: 941
+[traffic +05:42:03] bug B triggers: 500: 659
+[traffic +05:42:03] bug C triggers: 500: 390
+[traffic +05:42:03] bug D triggers: 500: 125
+[traffic +05:42:06] bug B trigger answered 500
+[traffic +05:42:10] bug A trigger answered 500
+[traffic +05:42:11] bug C trigger answered 500
+[traffic +05:42:16] bug D trigger answered 500
+[traffic +05:42:24] bug B trigger answered 500
+[traffic +05:42:34] bug C trigger answered 500
+[traffic +05:42:35] bug A trigger answered 500
+[traffic +05:42:37] bug D trigger answered 500
+[traffic +05:42:39] bug B trigger answered 500
+[traffic +05:42:50] bug C trigger answered 500
+[traffic +05:42:52] bug A trigger answered 500
+[traffic +05:42:58] bug D trigger answered 500
+[traffic +05:43:02] bug B trigger answered 500
+[traffic +05:43:03] shopper requests: reserve 201: 8120, cart 200: 8076, order 200: 8101, refund 200: 8002, browse 200: 8045
+[traffic +05:43:03] bug A triggers: 500: 944
+[traffic +05:43:03] bug B triggers: 500: 663
+[traffic +05:43:03] bug C triggers: 500: 393
+[traffic +05:43:03] bug D triggers: 500: 128
+[traffic +05:43:09] bug C trigger answered 500
+[traffic +05:43:13] bug A trigger answered 500
+[traffic +05:43:19] bug B trigger answered 500
+[traffic +05:43:21] bug D trigger answered 500
+[traffic +05:43:31] bug A trigger answered 500
+[traffic +05:43:32] bug C trigger answered 500
+[traffic +05:43:40] bug B trigger answered 500
+[traffic +05:43:40] bug D trigger answered 500
+[traffic +05:43:49] bug A trigger answered 500
+[traffic +05:43:56] bug B trigger answered 500
+[traffic +05:43:56] bug C trigger answered 500
+[traffic +05:44:02] bug D trigger answered 500
+[traffic +05:44:03] shopper requests: reserve 201: 8138, cart 200: 8110, order 200: 8123, refund 200: 8018, browse 200: 8077
+[traffic +05:44:03] bug A triggers: 500: 947
+[traffic +05:44:03] bug B triggers: 500: 666
+[traffic +05:44:03] bug C triggers: 500: 396
+[traffic +05:44:03] bug D triggers: 500: 131
+[traffic +05:44:12] bug C trigger answered 500
+[traffic +05:44:14] bug A trigger answered 500
+[traffic +05:44:17] bug D trigger answered 500
+[traffic +05:44:18] bug B trigger answered 500
+[traffic +05:44:32] bug C trigger answered 500
+[traffic +05:44:33] bug B trigger answered 500
+[traffic +05:44:38] bug A trigger answered 500
+[traffic +05:44:40] bug D trigger answered 500
+[traffic +05:44:52] bug B trigger answered 500
+[traffic +05:44:56] bug C trigger answered 500
+[traffic +05:44:56] bug A trigger answered 500
+[traffic +05:44:58] bug D trigger answered 500
+[traffic +05:45:03] shopper requests: reserve 201: 8166, cart 200: 8133, order 200: 8154, refund 200: 8041, browse 200: 8096
+[traffic +05:45:03] bug A triggers: 500: 950
+[traffic +05:45:03] bug B triggers: 500: 669
+[traffic +05:45:03] bug C triggers: 500: 399
+[traffic +05:45:03] bug D triggers: 500: 134
+[traffic +05:45:14] bug B trigger answered 500
+[traffic +05:45:15] bug A trigger answered 500
+[traffic +05:45:20] bug C trigger answered 500
+[traffic +05:45:20] bug D trigger answered 500
+[traffic +05:45:32] bug A trigger answered 500
+[traffic +05:45:36] bug B trigger answered 500
+[traffic +05:45:43] bug C trigger answered 500
+[traffic +05:45:43] bug D trigger answered 500
+[traffic +05:45:49] bug A trigger answered 500
+[traffic +05:45:55] bug B trigger answered 500
+[traffic +05:45:59] bug C trigger answered 500
+[traffic +05:45:59] bug D trigger answered 500
+[traffic +05:46:03] shopper requests: reserve 201: 8189, cart 200: 8152, order 200: 8173, refund 200: 8067, browse 200: 8125
+[traffic +05:46:03] bug A triggers: 500: 953
+[traffic +05:46:03] bug B triggers: 500: 672
+[traffic +05:46:03] bug C triggers: 500: 402
+[traffic +05:46:03] bug D triggers: 500: 137
+[traffic +05:46:09] bug A trigger answered 500
+[traffic +05:46:16] bug D trigger answered 500
+[traffic +05:46:20] bug B trigger answered 500
+[traffic +05:46:23] bug C trigger answered 500
+[traffic +05:46:27] bug A trigger answered 500
+[traffic +05:46:32] bug D trigger answered 500
+[traffic +05:46:42] bug C trigger answered 500
+[traffic +05:46:43] bug B trigger answered 500
+[traffic +05:46:49] bug A trigger answered 500
+[traffic +05:46:56] bug D trigger answered 500
+[traffic +05:46:57] bug C trigger answered 500
+[traffic +05:46:59] bug B trigger answered 500
+[traffic +05:47:03] shopper requests: reserve 201: 8207, cart 200: 8181, order 200: 8195, refund 200: 8101, browse 200: 8146
+[traffic +05:47:03] bug A triggers: 500: 956
+[traffic +05:47:03] bug B triggers: 500: 675
+[traffic +05:47:03] bug C triggers: 500: 405
+[traffic +05:47:03] bug D triggers: 500: 140
+[traffic +05:47:05] bug A trigger answered 500
+[traffic +05:47:13] bug C trigger answered 500
+[traffic +05:47:17] bug D trigger answered 500
+[traffic +05:47:21] bug B trigger answered 500
+[traffic +05:47:30] bug A trigger answered 500
+[traffic +05:47:32] bug C trigger answered 500
+[traffic +05:47:39] bug D trigger answered 500
+[traffic +05:47:44] bug B trigger answered 500
+[traffic +05:47:53] bug C trigger answered 500
+[traffic +05:47:53] bug A trigger answered 500
+[traffic +05:47:54] bug D trigger answered 500
+[traffic +05:48:03] shopper requests: reserve 201: 8234, cart 200: 8203, order 200: 8217, refund 200: 8131, browse 200: 8160
+[traffic +05:48:03] bug A triggers: 500: 959
+[traffic +05:48:03] bug B triggers: 500: 677
+[traffic +05:48:03] bug C triggers: 500: 408
+[traffic +05:48:03] bug D triggers: 500: 143
+[traffic +05:48:04] bug B trigger answered 500
+[traffic +05:48:14] bug C trigger answered 500
+[traffic +05:48:16] bug A trigger answered 500
+[traffic +05:48:19] bug D trigger answered 500
+[traffic +05:48:28] bug B trigger answered 500
+[traffic +05:48:31] bug C trigger answered 500
+[traffic +05:48:32] bug A trigger answered 500
+[traffic +05:48:43] bug D trigger answered 500
+[traffic +05:48:48] bug C trigger answered 500
+[traffic +05:48:49] bug B trigger answered 500
+[traffic +05:48:56] bug A trigger answered 500
+[traffic +05:49:03] shopper requests: reserve 201: 8255, cart 200: 8225, order 200: 8237, refund 200: 8157, browse 200: 8186
+[traffic +05:49:03] bug A triggers: 500: 962
+[traffic +05:49:03] bug B triggers: 500: 680
+[traffic +05:49:03] bug C triggers: 500: 411
+[traffic +05:49:03] bug D triggers: 500: 145
+[traffic +05:49:04] bug C trigger answered 500
+[traffic +05:49:07] bug D trigger answered 500
+[traffic +05:49:12] bug A trigger answered 500
+[traffic +05:49:13] bug B trigger answered 500
+[traffic +05:49:23] bug C trigger answered 500
+[traffic +05:49:31] bug D trigger answered 500
+[traffic +05:49:31] bug B trigger answered 500
+[traffic +05:49:31] bug A trigger answered 500
+[traffic +05:49:41] bug C trigger answered 500
+[traffic +05:49:47] bug B trigger answered 500
+[traffic +05:49:48] bug D trigger answered 500
+[traffic +05:49:50] bug A trigger answered 500
+[traffic +05:50:02] bug C trigger answered 500
+[traffic +05:50:03] shopper requests: reserve 201: 8277, cart 200: 8255, order 200: 8265, refund 200: 8173, browse 200: 8206
+[traffic +05:50:03] bug A triggers: 500: 965
+[traffic +05:50:03] bug B triggers: 500: 683
+[traffic +05:50:03] bug C triggers: 500: 415
+[traffic +05:50:03] bug D triggers: 500: 148
+[traffic +05:50:08] bug B trigger answered 500
+[traffic +05:50:11] bug D trigger answered 500
+[traffic +05:50:15] bug A trigger answered 500
+[traffic +05:50:24] bug C trigger answered 500
+[traffic +05:50:28] bug D trigger answered 500
+[traffic +05:50:31] bug B trigger answered 500
+[traffic +05:50:39] bug A trigger answered 500
+[traffic +05:50:44] bug C trigger answered 500
+[traffic +05:50:47] bug D trigger answered 500
+[traffic +05:50:54] bug B trigger answered 500
+[traffic +05:50:59] bug C trigger answered 500
+[traffic +05:51:03] bug A trigger answered 500
+[traffic +05:51:03] shopper requests: reserve 201: 8302, cart 200: 8283, order 200: 8287, refund 200: 8193, browse 200: 8230
+[traffic +05:51:03] bug A triggers: 500: 968
+[traffic +05:51:03] bug B triggers: 500: 686
+[traffic +05:51:03] bug C triggers: 500: 418
+[traffic +05:51:03] bug D triggers: 500: 151
+[traffic +05:51:07] bug D trigger answered 500
+[traffic +05:51:15] bug B trigger answered 500
+[traffic +05:51:22] bug C trigger answered 500
+[traffic +05:51:28] bug A trigger answered 500
+[traffic +05:51:28] bug D trigger answered 500
+[traffic +05:51:32] bug B trigger answered 500
+[traffic +05:51:44] bug A trigger answered 500
+[traffic +05:51:47] bug C trigger answered 500
+[traffic +05:51:50] bug B trigger answered 500
+[traffic +05:51:52] bug D trigger answered 500
+[traffic +05:52:02] bug A trigger answered 500
+[traffic +05:52:03] shopper requests: reserve 201: 8335, cart 200: 8300, order 200: 8308, refund 200: 8209, browse 200: 8260
+[traffic +05:52:03] bug A triggers: 500: 971
+[traffic +05:52:03] bug B triggers: 500: 689
+[traffic +05:52:03] bug C triggers: 500: 420
+[traffic +05:52:03] bug D triggers: 500: 154
+[traffic +05:52:08] bug C trigger answered 500
+[traffic +05:52:12] bug B trigger answered 500
+[traffic +05:52:14] bug D trigger answered 500
+[traffic +05:52:19] bug A trigger answered 500
+[traffic +05:52:29] bug C trigger answered 500
+[traffic +05:52:31] bug B trigger answered 500
+[traffic +05:52:33] bug D trigger answered 500
+[traffic +05:52:41] bug A trigger answered 500
+[traffic +05:52:50] bug D trigger answered 500
+[traffic +05:52:50] bug C trigger answered 500
+[traffic +05:52:54] bug B trigger answered 500
+[traffic +05:52:59] bug A trigger answered 500
+[traffic +05:53:03] shopper requests: reserve 201: 8357, cart 200: 8325, order 200: 8331, refund 200: 8234, browse 200: 8284
+[traffic +05:53:03] bug A triggers: 500: 974
+[traffic +05:53:03] bug B triggers: 500: 692
+[traffic +05:53:03] bug C triggers: 500: 423
+[traffic +05:53:03] bug D triggers: 500: 157
+[traffic +05:53:08] bug D trigger answered 500
+[traffic +05:53:08] bug C trigger answered 500
+[traffic +05:53:16] bug B trigger answered 500
+[traffic +05:53:19] bug A trigger answered 500
+[traffic +05:53:28] bug C trigger answered 500
+[traffic +05:53:32] bug D trigger answered 500
+[traffic +05:53:41] bug B trigger answered 500
+[traffic +05:53:42] bug A trigger answered 500
+[traffic +05:53:46] bug C trigger answered 500
+[traffic +05:53:47] bug D trigger answered 500
+[traffic +05:53:58] bug A trigger answered 500
+[traffic +05:54:03] shopper requests: reserve 201: 8382, cart 200: 8349, order 200: 8352, refund 200: 8258, browse 200: 8307
+[traffic +05:54:03] bug A triggers: 500: 977
+[traffic +05:54:03] bug B triggers: 500: 694
+[traffic +05:54:03] bug C triggers: 500: 426
+[traffic +05:54:03] bug D triggers: 500: 160
+[traffic +05:54:03] bug B trigger answered 500
+[traffic +05:54:07] bug C trigger answered 500
+[traffic +05:54:10] bug D trigger answered 500
+[traffic +05:54:19] bug B trigger answered 500
+[traffic +05:54:23] bug A trigger answered 500
+[traffic +05:54:26] bug D trigger answered 500
+[traffic +05:54:27] bug C trigger answered 500
+[traffic +05:54:41] bug D trigger answered 500
+[traffic +05:54:42] bug A trigger answered 500
+[traffic +05:54:43] bug B trigger answered 500
+[traffic +05:54:48] bug C trigger answered 500
+[traffic +05:54:58] bug B trigger answered 500
+[traffic +05:55:02] bug D trigger answered 500
+[traffic +05:55:03] shopper requests: reserve 201: 8407, cart 200: 8372, order 200: 8376, refund 200: 8280, browse 200: 8337
+[traffic +05:55:03] bug A triggers: 500: 979
+[traffic +05:55:03] bug B triggers: 500: 698
+[traffic +05:55:03] bug C triggers: 500: 429
+[traffic +05:55:03] bug D triggers: 500: 164
+[traffic +05:55:05] bug A trigger answered 500
+[traffic +05:55:12] bug C trigger answered 500
+[traffic +05:55:18] bug B trigger answered 500
+[traffic +05:55:24] bug A trigger answered 500
+[traffic +05:55:25] bug D trigger answered 500
+[traffic +05:55:31] bug C trigger answered 500
+[traffic +05:55:40] bug B trigger answered 500
+[traffic +05:55:41] bug A trigger answered 500
+[traffic +05:55:45] bug D trigger answered 500
+[traffic +05:55:48] bug C trigger answered 500
+[traffic +05:56:03] bug A trigger answered 500
+[traffic +05:56:03] shopper requests: reserve 201: 8434, cart 200: 8396, order 200: 8401, refund 200: 8307, browse 200: 8359
+[traffic +05:56:03] bug A triggers: 500: 983
+[traffic +05:56:03] bug B triggers: 500: 700
+[traffic +05:56:03] bug C triggers: 500: 432
+[traffic +05:56:03] bug D triggers: 500: 166
+[traffic +05:56:04] bug B trigger answered 500
+[traffic +05:56:05] bug C trigger answered 500
+[traffic +05:56:07] bug D trigger answered 500
+[traffic +05:56:18] bug A trigger answered 500
+[traffic +05:56:24] bug C trigger answered 500
+[traffic +05:56:27] bug D trigger answered 500
+[traffic +05:56:28] bug B trigger answered 500
+[traffic +05:56:38] bug A trigger answered 500
+[traffic +05:56:41] bug C trigger answered 500
+[traffic +05:56:44] bug D trigger answered 500
+[traffic +05:56:52] bug B trigger answered 500
+[traffic +05:56:59] bug C trigger answered 500
+[traffic +05:56:59] bug D trigger answered 500
+[traffic +05:57:03] bug A trigger answered 500
+[traffic +05:57:03] shopper requests: reserve 201: 8453, cart 200: 8411, order 200: 8421, refund 200: 8340, browse 200: 8383
+[traffic +05:57:03] bug A triggers: 500: 986
+[traffic +05:57:03] bug B triggers: 500: 703
+[traffic +05:57:03] bug C triggers: 500: 436
+[traffic +05:57:03] bug D triggers: 500: 170
+[traffic +05:57:11] bug B trigger answered 500
+[traffic +05:57:17] bug D trigger answered 500
+[traffic +05:57:23] bug C trigger answered 500
+[traffic +05:57:23] bug A trigger answered 500
+[traffic +05:57:36] bug B trigger answered 500
+[traffic +05:57:39] bug C trigger answered 500
+[traffic +05:57:40] bug D trigger answered 500
+[traffic +05:57:44] bug A trigger answered 500
+[traffic +05:57:58] bug B trigger answered 500
+[traffic +05:57:59] bug D trigger answered 500
+[traffic +05:58:03] shopper requests: reserve 201: 8471, cart 200: 8434, order 200: 8447, refund 200: 8366, browse 200: 8407
+[traffic +05:58:03] bug A triggers: 500: 988
+[traffic +05:58:03] bug B triggers: 500: 706
+[traffic +05:58:03] bug C triggers: 500: 438
+[traffic +05:58:03] bug D triggers: 500: 173
+[traffic +05:58:03] bug C trigger answered 500
+[traffic +05:58:09] bug A trigger answered 500
+[traffic +05:58:16] bug B trigger answered 500
+[traffic +05:58:21] bug C trigger answered 500
+[traffic +05:58:23] bug D trigger answered 500
+[traffic +05:58:28] bug A trigger answered 500
+[traffic +05:58:39] bug B trigger answered 500
+[traffic +05:58:45] bug C trigger answered 500
+[traffic +05:58:47] bug D trigger answered 500
+[traffic +05:58:48] bug A trigger answered 500
+[traffic +05:59:00] bug B trigger answered 500
+[traffic +05:59:03] shopper requests: reserve 201: 8495, cart 200: 8459, order 200: 8465, refund 200: 8387, browse 200: 8432
+[traffic +05:59:03] bug A triggers: 500: 991
+[traffic +05:59:03] bug B triggers: 500: 709
+[traffic +05:59:03] bug C triggers: 500: 441
+[traffic +05:59:03] bug D triggers: 500: 175
+[traffic +05:59:05] bug D trigger answered 500
+[traffic +05:59:07] bug A trigger answered 500
+[traffic +05:59:10] bug C trigger answered 500
+[traffic +05:59:18] bug B trigger answered 500
+[traffic +05:59:23] bug A trigger answered 500
+[traffic +05:59:29] bug D trigger answered 500
+[traffic +05:59:34] bug C trigger answered 500
+[traffic +05:59:36] bug B trigger answered 500
+[traffic +05:59:40] bug A trigger answered 500
+[traffic +05:59:47] bug D trigger answered 500
+[traffic +05:59:55] bug C trigger answered 500
+[traffic +05:59:58] bug B trigger answered 500
+[traffic +06:00:00] shopper requests: reserve 201: 8518, cart 200: 8481, order 200: 8492, refund 200: 8410, browse 200: 8447
+[traffic +06:00:00] bug A triggers: 500: 994
+[traffic +06:00:00] bug B triggers: 500: 712
+[traffic +06:00:00] bug C triggers: 500: 444
+[traffic +06:00:00] bug D triggers: 500: 178
+[traffic +06:00:00] night over
