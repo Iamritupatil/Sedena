@@ -47,7 +47,7 @@ const watches = [
 ].map((watch, index) => ({ ...watch, number: twoDigits(index + 1) }));
 
 const stats = [
-  { value: '42,348', label: 'Requests in 6h 3m run' },
+  { value: '42,348', label: 'Requests in 6-hour run' },
   { value: '2,328 → 4', label: 'Raw 500s to incidents (99.8% dedup)' },
   { value: '2,943', label: 'SHA-256 hashed lines (verified)' },
   { value: '#7–#16', label: 'PRs · 6/6 sweeps · 8/10 gates' },
@@ -57,7 +57,7 @@ const stats = [
   { value: '6', label: 'Agents, one night' },
   { value: '0', label: 'Pushes to main' },
   { value: '$0', label: 'Cost while idle' },
-  { value: '6h 3m', label: 'Unattended run, logged' },
+  { value: '6h', label: 'Untouched run, logged' },
   { value: '1', label: 'Retry, then it stops' },
 ];
 ---

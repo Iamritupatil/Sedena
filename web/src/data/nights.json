@@ -1,116 +1,254 @@
 [
   {
-    "slug": "checkout-storm", "number": "01", "name": "Checkout storm", "metric": "1", "agent": "Watcher",
-    "problem": "One checkout crash repeated hundreds of times in an hour.",
-    "system": "The Watcher grouped every repeat under one fingerprint and opened a single incident.",
-    "resultValue": "1", "resultLabel": "Incident opened, repeats counted",
-    "headline": "A storm of errors becomes one incident.",
-    "intro": "A bad input sent the demo shop’s checkout into a loop of identical crashes. The Watcher scrubbed each one, matched the fingerprint and opened exactly one incident.",
+    "slug": "checkout-storm",
+    "number": "01",
+    "name": "Checkout storm",
+    "metric": "994 → 1",
+    "agent": "Watcher",
+    "problem": "An empty cart crashed POST /cart/total 994 times.",
+    "system": "The Watcher matched the fingerprint and opened 1 incident.",
+    "resultValue": "1",
+    "resultLabel": "Incident opened from 994 crashes",
+    "headline": "994 crashes become 1 incident.",
+    "intro": "An empty cart crashed POST /cart/total 994 times. The Watcher matched the error fingerprint, opened 1 incident at 12:33:03 UTC, and PR #7 opened at 12:34:56 UTC.",
     "cover": "/images/bGObVjgsM8K9vdCETDk8BgBxto0.webp",
     "before": "/images/9PuBQNUAVgmB57ApIIqSzdZ2Ls.webp",
     "after": "/images/KCq7GNUG00rBdy7IupB77Jsq7t0.webp",
-    "problemTitle": "Hundreds of identical stack traces, one real problem.",
-    "problemContext": "Every failed checkout posted the same error to /ingest. Without grouping, each one would have woken an agent and spent money.",
-    "problemDetail": "Some traces carried shopper emails in the message. Those had to be masked before anything was stored or sent to a model.",
-    "numbers": [["Errors in", "Hundreds, same trace"], ["New errors", "1"], ["Emails masked", "Every one"], ["Model calls", "0 until the incident"]],
-    "steps": [["Scrub", "Emails and card fragments masked on arrival.", "Watcher"], ["Fingerprint", "Type, message shape and top frames hashed.", "Watcher"], ["Dedupe", "Repeats only raised the counter.", "Ledger"], ["Open", "One incident handed to the Investigator.", "Omega"]],
-    "shift": [["Every repeat would wake an agent", "One incident, repeats counted"], ["Emails inside error messages", "Masked before storage"], ["Cost grows with traffic", "Cost grows with new bugs only"]],
-    "resultTitle": "Hundreds of errors, one incident, zero waste.",
-    "results": [["1", "Incident opened"], ["$0", "Spent before the incident"], ["100%", "Of messages scrubbed"]]
+    "problemTitle": "994 identical crashes, 1 real bug.",
+    "problemContext": "POST /cart/total threw the same error 994 times on an empty cart. Without grouping, every repeat would have woken an agent.",
+    "problemDetail": "Across the whole run, 2,328 crashes were deduplicated into 4 incidents.",
+    "numbers": [
+      ["Crashes on /cart/total", "994"],
+      ["Incidents opened", "1"],
+      ["First crash", "12:33:03 UTC"],
+      ["PR #7 opened", "12:34:56 UTC"]
+    ],
+    "steps": [
+      ["Scrub", "Input scrubbed before storage.", "Watcher"],
+      ["Fingerprint", "Error type, message and stack hashed.", "Watcher"],
+      ["Dedupe", "All 994 repeats grouped into 1 incident.", "Ledger"],
+      ["Open", "First crash at 12:33:03 UTC led to PR #7 at 12:34:56 UTC.", "Omega"]
+    ],
+    "shift": [
+      ["Every repeat wakes an agent", "994 crashes grouped into 1 incident"],
+      ["2,328 separate investigations", "4 incidents across the whole run"],
+      ["Cost grows with traffic", "Cost grows with unique bugs only"]
+    ],
+    "resultTitle": "2,328 crashes grouped into 4 incidents.",
+    "results": [
+      ["994", "Crashes on POST /cart/total"],
+      ["1", "Incident opened"],
+      ["2,328 → 4", "Whole run crashes to incidents"]
+    ]
   },
   {
-    "slug": "the-flagged-line", "number": "02", "name": "The flagged line", "metric": "Flagged", "agent": "Investigator",
-    "problem": "A cart total crashed on a missing value at night.",
-    "system": "The Investigator found the line and SonarQube had flagged it weeks before.",
-    "resultValue": "Flagged", "resultLabel": "By SonarQube before it broke",
-    "headline": "SonarQube saw it coming. Nobody looked.",
-    "intro": "A shopper with an empty saved address crashed the cart total. The Investigator traced it to one line and asked SonarQube: the line had an open issue, filed long before the crash.",
+    "slug": "the-flagged-line",
+    "number": "02",
+    "name": "The flagged line",
+    "metric": "S1848",
+    "agent": "Investigator",
+    "problem": "POST /inventory/reserve crashed 712 times on an unknown product.",
+    "system": "Line 19 of src/routes/inventory.ts created an HttpError without throwing it, matching rule typescript:S1848.",
+    "resultValue": "PR #11",
+    "resultLabel": "Matched rule typescript:S1848",
+    "headline": "SonarQube had already flagged line 19.",
+    "intro": "POST /inventory/reserve crashed 712 times on an unknown product. Line 19 of src/routes/inventory.ts created an HttpError but never threw it, matching an open SonarQube issue under rule typescript:S1848 and opening PR #11.",
     "cover": "/images/L6ea4eYMcn3Y5GBjqP1gXA4.webp",
     "before": "/images/7rrRuugpIF3KOYXY0JLzAqOd5NY.webp",
     "after": "/images/ycsN3oa5aXZXbnfpxpsGXOAK0.webp",
-    "problemTitle": "The warning existed. Nothing said it mattered.",
-    "problemContext": "The demo shop’s SonarQube backlog had dozens of open issues. The one on this line looked like all the others.",
-    "problemDetail": "At night the line broke for real. The question that matters: did SonarQube already know, and under which rule?",
-    "numbers": [["Open issues", "Dozens in backlog"], ["Lines in trace", "3 in our code"], ["Sonar match", "Yes, same line"], ["Rule key", "Handed to Sweeper"]],
-    "steps": [["Read", "Trace source-mapped to real files.", "Investigator"], ["Locate", "One line in the cart total named as cause.", "Investigator"], ["Ask", "Open issues on that line fetched.", "SonarQube"], ["Record", "Cause, line and rule saved.", "Ledger"]],
-    "shift": [["Backlog warning ignored", "Warning linked to a real crash"], ["Diagnosis at 9 a.m.", "Diagnosis before dawn"], ["One bug, no pattern", "Rule key names the whole class"]],
-    "resultTitle": "One crash turned a warning into a priority.",
-    "results": [["1", "Line, matched to an issue"], ["1", "Rule key for the sweep"], ["0", "Humans woken"]]
+    "problemTitle": "An HttpError created on line 19, never thrown.",
+    "problemContext": "POST /inventory/reserve crashed 712 times on an unknown product because line 19 of src/routes/inventory.ts instantiated an HttpError without throwing it.",
+    "problemDetail": "SonarQube already had an open issue on that line under rule typescript:S1848.",
+    "numbers": [
+      ["Crashes", "712"],
+      ["Route", "POST /inventory/reserve"],
+      ["File & line", "src/routes/inventory.ts:19"],
+      ["SonarQube rule", "typescript:S1848"]
+    ],
+    "steps": [
+      ["Read", "Trace mapped to src/routes/inventory.ts.", "Investigator"],
+      ["Locate", "Found unthrown HttpError on line 19.", "Investigator"],
+      ["Ask", "Matched open SonarQube issue for typescript:S1848.", "SonarQube"],
+      ["Record", "Saved cause, line and rule for PR #11.", "Ledger"]
+    ],
+    "shift": [
+      ["Open SonarQube issue untouched", "Linked to 712 real crashes"],
+      ["Manual stack-trace search", "Line 19 of src/routes/inventory.ts named"],
+      ["Isolated bug fix", "Rule typescript:S1848 handed to Sweeper"]
+    ],
+    "resultTitle": "712 crashes traced to one flagged line and PR #11.",
+    "results": [
+      ["712", "Crashes on POST /inventory/reserve"],
+      ["Line 19", "src/routes/inventory.ts"],
+      ["PR #11", "Fixed under rule typescript:S1848"]
+    ]
   },
   {
-    "slug": "the-silent-promise", "number": "03", "name": "The silent promise", "metric": "Test first", "agent": "Fixer",
-    "problem": "A payment webhook failed without a trace in the logs.",
-    "system": "Tirion wrote a test that reproduced it, then the smallest fix.",
-    "resultValue": "1 test", "resultLabel": "Failed before, passes after",
+    "slug": "the-hole-in-the-order",
+    "number": "03",
+    "name": "The hole in the order",
+    "metric": "106s",
+    "agent": "Fixer",
+    "problem": "Refunding one item crashed POST /refunds 178 times.",
+    "system": "Tirion wrote a test that failed on the old code and passed on the fix in 106 seconds.",
+    "resultValue": "PR #16",
+    "resultLabel": "Test failed before, passes after",
     "headline": "A failing test first, then the fix.",
-    "intro": "An unhandled promise in the demo shop’s payment webhook dropped orders quietly. Tirion reproduced it in a clean worktree, then changed only the lines in the diagnosis.",
+    "intro": "Refunding one item crashed POST /refunds 178 times because using delete on the order's items left a hole in the list. Tirion wrote a test that failed on the old code and passed on the fix, running 106 seconds to open PR #16.",
     "cover": "/images/bttfALqUDx2ySXz8tXreX5qbxQ.webp",
     "before": "/images/QApFIWRbuuiua5oZ2CUbdXJ4nE.webp",
     "after": "/images/jyrZrPY2FEqmozJImaw1dock.webp",
-    "problemTitle": "An error that left almost no trace.",
-    "problemContext": "The webhook returned 200 while the order write failed in the background. The only clue was a rejection logged later.",
-    "problemDetail": "A quick patch would have wrapped everything in try and catch. That hides the bug instead of fixing it.",
-    "numbers": [["Worktree", "Fresh, own branch"], ["Files touched", "Inside diagnosis"], ["Test", "Written first"], ["Writer", "Tirion only"]],
-    "steps": [["Reset", "Clean worktree on its own branch.", "Git"], ["Reproduce", "Test fails the way production did.", "Tirion"], ["Fix", "The promise is awaited and handled.", "Tirion"], ["Hand over", "Diff and test sent to the Verifier.", "Omega"]],
-    "shift": [["Hotfix with no test", "Repro test written first"], ["Try and catch around everything", "The real cause fixed"], ["Shared machine, shared keys", "Sandboxed worker, one key"]],
-    "resultTitle": "The bug can’t come back without a red test.",
-    "results": [["1", "Reproducing test"], ["1", "Small, focused diff"], ["0", "Files outside the diagnosis"]]
+    "problemTitle": "Using delete on items left a hole in the list.",
+    "problemContext": "Refunding one item crashed POST /refunds 178 times because delete left an empty slot in the order's items array.",
+    "problemDetail": "Tirion reproduced the crash with a failing test before fixing the order list.",
+    "numbers": [
+      ["Crashes", "178"],
+      ["Route", "POST /refunds"],
+      ["Tirion runtime", "106 seconds"],
+      ["Pull request", "PR #16"]
+    ],
+    "steps": [
+      ["Reset", "Clean worktree on its own branch.", "Git"],
+      ["Reproduce", "Test failed on the old code.", "Tirion"],
+      ["Fix", "Removed the hole left by delete in items.", "Tirion"],
+      ["Hand over", "Sent diff and test for PR #16.", "Omega"]
+    ],
+    "shift": [
+      ["delete leaves a hole in items", "Order list kept intact"],
+      ["Fix without a reproducing test", "Test failed before and passed after"],
+      ["Long manual debugging", "Fixed by Tirion in 106 seconds"]
+    ],
+    "resultTitle": "178 crashes resolved with a verified test in PR #16.",
+    "results": [
+      ["178", "Crashes on POST /refunds"],
+      ["106s", "Tirion runtime"],
+      ["PR #16", "Test failed before, passes after"]
+    ]
   },
   {
-    "slug": "the-swallowed-error", "number": "04", "name": "The swallowed error", "metric": "Rejected", "agent": "Verifier",
-    "problem": "The first fix hid the crash in an empty catch block.",
-    "system": "The Verifier’s anti-cheat scan rejected it and the retry fixed it properly.",
-    "resultValue": "1 of 1", "resultLabel": "Cheats caught and redone",
-    "headline": "The first fix cheated. It didn’t count.",
-    "intro": "On an inventory crash, the first attempt made the test pass by catching and ignoring the error. The Verifier rejected it, logged why, and the retry fixed the cause.",
+    "slug": "the-swallowed-error",
+    "number": "04",
+    "name": "The swallowed error",
+    "metric": "Not checked",
+    "agent": "Verifier",
+    "problem": "An empty catch block in the payment webhook hid a JSON error and crashed 444 times.",
+    "system": "Tirion's fix passed the first three checks, but SonarQube timed out so check 4 stayed not checked.",
+    "resultValue": "PR #15",
+    "resultLabel": "Check 4 not checked, not merged",
+    "headline": "Three checks passed; check 4 didn’t answer in time.",
+    "intro": "The shop's own payment webhook had an empty catch block that hid a JSON error, and it crashed 444 times. Tirion's fix passed the first three checks, but SonarQube had not answered before the time limit, so Sedena marked check 4 \"not checked\" and refused to merge PR #15.",
     "cover": "/images/mFtVAdoBbjxshyPT9MFVpzn623A.webp",
     "before": "/images/5DsyC1nbEGBl5NGlHkxYfPBp4.webp",
     "after": "/images/43U2DqAOohzQ7c3ZHJ9nxA7RM4g.webp",
-    "problemTitle": "Green tests, broken code.",
-    "problemContext": "An empty catch makes the reproducing test pass and the crash disappear from logs. It also makes stock counts silently wrong.",
-    "problemDetail": "A fix only counts when Sedena’s own code says so. The agent’s word is not evidence.",
-    "numbers": [["Checks", "4 per fix"], ["First attempt", "Rejected"], ["Reason", "Empty catch block"], ["Retries", "1, then stop"]],
-    "steps": [["Fails before", "New test fails on the old code.", "Verifier"], ["Passes after", "New test passes on the fix.", "Verifier"], ["Suite green", "Full suite runs clean.", "Verifier"], ["Gate passes", "SonarQube gate checked on the PR.", "SonarQube"]],
-    "shift": [["“Fixed” taken on faith", "Four checks run by plain code"], ["Error swallowed to go green", "Rejected by the anti-cheat scan"], ["Mistakes hidden from the report", "Every rejection shown in it"]],
-    "resultTitle": "Caught ourselves, then did it right.",
-    "results": [["1", "Cheat caught and logged"], ["4/4", "Checks on the retry"], ["1", "PR opened, gate passed"]]
+    "problemTitle": "444 crashes, and an unfinished gate check.",
+    "problemContext": "An empty catch block in the shop's payment webhook swallowed a JSON error and caused 444 crashes.",
+    "problemDetail": "No fix was rejected or retried in this run, and Tirion's fix passed checks 1 to 3, but SonarQube did not answer before the time limit.",
+    "numbers": [
+      ["Crashes", "444"],
+      ["Checks 1–3", "Passed"],
+      ["Check 4", "not checked"],
+      ["Rejections / retries", "0 in this run"]
+    ],
+    "steps": [
+      ["Fails before", "New test failed on the old webhook.", "Verifier"],
+      ["Passes after", "Same test passed on Tirion's fix.", "Verifier"],
+      ["Suite green", "Full test suite passed.", "Verifier"],
+      ["Time limit", "SonarQube did not answer; marked not checked.", "Verifier"]
+    ],
+    "shift": [
+      ["Assuming a gate passed", "Marked check 4 \"not checked\""],
+      ["Merging without SonarQube", "Refused to merge PR #15"],
+      ["Retrying on every timeout", "0 fixes rejected or retried in this run"]
+    ],
+    "resultTitle": "Checks 1–3 passed; check 4 marked not checked on PR #15.",
+    "results": [
+      ["444", "Webhook crashes"],
+      ["0", "Rejections or retries in this run"],
+      ["PR #15", "Check 4 not checked, refused merge"]
+    ]
   },
   {
-    "slug": "same-rule-five-places", "number": "05", "name": "Same rule, five places", "metric": "5", "agent": "Sweeper",
-    "problem": "The bug that crashed checkout was copied in five other files.",
-    "system": "The Sweeper asked SonarQube for the rule and fixed every sibling.",
-    "resultValue": "5", "resultLabel": "Sibling issues swept",
-    "headline": "One fire out, five more prevented.",
-    "intro": "After the checkout fix passed, the Sweeper asked SonarQube for every open issue under the same rule. Five more places had the same mistake. Each went through the Fixer on its own.",
+    "slug": "same-rule-three-places",
+    "number": "05",
+    "name": "Same rule, three places",
+    "metric": "6 / 6",
+    "agent": "Sweeper",
+    "problem": "After the cart fix, three more places broke rule typescript:S3981: checkout.ts, inventory.ts and refunds.ts.",
+    "system": "Each sibling was fixed on PRs #8, #9 and #10 and passed the SonarQube gate.",
+    "resultValue": "6 / 6",
+    "resultLabel": "Siblings fixed in the whole run",
+    "headline": "One cart fix, then three sibling PRs.",
+    "intro": "After the cart fix, the Sweeper found three more places that broke rule typescript:S3981: checkout.ts, inventory.ts and refunds.ts. All three were fixed in PRs #8, #9 and #10 and passed the SonarQube gate. Across the whole run, Sedena fixed 6 of 6 siblings.",
     "cover": "/images/Ms96yq7kxdTlmtLXcJXqf50eEsQ.webp",
     "before": "/images/k2C5z7ZCBMw7u7Ajv2yEPBdB920.webp",
     "after": "/images/lbg0qfpyvjjPkGxcA6bDJxIERSo.webp",
-    "problemTitle": "The same mistake, waiting in other files.",
-    "problemContext": "The pattern behind the crash had been copied into order history, refunds and three other routes.",
-    "problemDetail": "None of them had crashed yet. All of them would, given the right input on the wrong night.",
-    "numbers": [["Rule", "Same as the crash"], ["Siblings found", "5 open issues"], ["Runs", "1 per sibling"], ["Budget", "Inside the nightly cap"]],
-    "steps": [["Query", "Open issues under the rule fetched.", "SonarQube"], ["Queue", "Each sibling its own workflow run.", "Omega"], ["Fix", "Each through the Fixer and Verifier.", "Tirion"], ["Resume", "Killed mid-sweep, nothing repeated.", "Omega"]],
-    "shift": [["One crash fixed, five left", "Every sibling fixed and checked"], ["Backlog sorted by guesswork", "Sorted by what already broke"], ["Restart meant starting over", "Resumed at the item in progress"]],
-    "resultTitle": "Fires prevented before they started.",
-    "results": [["5", "Siblings found"], ["5", "Checked pull requests"], ["0", "Steps repeated after restart"]]
+    "problemTitle": "Three more files broke rule typescript:S3981.",
+    "problemContext": "After the cart fix, SonarQube pointed to checkout.ts, inventory.ts and refunds.ts under rule typescript:S3981.",
+    "problemDetail": "Each file went through its own Fixer and Verifier run, opening PRs #8, #9 and #10.",
+    "numbers": [
+      ["Rule", "typescript:S3981"],
+      ["Places found", "checkout.ts, inventory.ts, refunds.ts"],
+      ["Pull requests", "PRs #8, #9, #10"],
+      ["Whole run", "6 of 6 siblings fixed"]
+    ],
+    "steps": [
+      ["Query", "Found typescript:S3981 in checkout.ts, inventory.ts, refunds.ts.", "SonarQube"],
+      ["Queue", "Opened separate runs for all three files.", "Omega"],
+      ["Fix", "Fixed each file with its own checks.", "Tirion"],
+      ["Gate", "PRs #8, #9 and #10 all passed SonarQube.", "SonarQube"]
+    ],
+    "shift": [
+      ["Only cart.ts fixed", "checkout.ts, inventory.ts and refunds.ts fixed too"],
+      ["Same rule left open", "PRs #8, #9 and #10 passed SonarQube gate"],
+      ["Partial sweep", "6 of 6 siblings fixed in the whole run"]
+    ],
+    "resultTitle": "PRs #8, #9 and #10 passed; 6 of 6 siblings fixed.",
+    "results": [
+      ["3", "S3981 siblings (PRs #8, #9, #10)"],
+      ["3 / 3", "Passed the SonarQube gate"],
+      ["6 / 6", "Siblings fixed in whole run"]
+    ]
   },
   {
-    "slug": "the-07-00-message", "number": "06", "name": "The 07:00 message", "metric": "07:00", "agent": "Reporter",
-    "problem": "A long night of work, and nobody awake to see it.",
-    "system": "The Reporter wrote one message from the ledger’s evidence only.",
-    "resultValue": "1", "resultLabel": "Message, every claim backed",
-    "headline": "Everything the night did, in one message.",
-    "intro": "At 07:00 the Reporter read the ledger and wrote the morning report: fires out, fires prevented, one rejected fix, one item left for a person, and the cost.",
+    "slug": "the-morning-report",
+    "number": "06",
+    "name": "The morning report",
+    "metric": "$1.4005",
+    "agent": "Reporter",
+    "problem": "Summarizing 4 incidents, 10 PRs, 0 rejected fixes and $1.4005 spent from the run log.",
+    "system": "The Reporter built the report from the run log, and a person approved 8 PRs in the courtroom.",
+    "resultValue": "8 PRs",
+    "resultLabel": "Approved in the courtroom",
+    "headline": "Built from the run log, approved in the courtroom.",
+    "intro": "The report was built from the run log: 4 incidents, 10 PRs, 0 rejected fixes, $1.4005 spent. It was opened the next day, and a person approved 8 PRs in the courtroom.",
     "cover": "/images/I8auCvZLfWagRLyAvBdsz02Kg.webp",
     "before": "/images/Aq8H9n6uFcNA7EEnBCd1uFMr3R0.webp",
     "after": "/images/1XTrZICW4HQaX1SI4AGdDU.webp",
-    "problemTitle": "Work done at night is easy to misread.",
-    "problemContext": "Logs from six agents over six hours are long, noisy and full of confident summaries.",
-    "problemDetail": "The morning needs one honest page: what passed, what failed, what didn’t run, and what needs you.",
-    "numbers": [["Source", "Ledger only"], ["Sent", "07:00"], ["Channel", "Telegram"], ["Not checked", "Shown as not checked"]],
-    "steps": [["Gather", "Every incident and sweep item read.", "Ledger"], ["Count", "Fixed, prevented, rejected, left.", "Reporter"], ["Write", "Each sentence backed by a record.", "Reporter"], ["Send", "Posted with links to every PR.", "Telegram"]],
-    "shift": [["Digging through logs at 9", "One message waiting at 7"], ["Agents grade themselves", "Report reads evidence only"], ["Failures buried", "Left-for-you items listed first"]],
-    "resultTitle": "One page, nothing hidden.",
-    "results": [["1", "Morning message"], ["0", "Claims without evidence"], ["1", "Item left for you, with reason"]]
+    "problemTitle": "One report built strictly from the run log.",
+    "problemContext": "The completed run logged 4 incidents, 10 PRs, 0 rejected fixes and $1.4005 spent.",
+    "problemDetail": "When the report was opened the next day, a person reviewed it and approved 8 PRs in the courtroom.",
+    "numbers": [
+      ["Incidents", "4"],
+      ["Pull requests", "10"],
+      ["Rejected fixes", "0"],
+      ["Spend", "$1.4005"]
+    ],
+    "steps": [
+      ["Gather", "Read incidents, PRs and spend from the run log.", "Ledger"],
+      ["Summarize", "Recorded 4 incidents, 10 PRs, 0 rejected fixes, $1.4005.", "Reporter"],
+      ["Open", "Report opened the next day for review.", "Reporter"],
+      ["Approve", "A person approved 8 PRs in the courtroom.", "Courtroom"]
+    ],
+    "shift": [
+      ["Hunting through raw logs", "4 incidents, 10 PRs, $1.4005 in one report"],
+      ["Agents grading themselves", "Numbers read strictly from the run log"],
+      ["Unreviewed merges", "A person approved 8 PRs in the courtroom"]
+    ],
+    "resultTitle": "4 incidents, 10 PRs, $1.4005 spent; 8 PRs approved.",
+    "results": [
+      ["4", "Incidents · 10 PRs"],
+      ["0", "Rejected fixes · $1.4005 spent"],
+      ["8", "PRs approved in the courtroom"]
+    ]
   }
 ]

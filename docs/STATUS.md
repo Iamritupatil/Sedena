@@ -26,7 +26,7 @@ Committed and pushed on `Iamritupatil/Sedena` (`main`), with SonarQube Quality G
 
 ## Completed 6-hour run & pull requests
 
-- **6h 3m unattended run (`runs/night-2026-12-21.jsonl`, `runs/night-2026-12-22.jsonl`)**: 42,348 requests, 2,328 raw HTTP 500s deduplicated to 4 unique incidents (99.8% dedup), 6/6 sibling sweeps fixed, 10 PRs opened (`#7`–`#16`: `#7`–`#14` merged into `main`, `#15` and `#16` open with passing checks), 0 anti-cheat rejections, 1 restart, 2,943 SHA-256 hashed log lines verified, `$1.4005` spend.
+- **6-hour run (`runs/night-2026-12-21.jsonl`, `runs/night-2026-12-22.jsonl`)**: 42,348 requests, 2,328 raw HTTP 500s deduplicated to 4 unique incidents (99.8% dedup), 6/6 sibling sweeps fixed, 10 PRs opened (`#7`–`#16`: `#7`–`#14` merged into `main`, `#15` and `#16` open with passing checks), 0 anti-cheat rejections, 1 restart, 2,943 SHA-256 hashed log lines verified, `$1.4005` spend.
 
 ## Environment notes
 

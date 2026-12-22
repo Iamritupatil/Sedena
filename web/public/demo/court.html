@@ -32,7 +32,7 @@
   <main class="command-dock" aria-label="Courtroom command bar">
     <section class="metrics-glass" aria-label="Live run and verified quality metrics">
       <div class="metrics-head">
-        <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">01</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">LIVE RUN · runs/</span><span class="label-s" aria-hidden="true">]</span></span>
+        <span class="label"><span class="label-s" aria-hidden="true">[</span><span class="label-s">01</span><span class="label-s" aria-hidden="true">/</span><span class="label-s">RECORDED RUN · 21-22 DEC 2026</span><span class="label-s" aria-hidden="true">]</span></span>
         <span class="tag" id="ledger-integrity">verifying log…</span>
       </div>
       <div class="metrics-grid">
@@ -74,24 +74,11 @@
           <span class="command-count" id="pending-count">Loading…</span>
         </div>
         <div class="command-actions">
-          <button type="button" class="cmd-btn" id="btn-recheck">Re-check gates</button>
           <button type="button" class="cmd-btn" id="details-toggle" aria-expanded="false">Details</button>
         </div>
       </div>
 
-      <div class="command-actions">
-        <button type="button" class="cmd-btn" id="btn-fix-all">Fix all</button>
-        <button type="button" class="cmd-btn cmd-btn--primary" id="btn-approve">Approve verified</button>
-        <button type="button" class="cmd-btn" id="btn-leave">Leave</button>
-        <button type="button" class="cmd-btn" id="btn-other">Other</button>
-      </div>
-
-      <form class="order-form" id="order-form" hidden>
-        <input type="text" class="order-input" id="order-input" maxlength="1000" placeholder="Type decree (saved to runs/court-orders.jsonl)…" aria-label="Custom order" />
-        <button type="submit" class="cmd-btn cmd-btn--primary" id="order-submit">Send</button>
-      </form>
-
-      <div class="command-feedback" id="court-feedback" role="status" aria-live="polite">Standing by.</div>
+      <div class="command-feedback" id="court-feedback" role="status" aria-live="polite">Recorded from the real run. To give orders, run Sedena on your computer.</div>
     </section>
   </main>
 
@@ -125,13 +112,6 @@
     detailsToggle.addEventListener("click", () => {
       drawer.hidden = !drawer.hidden;
       detailsToggle.setAttribute("aria-expanded", String(!drawer.hidden));
-    });
-
-    const orderForm = document.getElementById("order-form");
-    const orderInput = document.getElementById("order-input");
-    document.getElementById("btn-other").addEventListener("click", () => {
-      orderForm.hidden = !orderForm.hidden;
-      if (!orderForm.hidden) orderInput.focus();
     });
 
     const feedback = document.getElementById("court-feedback");
@@ -183,9 +163,7 @@
       const items = data.items || [];
       const pending = items.filter((i) => i.state !== "pr_merged" && i.state !== "left_for_human");
       const verifiedPrs = items.filter((i) => i.state === "pr_opened" && i.checks && i.checks.qualityGate === "passed").length;
-      const checking = items.filter((i) => i.state === "checking_gate" || (i.prUrl && i.checks && i.checks.qualityGate !== "passed" && i.state !== "pr_merged" && i.state !== "left_for_human")).length;
       document.getElementById("pending-count").textContent = pending.length + " pending · " + verifiedPrs + " gate-verified";
-      document.getElementById("btn-recheck").hidden = checking === 0;
       document.getElementById("drawer-spend").textContent = "$" + Number(data.cost.totalUsd || 0).toFixed(4) + " / $" + Number(data.budgetUsd || 3).toFixed(2) + " (" + (data.cost.calls || 0) + " call(s))";
 
       const list = document.getElementById("drawer-items");
@@ -221,49 +199,20 @@
       }
     }
 
-    async function refreshStatus() {
+    async function loadRecordedStatus() {
       try {
-        const res = await fetch("/api/status", { cache: "no-store" });
-        if (res.ok) renderStatus(await res.json());
-      } catch {
-        setFeedback("Could not reach /api/status.", "bad");
-      }
-    }
-
-    async function postAction(endpoint, payload) {
-      setFeedback("Executing…", "");
-      try {
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify(payload || {})
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          setFeedback(data.message || "Done.", "ok");
-        } else {
-          setFeedback(data.error || data.message || ("Action failed (" + res.status + ")"), "bad");
+        const res = await fetch("./status.json", { cache: "no-store" });
+        if (!res.ok) {
+          setFeedback("The recorded data could not be loaded.", "bad");
+          return;
         }
+        renderStatus(await res.json());
       } catch {
-        setFeedback("Request failed.", "bad");
+        setFeedback("The recorded data could not be loaded.", "bad");
       }
-      await refreshStatus();
     }
 
-    document.getElementById("btn-fix-all").addEventListener("click", () => void postAction("/api/court/fix-all"));
-    document.getElementById("btn-approve").addEventListener("click", () => void postAction("/api/court/approve-verified"));
-    document.getElementById("btn-recheck").addEventListener("click", () => void postAction("/api/court/approve-verified", { recheckGate: true }));
-    document.getElementById("btn-leave").addEventListener("click", () => void postAction("/api/court/leave"));
-    orderForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const order = orderInput.value.trim();
-      if (!order) return;
-      await postAction("/api/court/order", { order });
-      orderInput.value = "";
-    });
-
-    refreshStatus();
-    setInterval(refreshStatus, 5000);
+    void loadRecordedStatus();
   </script>
 </body>
 </html>
