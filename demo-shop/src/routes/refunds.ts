@@ -29,7 +29,7 @@ refundsRouter.post("/refunds", (req, res) => {
       throw new HttpError(404, `${String(sku)} is not in this order`);
     }
     restockAll([order.items[index]]);
-    delete order.items[index];
+    order.items.splice(index, 1);
     let remaining = 0;
     for (const item of order.items) {
       remaining += item.price * item.qty;
