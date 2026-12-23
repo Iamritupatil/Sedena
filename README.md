@@ -39,14 +39,16 @@ Nothing reaches `main` until a person approves it.
 
 ## The night crew
 
-| Role | Roman name | Job | Runs on |
-|---|---|---|---|
-| Watcher | Vigil | Takes in crashes, removes secrets, groups repeats | Plain code, no model cost |
-| Investigator | Quaestor | Finds the cause and the matching SonarQube issue | Omega agent |
-| Fixer | Faber | Writes a failing test and a small patch in its own Git worktree | Tirion, headless |
-| Verifier | Censor | Runs four checks and an anti-cheat scan | Tests and SonarQube |
-| Sweeper | Aedile | Queues every open issue with the same SonarQube rule | SonarQube |
-| Reporter | Scriba | Writes the morning report, *Acta Diurna*, from the recorded evidence | Plain code, optional Omega summary |
+Six roles, and Omega is part of every one. Three use an AI model (the Reporter only for its optional summary). Three are plain code on purpose, so a model can't talk them into a bad decision.
+
+| Role | Roman name | Job | Type | How Omega is involved |
+|---|---|---|---|---|
+| Watcher | Vigil | Takes in crashes, removes secrets, groups repeats | Plain code | Starts one workflow per new crash |
+| Investigator | Quaestor | Finds the cause and the matching SonarQube issue | Omega agent | Agent inside the workflow |
+| Fixer | Faber | Writes a failing test and a small patch in its own Git worktree | Tirion, headless | Saved workflow step |
+| Verifier | Censor | Runs four checks and an anti-cheat scan | Plain code | Saved workflow step |
+| Sweeper | Aedile | Queues every open issue with the same SonarQube rule | Plain code | One workflow per matching issue |
+| Reporter | Scriba | Writes the morning report, *Acta Diurna*, from the recorded evidence | Plain code, optional Omega agent summary | Omega schedule |
 
 ```mermaid
 flowchart LR
@@ -59,6 +61,23 @@ flowchart LR
     E -.->|gate fails, one retry| C
     E -.->|same rule, other files| C
 ```
+
+### One crash, six roles
+
+This is one crash from the [six-hour run](#the-six-hour-run), with times in UTC. The bug was planted in our demo shop. Finding it and fixing it was not scripted.
+
+| Time | Role | What happened | Proof |
+|---|---|---|---|
+| 14:03:03 | Watcher | Caught `TypeError: Cannot read properties of undefined (reading 'stock')` and opened one incident. The 711 repeats that followed cost nothing | [line 499](runs/night-2026-12-21.jsonl#L499) |
+| 14:03:07 | Investigator | Its Omega agent found an error that was created but never thrown, and matched it to a SonarQube issue | [line 504](runs/night-2026-12-21.jsonl#L504) |
+| 14:04:50 | Fixer | Tirion wrote a failing test and a small fix | [line 519](runs/night-2026-12-21.jsonl#L519) |
+| 14:04:53 | Verifier | The test failed on the old code and passed on the fix. The full suite passed | [line 522](runs/night-2026-12-21.jsonl#L522) |
+| 14:04:57 | Verifier | Opened [#11](https://github.com/Iamritupatil/Sedena/pull/11) and waited for SonarQube. The gate passed at 14:07:00 | [line 524](runs/night-2026-12-21.jsonl#L524), [checks in the PR](https://github.com/Iamritupatil/Sedena/pull/11) |
+| 14:07:01 | Sweeper | Found the same rule broken in three other files and queued them | [line 554](runs/night-2026-12-21.jsonl#L554) |
+| 14:16:17 | Fixer and Verifier | All three had a tested pull request: [#12](https://github.com/Iamritupatil/Sedena/pull/12), [#13](https://github.com/Iamritupatil/Sedena/pull/13), [#14](https://github.com/Iamritupatil/Sedena/pull/14) | [line 676](runs/night-2026-12-21.jsonl#L676) |
+| Next day | Reporter | Put all of it in the morning report | [Report](https://sedena.vercel.app/demo/report.html) |
+
+One crash became four pull requests in about 13 minutes. A person approved all four.
 
 ## How the tools work together
 
@@ -185,7 +204,7 @@ To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. 
 npm test
 ```
 
-151 tests in 28 files, with about 95% line coverage. The quality gate badge at the top is live.
+More than 150 tests, with about 95% line coverage. The quality gate badge at the top is live.
 
 ## Limits
 
