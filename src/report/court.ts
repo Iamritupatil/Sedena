@@ -11,7 +11,7 @@ import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts"
 import { scrub } from "../safety/scrub.ts";
 import type { Fetch } from "../tools/sonar.ts";
 import type { CheckResult, LocalChecks } from "../verify/verifier.ts";
-import type { DiagnosisEvidence } from "../workflow/item.ts";
+import type { DiagnosisEvidence, ReviewEvidence } from "../workflow/item.ts";
 import {
   collectReportFacts,
   formatRestartWindow,
@@ -46,6 +46,7 @@ export interface CourtItem {
     readonly fullSuite: DisplayCheckStatus;
     readonly qualityGate: DisplayCheckStatus;
     readonly anticheat: string;
+    readonly review?: "ok" | "object" | "not checked";
   };
   readonly rejections: readonly { readonly step: string; readonly reasons: readonly string[] }[];
   readonly prUrl?: string;
@@ -958,7 +959,7 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
 
   const mapped: CourtItem[] = items.map((item) => {
     const { currentStep, steps, attempt } = stagesOf(item);
-    const ver = item.evidence[`verify_${attempt}`] as LocalChecks | undefined;
+    const ver = item.evidence[`verify_${attempt}`] as (LocalChecks & { review?: ReviewEvidence }) | undefined;
     const gate = item.evidence[`gate_${attempt}`] as { qualityGate?: CheckResult; skipped?: string } | undefined;
     const inv = item.evidence["investigate"] as DiagnosisEvidence | undefined;
     const summary = item.error
@@ -981,7 +982,8 @@ export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promis
         passesOnFix: displayCheck(ver?.passesOnFix),
         fullSuite: displayCheck(ver?.fullSuite),
         qualityGate: displayCheck(gate?.skipped ? undefined : gate?.qualityGate),
-        anticheat: ver ? (ver.anticheat.length === 0 ? "clean" : ver.anticheat.map((h) => h.rule).join(", ")) : NOT_CHECKED_LABEL
+        anticheat: ver ? (ver.anticheat.length === 0 ? "clean" : ver.anticheat.map((h) => h.rule).join(", ")) : NOT_CHECKED_LABEL,
+        ...(ver?.review ? { review: ver.review.status === "not_checked" ? "not checked" : ver.review.status } : {})
       },
       rejections: (item.rejections ?? []).map((r) => ({ step: r.step, reasons: r.reasons })),
       ...(prUrl ? { prUrl } : {}),
@@ -1432,9 +1434,10 @@ function renderDossier(live: CourtItem | undefined, extraLines: readonly string[
   if (!live && extraLines.length === 0) return "";
   const lines: string[] = [...extraLines];
   if (live) {
+    const reviewPart = live.checks.review ? ` · review ${live.checks.review}` : "";
     lines.push(
       `Quaestor Sonar: ${live.sonarStatus}`,
-      `Censor checks: base ${live.checks.failsOnBase} · fix ${live.checks.passesOnFix} · suite ${live.checks.fullSuite} · Sonar gate ${live.checks.qualityGate} · anti-cheat ${live.checks.anticheat}`
+      `Censor checks: base ${live.checks.failsOnBase} · fix ${live.checks.passesOnFix} · suite ${live.checks.fullSuite} · Sonar gate ${live.checks.qualityGate} · anti-cheat ${live.checks.anticheat}${reviewPart}`
     );
     if (live.rejections.length > 0) {
       lines.push(`Rejections: ${live.rejections.map((r) => `${r.step}: ${r.reasons.join(", ")}`).join(" | ")}`);
@@ -1812,7 +1815,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
                 <span class="edict-office">Scriba</span>
               </div>
               <ul class="edict-list">
-                <li>Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): Quaestor $${facts.cost.byWho.investigator.toFixed(4)}, Faber $${facts.cost.byWho.fixer.toFixed(4)}, Scriba $${facts.cost.byWho.reporter.toFixed(4)})</li>
+                <li>Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): Quaestor $${facts.cost.byWho.investigator.toFixed(4)}, Faber $${facts.cost.byWho.fixer.toFixed(4)}${facts.cost.byWho.reviewer > 0 || facts.cost.entries.some((e) => e.who === "reviewer") ? `, Censor reviewer $${facts.cost.byWho.reviewer.toFixed(4)}` : ""}, Scriba $${facts.cost.byWho.reporter.toFixed(4)})</li>
                 <li>Uptime: ${fmtDuration(facts.uptimeMs)} (active ${fmtDuration(facts.activeMs)}, idle ${fmtDuration(facts.idleMs)}, ${facts.heartbeats} heartbeat(s))</li>
               </ul>
             </section>

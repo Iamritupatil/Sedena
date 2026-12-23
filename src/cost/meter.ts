@@ -7,7 +7,7 @@ import { accrueSpend, modelListPrice, ZERO_SPEND, type ModelUsage } from "@futur
 import type { Ledger, RunLog } from "../ledger/ledger.ts";
 import { resolveRootDir, resolveWithin } from "../safety/paths.ts";
 
-export type CostActor = "investigator" | "fixer" | "reporter";
+export type CostActor = "investigator" | "fixer" | "reviewer" | "reporter";
 
 export interface CostEntry {
   readonly at: string;
@@ -122,7 +122,7 @@ export async function summarizeCosts(runsDir: string): Promise<CostSummary> {
     if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
   }
   const entries: CostEntry[] = [];
-  const byWho: Record<CostActor, number> = { investigator: 0, fixer: 0, reporter: 0 };
+  const byWho: Record<CostActor, number> = { investigator: 0, fixer: 0, reviewer: 0, reporter: 0 };
   let totalUsd = 0;
   for (const line of raw.split(/\r?\n/)) {
     if (!line.trim()) continue;
@@ -136,6 +136,7 @@ export async function summarizeCosts(runsDir: string): Promise<CostSummary> {
     byWho: {
       investigator: Number(byWho.investigator.toFixed(6)),
       fixer: Number(byWho.fixer.toFixed(6)),
+      reviewer: Number(byWho.reviewer.toFixed(6)),
       reporter: Number(byWho.reporter.toFixed(6))
     },
     calls: entries.length,

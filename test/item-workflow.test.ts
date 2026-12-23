@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { functionModel } from "@future-agi/omega-core/testing";
 import type { QualityGateStatus } from "../src/tools/sonar.ts";
+import { omegaReviewer, type Reviewer } from "../src/verify/reviewer.ts";
 import { omegaInvestigator, tirionInvestigator } from "../src/workflow/investigator.ts";
 import { DONE_STATES, runItem, type ItemDeps } from "../src/workflow/item.ts";
 import { DIAGNOSIS, ID, fakeGitHub, fakeSonar, fakeTests, fakeTirion, openIncident, setupShop, sonarIssue, useOmegaHome, type Behaviour } from "./helpers/fakes.ts";
@@ -19,7 +20,7 @@ const investigator = omegaInvestigator(model);
 const FAST_GATE = { timeoutMs: 50, intervalMs: 10, sleep: async () => undefined };
 
 /** One incident, run with the given Tirion behaviours and fakes. */
-async function run(behaviours: Behaviour[], extra: { gateStatus?: () => QualityGateStatus; sonarOff?: boolean } = {}) {
+async function run(behaviours: Behaviour[], extra: { gateStatus?: () => QualityGateStatus; sonarOff?: boolean; reviewer?: Reviewer } = {}) {
   const shop = setupShop();
   await openIncident(shop.ledger);
   const tirion = fakeTirion(behaviours);
@@ -35,6 +36,7 @@ async function run(behaviours: Behaviour[], extra: { gateStatus?: () => QualityG
     log: shop.log,
     appDir: shop.appDir,
     investigator,
+    ...(extra.reviewer ? { reviewer: extra.reviewer } : {}),
     github: github.gh,
     runTirion: tirion.run,
     runTests: fakeTests(testCalls),
@@ -201,5 +203,121 @@ describe("item workflow: incident", () => {
     const item = (await shop.ledger.get(ID))!;
     expect(item.state).toBe("failed");
     expect(item.evidence["investigate_error"]).toContain("401");
+  });
+
+  it("saves an ok second-opinion review, records reviewer cost, and shows it in the PR body", async () => {
+    const revModel = functionModel({
+      id: "fake:reviewer",
+      respond: () => ({
+        content: JSON.stringify({ verdict: "ok", reason: "handles empty array directly", file: null, line: null, failingInput: null }),
+        usage: { costUsd: 0.005 }
+      })
+    });
+    const { runsDir, item, github } = await run(["fix"], { reviewer: omegaReviewer(revModel) });
+    expect(item.state).toBe("pr_opened");
+    expect(item.evidence["verify_1"]).toMatchObject({
+      review: { status: "ok", reason: "handles empty array directly", model: "fake:reviewer", costUsd: 0.005 }
+    });
+    expect(github.bodies.at(-1)).toContain("Reviewer (second opinion): ok — handles empty array directly");
+    const costs = readFileSync(join(runsDir, "costs.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l) as { who: string; usd: number });
+    expect(costs.some((c) => c.who === "reviewer" && c.usd === 0.005)).toBe(true);
+  });
+
+  it("retries once when the reviewer objects with a changed line and concrete input, then accepts ok", async () => {
+    let calls = 0;
+    const revModel = functionModel({
+      id: "fake:reviewer",
+      respond: () => {
+        calls++;
+        return calls === 1
+          ? JSON.stringify({
+              verdict: "object",
+              reason: "still fails for nullish input",
+              file: "src/cart.ts",
+              line: 2,
+              failingInput: "null"
+            })
+          : JSON.stringify({ verdict: "ok", reason: "real cause fixed", file: null, line: null, failingInput: null });
+      }
+    });
+    const { item, tirion, github } = await run(["fix", "fix"], { reviewer: omegaReviewer(revModel) });
+    expect(calls).toBe(2);
+    expect(item.state).toBe("pr_opened");
+    expect(item.evidence["pr_1"]).toEqual({ skipped: "attempt 1 has no accepted fix" });
+    expect(item.evidence["verify_1"]).toMatchObject({
+      review: { status: "object", file: "src/cart.ts", line: 2, failingInput: "null" },
+      reasons: ["reviewer objected (src/cart.ts:2, input null): still fails for nullish input"]
+    });
+    expect(tirion.prompts[1]).toContain("reviewer objected (src/cart.ts:2, input null): still fails for nullish input");
+    expect(item.evidence["verify_2"]).toMatchObject({ review: { status: "ok" }, reasons: [] });
+    expect(github.calls).toEqual([`push sedena/${ID}`, `find sedena/${ID}`, `create sedena/${ID}`, "update 1"]);
+    expect(github.bodies.at(-1)).toContain("Attempt 1 was rejected:");
+    expect(github.bodies.at(-1)).toContain("Reviewer (second opinion): ok — real cause fixed");
+  });
+
+  it("leaves the item for you when the reviewer objects on both attempts", async () => {
+    const revModel = functionModel({
+      id: "fake:reviewer",
+      respond: () =>
+        JSON.stringify({
+          verdict: "object",
+          reason: "still hides null array",
+          file: "src/cart.ts",
+          line: 2,
+          failingInput: "null"
+        })
+    });
+    const { item, github } = await run(["fix", "fix"], { reviewer: omegaReviewer(revModel) });
+    expect(item.state).toBe("left_for_you");
+    expect(item.rejections?.map((r) => r.step)).toEqual(["verify_1", "verify_2"]);
+    expect(item.evidence["conclude"]).toMatchObject({
+      outcome: "left_for_you",
+      attempt: 2,
+      because: ["reviewer objected (src/cart.ts:2, input null): still hides null array"]
+    });
+    expect(github.calls).toEqual([]);
+  });
+
+  it("treats weak objections, missing models, and reviewer errors as not_checked and never blocks", async () => {
+    const weakModel = functionModel({
+      id: "fake:weak",
+      respond: () => JSON.stringify({ verdict: "object", reason: "maybe wrong", file: "src/cart.ts", line: 99, failingInput: "[]" })
+    });
+    const weak = await run(["fix"], { reviewer: omegaReviewer(weakModel) });
+    expect(weak.item.state).toBe("pr_opened");
+    expect(weak.item.evidence["verify_1"]).toMatchObject({ review: { status: "not_checked" }, reasons: [] });
+
+    const noModel = await run(["fix"]);
+    expect(noModel.item.state).toBe("pr_opened");
+    expect(noModel.item.evidence["verify_1"]).toMatchObject({ review: { status: "not_checked", reason: "no model configured" } });
+
+    const errModel = functionModel({
+      id: "fake:err",
+      respond: () => {
+        throw new Error("timeout");
+      }
+    });
+    const errored = await run(["fix"], { reviewer: omegaReviewer(errModel) });
+    expect(errored.item.state).toBe("pr_opened");
+    expect(errored.item.evidence["verify_1"]).toMatchObject({ review: { status: "not_checked", reason: expect.stringContaining("timeout") } });
+  });
+
+  it("keeps a failed check failed even when the reviewer would say ok", async () => {
+    let calls = 0;
+    const okReviewer: Reviewer = async () => {
+      calls++;
+      return { status: "ok", reason: "looks fine", model: "fake:reviewer", usage: null };
+    };
+    // Failed anti-cheat / test check: reviewer is not called and attempt stays rejected.
+    const failedLocal = await run(["cheat", "test-only"], { reviewer: okReviewer });
+    expect(calls).toBe(0);
+    expect(failedLocal.item.state).toBe("left_for_you");
+    expect(failedLocal.item.evidence["verify_1"]).toMatchObject({ review: { status: "not_checked" } });
+
+    // Failed Check 4 (SonarQube gate): reviewer ok on verify_1 does not override gate failure.
+    const failedGate = await run(["fix"], { reviewer: okReviewer, gateStatus: () => "ERROR" });
+    expect(failedGate.item.state).toBe("left_for_you");
+    expect(failedGate.item.evidence["verify_1"]).toMatchObject({ review: { status: "ok" } });
+    expect(failedGate.item.evidence["gate_1"]).toMatchObject({ qualityGate: { status: "failed" } });
   });
 });

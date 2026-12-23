@@ -33,6 +33,7 @@ import { lookupIssue, type SonarClient, type SonarLookup } from "../tools/sonar.
 import type { TestRun } from "../tools/tests.ts";
 import type { RunTirionOptions, TirionResult } from "../tools/tirion.ts";
 import { qualityGateCheck, runLocalChecks, type CheckResult, type GateOptions, type LocalChecks } from "../verify/verifier.ts";
+import type { ReviewOutcome, ReviewStatus, Reviewer } from "../verify/reviewer.ts";
 import type { StackFrame } from "../watcher/fingerprint.ts";
 import type { Diagnosis, Investigator } from "./investigator.ts";
 
@@ -43,6 +44,8 @@ export interface ItemDeps {
   readonly appDir: string;
   /** Omega agent on OMEGA_MODEL, or Tirion in plan mode when no model key is configured. */
   readonly investigator: Investigator;
+  /** Optional Omega second-opinion reviewer on OMEGA_MODEL. Absent: "not_checked". */
+  readonly reviewer?: Reviewer;
   readonly sonar?: SonarClient;
   readonly github: Pick<GitHubClient, "pushBranch" | "findPullRequest" | "createPullRequest" | "updatePullRequestBody" | "closePullRequest" | "defaultBranch">;
   readonly runTirion: (options: RunTirionOptions) => Promise<TirionResult>;
@@ -58,6 +61,16 @@ export interface ItemDeps {
 export interface DiagnosisEvidence {
   readonly diagnosis: Diagnosis;
   readonly sonar: SonarLookup;
+}
+
+export interface ReviewEvidence {
+  readonly status: ReviewStatus;
+  readonly reason: string;
+  readonly file?: string;
+  readonly line?: number;
+  readonly failingInput?: string;
+  readonly model?: string;
+  readonly costUsd?: number;
 }
 
 interface FixEvidence {
@@ -209,10 +222,20 @@ const mark = (c?: CheckResult) => (c?.status === "passed" ? "✅" : c?.status ==
 const check = (name: string, c?: CheckResult) =>
   `<details><summary>${mark(c)} ${name}: ${c?.status ?? "not_checked"}</summary>\n\n\`\`\`\n${c?.output ?? "did not run"}\n\`\`\`\n</details>`;
 
+function formatReviewLine(review?: ReviewEvidence): string {
+  if (!review) return "Reviewer (second opinion): not_checked (did not run)";
+  if (review.status === "object") {
+    const loc = review.file && review.line !== undefined ? `${review.file}:${review.line}` : (review.file ?? "?");
+    const input = review.failingInput ? `, input ${review.failingInput}` : "";
+    return `Reviewer (second opinion): object (${loc}${input}) — ${review.reason}`;
+  }
+  return `Reviewer (second opinion): ${review.status} — ${review.reason}`;
+}
+
 function prBody(item: ItemRecord, n: number, gate?: CheckResult): string {
   const found = ev<DiagnosisEvidence>(item, "investigate");
   const fix = ev<FixEvidence>(item, `fix_${n}`);
-  const ver = ev<LocalChecks>(item, `verify_${n}`);
+  const ver = ev<LocalChecks & { review?: ReviewEvidence }>(item, `verify_${n}`);
   const sonar = found?.sonar ?? { status: "not_checked" as const, reason: "no lookup" };
   const previous = n > 1 ? attemptReasons(item, n - 1) : [];
   return scrub(
@@ -241,7 +264,8 @@ function prBody(item: ItemRecord, n: number, gate?: CheckResult): string {
       check("3. Full suite passes on the fix", ver?.fullSuite),
       check("4. SonarQube quality gate passes and the issue is gone", gate ?? { status: "not_checked", output: "waiting for SonarQube's analysis of this pull request" }),
       "",
-      `Anti-cheat scan: ${ver && ver.anticheat.length > 0 ? ver.anticheat.map((h) => h.message).join("; ") : "clean"}`
+      `Anti-cheat scan: ${ver && ver.anticheat.length > 0 ? ver.anticheat.map((h) => h.message).join("; ") : "clean"}`,
+      formatReviewLine(ver?.review)
     ].join("\n")
   );
 }
@@ -398,7 +422,50 @@ function itemTools(deps: ItemDeps) {
         deps.runTests,
         exec
       );
-      return { attempt: n, ...local };
+      let review: ReviewOutcome;
+      let reviewCostUsd: number | undefined;
+      if (local.reasons.length > 0) {
+        review = { status: "not_checked", reason: "skipped because local checks did not pass" };
+      } else if (!deps.reviewer) {
+        review = { status: "not_checked", reason: "no model configured" };
+      } else {
+        try {
+          const diff = await execOk(exec, "git", ["diff", "--no-color", "--relative", fixed.base, fixed.commit], { cwd: fixed.worktreeApp });
+          const rawReview = await deps.reviewer({
+            kind: item.kind,
+            ...(item.error ? { error: item.error } : {}),
+            sonar: found.sonar,
+            diagnosis: found.diagnosis,
+            diff,
+            appPath: fixed.appPath
+          });
+          if (rawReview.model !== undefined || rawReview.usage !== undefined) {
+            const cost = await recordCost(
+              ledger.runsDir,
+              { who: "reviewer", itemId: item.id, ...(rawReview.model ? { model: rawReview.model } : {}), usage: rawReview.usage },
+              { ledger, log, ...(deps.now ? { now: deps.now } : {}) }
+            );
+            reviewCostUsd = cost.usd;
+          }
+          review = rawReview;
+        } catch (err) {
+          review = { status: "not_checked", reason: scrub(`reviewer error: ${(err as Error).message}`) };
+        }
+      }
+      const reviewEvidence: ReviewEvidence = {
+        status: review.status,
+        reason: scrub(review.reason),
+        ...(review.file ? { file: scrub(review.file) } : {}),
+        ...(review.line !== undefined ? { line: review.line } : {}),
+        ...(review.failingInput ? { failingInput: scrub(review.failingInput) } : {}),
+        ...(review.model ? { model: review.model } : {}),
+        ...(reviewCostUsd !== undefined ? { costUsd: reviewCostUsd } : {})
+      };
+      const reasons =
+        local.reasons.length === 0 && review.status === "object"
+          ? [scrub(`reviewer objected (${review.file}:${review.line}, input ${review.failingInput}): ${review.reason}`)]
+          : local.reasons;
+      return { attempt: n, ...local, review: reviewEvidence, reasons };
     });
 
   const openPr = (n: number) =>
