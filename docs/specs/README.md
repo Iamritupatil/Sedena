@@ -5,7 +5,7 @@ Build these in order. Each one must work, with tests passing, before the next st
 | # | Spec | Result |
 | --- | --- | --- |
 | 00 | spike.md | Proof that an Omega workflow survives kill -9, and that Tirion runs headless |
-| 01 | demo-shop.md | A separate repo: a small shop API with planted bugs SonarQube flags, plus a traffic script |
+| 01 | demo-shop.md | The demo-shop/ folder in this repo: a small shop API with planted bugs SonarQube flags, plus a traffic script |
 | 02 | core-loop.md | One crash in the shop becomes one checked pull request |
 | 03 | verifier.md | All four checks plus the anti-cheat scan, one retry, "left for you" |
 | 04 | sweeper.md | Same SonarQube rule, every other place, one item each |

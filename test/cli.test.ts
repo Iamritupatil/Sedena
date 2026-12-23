@@ -76,8 +76,30 @@ describe("cli", () => {
     expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("usage: node src/cli.ts"));
   });
 
-  it("throws on unknown flags, missing flag values, unsafe --runs-dir, and unsafe --date", async () => {
-    await expect(importCli(["status", "--unknown-flag"], workDir)).rejects.toThrow();
+  it("prints usage and exits with code 0 for -h", async () => {
+    const logSpy = vi.spyOn(console, "log").mockImplementation(() => {});
+
+    await expect(importCli(["-h"], workDir)).resolves.toBeDefined();
+    expect(process.exitCode).toBeUndefined();
+    expect(logSpy).toHaveBeenCalledWith(expect.stringContaining("usage: node src/cli.ts"));
+  });
+
+  it("prints one short line naming the option and usage on stderr and exits with code 2 for unknown options", async () => {
+    const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    for (const args of [["--bogus"], ["-x"], ["status", "--unknown-flag"]]) {
+      const opt = args[args.length - 1]!;
+      errSpy.mockClear();
+      await expect(importCli(args, workDir)).resolves.toBeDefined();
+      expect(process.exitCode).toBe(2);
+      expect(errSpy).toHaveBeenCalledTimes(2);
+      expect(errSpy.mock.calls[0]?.[0]).toContain(opt);
+      expect(errSpy.mock.calls[0]?.[0]).not.toContain("\n");
+      expect(errSpy.mock.calls[1]?.[0]).toContain("usage: node src/cli.ts");
+    }
+  });
+
+  it("throws on missing flag values, unsafe --runs-dir, and unsafe --date", async () => {
     await expect(importCli(["status", "--runs-dir"], workDir)).rejects.toThrow();
     await expect(importCli(["status", "--runs-dir", "../escape"], workDir)).rejects.toThrow();
 
