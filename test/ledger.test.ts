@@ -77,7 +77,7 @@ describe("RunLog", () => {
     });
   });
 
-  it("keeps the hash chain valid when two RunLog instances take turns", async () => {
+  it("keeps the hash chain valid when two RunLog instances take turns or contend concurrently", async () => {
     const dir = runsDir();
     const clock = () => new Date("2026-12-21T02:00:00Z");
     const logA = new RunLog(dir, clock);
@@ -87,10 +87,29 @@ describe("RunLog", () => {
     await logB.append({ event: "report.generated", pid: 2 });
     await logA.append({ event: "heartbeat", pid: 1 });
     await logB.append({ event: "report.sent", pid: 2 });
+    await Promise.all([
+      logA.append({ event: "step.started", pid: 1 }),
+      logB.append({ event: "report.saved", pid: 2 }),
+      logA.append({ event: "step.finished", pid: 1 }),
+      logB.append({ event: "report.done", pid: 2 })
+    ]);
 
     const lines = readFileSync(join(dir, "night-2026-12-21.jsonl"), "utf8").trim().split("\n");
-    expect(lines).toHaveLength(4);
-    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 4, hashedLines: 4, errors: [] });
+    expect(lines).toHaveLength(8);
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 8, hashedLines: 8, errors: [] });
+  });
+
+  it("waits briefly for an active lock before appending", async () => {
+    const dir = runsDir();
+    mkdirSync(dir, { recursive: true });
+    const clock = () => new Date("2026-12-21T02:30:00Z");
+    const log = new RunLog(dir, clock);
+    const lockFile = `${log.fileFor(clock())}.lock`;
+    writeFileSync(lockFile, "other-pid:active\n");
+    setTimeout(() => rmSync(lockFile, { force: true }), 40);
+
+    await log.append({ event: "after.active.lock" });
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 1, hashedLines: 1, errors: [] });
   });
 
   it("keeps all lines and a valid hash chain when two real processes write concurrently", async () => {

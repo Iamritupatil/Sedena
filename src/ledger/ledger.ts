@@ -167,20 +167,12 @@ export class RunLog {
 
   private async prevHashFor(file: string, fileName: string): Promise<string> {
     const safeFile = resolveWithin(this.runsDir, safeBasename(fileName));
-    let st;
-    try {
-      st = await stat(safeFile);
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code === "ENOENT") return GENESIS_HASH;
-      throw err;
-    }
+    const st = await stat(safeFile).catch(() => undefined);
+    if (!st) return GENESIS_HASH;
     const cached = this.lastStates.get(file);
-    if (cached && cached.size === st.size && cached.mtimeMs === st.mtimeMs) {
-      return cached.hash;
-    }
+    if (cached && cached.size === st.size && cached.mtimeMs === st.mtimeMs) return cached.hash;
     const raw = await readFile(safeFile, "utf8");
-    const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
-    const lastRaw = lines.at(-1);
+    const lastRaw = raw.split(/\r?\n/).filter((l) => l.trim().length > 0).at(-1);
     if (lastRaw) {
       const parsed = JSON.parse(lastRaw) as { hash?: unknown };
       if (typeof parsed.hash === "string") return parsed.hash;
@@ -188,9 +180,7 @@ export class RunLog {
     return GENESIS_HASH;
   }
 
-  private async withFileLock(dir: string, fileName: string, work: () => Promise<void>): Promise<void> {
-    const lockFile = resolveWithin(dir, `${safeBasename(fileName)}.lock`);
-    const token = `${process.pid}:${randomUUID()}\n`;
+  private async acquireLock(lockFile: string, dir: string, fileName: string, token: string): Promise<void> {
     const deadline = Date.now() + LOCK_WAIT_TIMEOUT_MS;
     for (;;) {
       try {
@@ -200,41 +190,33 @@ export class RunLog {
         } finally {
           await handle.close();
         }
-        break;
+        return;
       } catch (err) {
-        const code = (err as NodeJS.ErrnoException).code;
-        if (code !== "EEXIST" && code !== "EPERM") throw err;
-        try {
-          const st = await stat(lockFile);
-          if (Date.now() - st.mtimeMs >= LOCK_STALE_MS) {
-            const stale = resolveWithin(dir, `${safeBasename(fileName)}.stale.${process.pid}.${randomUUID()}`);
-            try {
-              await rename(lockFile, stale);
-              await rm(stale, { force: true });
-              continue;
-            } catch (renameErr) {
-              if ((renameErr as NodeJS.ErrnoException).code === "ENOENT") continue;
-            }
-          }
-        } catch (statErr) {
-          if ((statErr as NodeJS.ErrnoException).code === "ENOENT") {
-            if (code === "EPERM") throw err;
+        if ((err as NodeJS.ErrnoException).code !== "EEXIST") throw err;
+        const st = await stat(lockFile).catch(() => undefined);
+        if (!st) continue;
+        if (Date.now() - st.mtimeMs >= LOCK_STALE_MS) {
+          const stale = resolveWithin(dir, `${safeBasename(fileName)}.stale.${process.pid}.${randomUUID()}`);
+          if (await rename(lockFile, stale).then(() => true, () => false)) {
+            await rm(stale, { force: true });
             continue;
           }
         }
-        if (Date.now() >= deadline) {
-          throw new Error(`timed out waiting for RunLog lock ${lockFile}`);
-        }
+        if (Date.now() >= deadline) throw new Error(`timed out waiting for RunLog lock ${lockFile}`);
         await delay(LOCK_POLL_MS);
       }
     }
+  }
+
+  private async withFileLock(dir: string, fileName: string, work: () => Promise<void>): Promise<void> {
+    const lockFile = resolveWithin(dir, `${safeBasename(fileName)}.lock`);
+    const token = `${process.pid}:${randomUUID()}\n`;
+    await this.acquireLock(lockFile, dir, fileName, token);
     try {
       await work();
     } finally {
       const current = await readFile(lockFile, "utf8").catch(() => undefined);
-      if (current === undefined || current === token) {
-        await rm(lockFile, { force: true }).catch(() => undefined);
-      }
+      if (current === token) await rm(lockFile, { force: true }).catch(() => undefined);
     }
   }
 
