@@ -11,9 +11,9 @@
 [![Runs on Omega](https://img.shields.io/badge/Runs%20on-Omega-1f2937)](https://github.com/future-agi/omega)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[Watch the demo](https://youtu.be/hLCx0TUGCyc) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
+[Watch the demo](https://youtu.be/hershqrEhck) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
 
-<a href="https://youtu.be/hLCx0TUGCyc"><img src="https://img.youtube.com/vi/hLCx0TUGCyc/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
+<a href="https://youtu.be/hershqrEhck"><img src="https://img.youtube.com/vi/hershqrEhck/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
 
 </div>
 
@@ -119,7 +119,7 @@ The demo shop's bugs were planted. This one wasn't: `node src/cli.ts --help` cra
 - The first three checks passed. SonarQube's gate passed too, but it had never flagged that line, so check 4 stayed "not checked".
 - A person reviewed and merged it: [#23](https://github.com/Iamritupatil/Sedena/pull/23). It cost $0.17.
 
-The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
+You can see this fix in the [demo video at 0:19](https://youtu.be/hershqrEhck?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
 
 ## Pull the plug yourself
 
@@ -185,7 +185,7 @@ To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. 
 npm test
 ```
 
-149 tests in 28 files, with about 95% line coverage. The quality gate badge at the top is live.
+151 tests in 28 files, with about 95% line coverage. The quality gate badge at the top is live.
 
 ## Limits
 
