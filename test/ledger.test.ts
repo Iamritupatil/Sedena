@@ -1,6 +1,8 @@
-import { mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { GENESIS_HASH, Ledger, RunLog } from "../src/ledger/ledger.ts";
 import { verifyLogChain } from "../src/ledger/verify.ts";
@@ -73,5 +75,84 @@ describe("RunLog", () => {
       expect(lines).toHaveLength(3);
       expect(lines.every((l) => JSON.parse(l).event === "heartbeat")).toBe(true);
     });
+  });
+
+  it("keeps the hash chain valid when two RunLog instances take turns", async () => {
+    const dir = runsDir();
+    const clock = () => new Date("2026-12-21T02:00:00Z");
+    const logA = new RunLog(dir, clock);
+    const logB = new RunLog(dir, clock);
+
+    await logA.append({ event: "sedena.started", pid: 1 });
+    await logB.append({ event: "report.generated", pid: 2 });
+    await logA.append({ event: "heartbeat", pid: 1 });
+    await logB.append({ event: "report.sent", pid: 2 });
+
+    const lines = readFileSync(join(dir, "night-2026-12-21.jsonl"), "utf8").trim().split("\n");
+    expect(lines).toHaveLength(4);
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 4, hashedLines: 4, errors: [] });
+  });
+
+  it("keeps all lines and a valid hash chain when two real processes write concurrently", async () => {
+    const dir = runsDir();
+    const ledgerModule = pathToFileURL(resolve("src/ledger/ledger.ts")).href;
+    const script = [
+      `import { RunLog } from ${JSON.stringify(ledgerModule)};`,
+      "const [dir, worker, count] = process.argv.slice(1);",
+      "const log = new RunLog(dir, () => new Date('2026-12-21T03:00:00Z'));",
+      "for (let i = 0; i < Number(count); i++) {",
+      "  await log.append({ event: 'worker.tick', worker, i });",
+      "}"
+    ].join("\n");
+
+    const runWorker = (worker: string, count: number) =>
+      new Promise<void>((ok, fail) => {
+        const child = spawn(process.execPath, ["--input-type=module", "-e", script, dir, worker, String(count)], {
+          stdio: ["ignore", "pipe", "pipe"]
+        });
+        let stderr = "";
+        child.stderr.on("data", (d) => (stderr += String(d)));
+        child.on("error", fail);
+        child.on("exit", (code) => (code === 0 ? ok() : fail(new Error(`worker ${worker} exited ${code}: ${stderr}`))));
+      });
+
+    await Promise.all([runWorker("A", 20), runWorker("B", 20)]);
+
+    const lines = readFileSync(join(dir, "night-2026-12-21.jsonl"), "utf8").trim().split("\n");
+    expect(lines).toHaveLength(40);
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 40, hashedLines: 40, errors: [] });
+  });
+
+  it("clears a stale lock older than 10 seconds and appends", async () => {
+    const dir = runsDir();
+    mkdirSync(dir, { recursive: true });
+    const clock = () => new Date("2026-12-21T04:00:00Z");
+    const log = new RunLog(dir, clock);
+    const lockFile = `${log.fileFor(clock())}.lock`;
+    writeFileSync(lockFile, "999999:dead\n");
+    const old = new Date(Date.now() - 15_000);
+    utimesSync(lockFile, old, old);
+
+    await log.append({ event: "after.stale" });
+
+    expect(existsSync(lockFile)).toBe(false);
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 1, hashedLines: 1, errors: [] });
+  });
+
+  it("releases the lock even when a write fails", async () => {
+    const dir = runsDir();
+    const clock = () => new Date("2026-12-21T05:00:00Z");
+    const log = new RunLog(dir, clock);
+    const logFile = log.fileFor(clock());
+    const lockFile = `${logFile}.lock`;
+    mkdirSync(logFile, { recursive: true });
+
+    await expect(log.append({ event: "will.fail" })).rejects.toThrow();
+    expect(existsSync(lockFile)).toBe(false);
+
+    rmSync(logFile, { recursive: true, force: true });
+    await log.append({ event: "recovered" });
+    expect(existsSync(lockFile)).toBe(false);
+    expect(await verifyLogChain(dir)).toMatchObject({ ok: true, totalLines: 1, hashedLines: 1, errors: [] });
   });
 });

@@ -2,8 +2,9 @@
  * File-based ledger under runs/: one JSON record per incident or sweep item in runs/items/<id>.json, written
  * atomically (temp file, then rename), plus an append-only run log runs/night-YYYY-MM-DD.jsonl.
  */
-import { createHash } from "node:crypto";
-import { appendFile, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
+import { appendFile, mkdir, open, readFile, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
 import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts";
 import { scrubDeep } from "../safety/scrub.ts";
 
@@ -130,6 +131,9 @@ export interface RunLogEvent {
 }
 
 export const GENESIS_HASH = "0".repeat(64);
+const LOCK_STALE_MS = 10_000;
+const LOCK_POLL_MS = 15;
+const LOCK_WAIT_TIMEOUT_MS = 30_000;
 
 function canonicalJson(value: unknown): string {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
@@ -149,7 +153,7 @@ export function computeLogEntryHash(entryWithoutHash: Record<string, unknown>): 
 export class RunLog {
   readonly runsDir: string;
   private readonly now: () => Date;
-  private readonly lastHashes = new Map<string, string>();
+  private readonly lastStates = new Map<string, { hash: string; size: number; mtimeMs: number }>();
   private queue: Promise<void> = Promise.resolve();
 
   constructor(runsDir: string, now: () => Date = () => new Date()) {
@@ -161,37 +165,96 @@ export class RunLog {
     return resolveWithin(this.runsDir, `night-${date.toISOString().slice(0, 10)}.jsonl`);
   }
 
-  private async prevHashFor(file: string): Promise<string> {
-    const cached = this.lastHashes.get(file);
-    if (cached !== undefined) return cached;
+  private async prevHashFor(file: string, fileName: string): Promise<string> {
+    const safeFile = resolveWithin(this.runsDir, safeBasename(fileName));
+    let st;
     try {
-      const safeFile = resolveWithin(this.runsDir, safeBasename(file.slice(this.runsDir.length + 1)));
-      const raw = await readFile(safeFile, "utf8");
-      const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      const lastRaw = lines.at(-1);
-      if (lastRaw) {
-        const parsed = JSON.parse(lastRaw) as { hash?: unknown };
-        if (typeof parsed.hash === "string") return parsed.hash;
-      }
+      st = await stat(safeFile);
     } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== "ENOENT") throw err;
+      if ((err as NodeJS.ErrnoException).code === "ENOENT") return GENESIS_HASH;
+      throw err;
+    }
+    const cached = this.lastStates.get(file);
+    if (cached && cached.size === st.size && cached.mtimeMs === st.mtimeMs) {
+      return cached.hash;
+    }
+    const raw = await readFile(safeFile, "utf8");
+    const lines = raw.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    const lastRaw = lines.at(-1);
+    if (lastRaw) {
+      const parsed = JSON.parse(lastRaw) as { hash?: unknown };
+      if (typeof parsed.hash === "string") return parsed.hash;
     }
     return GENESIS_HASH;
+  }
+
+  private async withFileLock(dir: string, fileName: string, work: () => Promise<void>): Promise<void> {
+    const lockFile = resolveWithin(dir, `${safeBasename(fileName)}.lock`);
+    const token = `${process.pid}:${randomUUID()}\n`;
+    const deadline = Date.now() + LOCK_WAIT_TIMEOUT_MS;
+    for (;;) {
+      try {
+        const handle = await open(lockFile, "wx");
+        try {
+          await handle.writeFile(token, "utf8");
+        } finally {
+          await handle.close();
+        }
+        break;
+      } catch (err) {
+        const code = (err as NodeJS.ErrnoException).code;
+        if (code !== "EEXIST" && code !== "EPERM") throw err;
+        try {
+          const st = await stat(lockFile);
+          if (Date.now() - st.mtimeMs >= LOCK_STALE_MS) {
+            const stale = resolveWithin(dir, `${safeBasename(fileName)}.stale.${process.pid}.${randomUUID()}`);
+            try {
+              await rename(lockFile, stale);
+              await rm(stale, { force: true });
+              continue;
+            } catch (renameErr) {
+              if ((renameErr as NodeJS.ErrnoException).code === "ENOENT") continue;
+            }
+          }
+        } catch (statErr) {
+          if ((statErr as NodeJS.ErrnoException).code === "ENOENT") {
+            if (code === "EPERM") throw err;
+            continue;
+          }
+        }
+        if (Date.now() >= deadline) {
+          throw new Error(`timed out waiting for RunLog lock ${lockFile}`);
+        }
+        await delay(LOCK_POLL_MS);
+      }
+    }
+    try {
+      await work();
+    } finally {
+      const current = await readFile(lockFile, "utf8").catch(() => undefined);
+      if (current === undefined || current === token) {
+        await rm(lockFile, { force: true }).catch(() => undefined);
+      }
+    }
   }
 
   async append(event: RunLogEvent): Promise<void> {
     const run = this.queue.then(async () => {
       const at = this.now();
       const dir = resolveRootDir(this.runsDir);
-      const file = resolveWithin(dir, `night-${at.toISOString().slice(0, 10)}.jsonl`);
+      const fileName = `night-${at.toISOString().slice(0, 10)}.jsonl`;
+      const file = resolveWithin(dir, fileName);
       await mkdir(dir, { recursive: true });
-      const prevHash = await this.prevHashFor(file);
-      const scrubbed = scrubDeep({ at: at.toISOString(), ...event }) as Record<string, unknown>;
-      const { hash: _ignoredHash, prevHash: _ignoredPrev, ...rest } = scrubbed;
-      const entryWithoutHash = { ...rest, prevHash };
-      const hash = computeLogEntryHash(entryWithoutHash);
-      await appendFile(file, `${JSON.stringify({ ...entryWithoutHash, hash })}\n`);
-      this.lastHashes.set(file, hash);
+      await this.withFileLock(dir, fileName, async () => {
+        const prevHash = await this.prevHashFor(file, fileName);
+        const scrubbed = scrubDeep({ at: at.toISOString(), ...event }) as Record<string, unknown>;
+        const { hash: _ignoredHash, prevHash: _ignoredPrev, ...rest } = scrubbed;
+        const entryWithoutHash = { ...rest, prevHash };
+        const hash = computeLogEntryHash(entryWithoutHash);
+        await appendFile(file, `${JSON.stringify({ ...entryWithoutHash, hash })}\n`);
+        const after = await stat(file);
+        this.lastStates.set(file, { hash, size: after.size, mtimeMs: after.mtimeMs });
+      });
     });
     this.queue = run.catch(() => undefined);
     await run;
