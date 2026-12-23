@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { functionModel } from "@future-agi/omega-core/testing";
 import { recordCost } from "../src/cost/meter.ts";
 import { Ledger, RunLog } from "../src/ledger/ledger.ts";
-import { generateReport } from "../src/report/reporter.ts";
+import { collectReportFacts, generateReport } from "../src/report/reporter.ts";
 import { checkMorningSchedule, nextDailySlot } from "../src/report/scheduler.ts";
 import type { Fetch } from "../src/tools/sonar.ts";
 
@@ -114,17 +114,23 @@ describe("reporter", () => {
     expect(reporterPrompt).toContain("without stating a dollar spend");
     const md = readFileSync(first.file, "utf8");
     expect(md).toContain("Quiet night with 1 fire put out and 1 prevented.");
+    expect(md).toContain("## ⚠️ What went wrong (5)");
+    expect(md.indexOf("## ⚠️ What went wrong")).toBeLessThan(md.indexOf("## 🔥 Fires put out"));
+    expect(md).toContain("**inc-1** (not_checked, https://github.com/o/shop/pull/10): SonarQube PR gate not checked (timed out)");
     expect(md).toContain("## 🔥 Fires put out (1)");
     expect(md).toContain("4 error(s)");
     expect(md).toContain("SonarQube flagged this line 12 day(s) before it broke");
     expect(md).toContain("SonarQube PR gate: not checked");
     expect(md).toContain("## 🛡️ Fires prevented (1 of 2 found)");
     expect(md).toContain("test fails on base: not checked");
-    expect(md).toContain("## 🙋 Left for you (1)");
+    expect(md).toContain("## 🙋 Left for you (3)");
+    expect(md).toContain("**inc-1** (incident, pr_opened, https://github.com/o/shop/pull/10): SonarQube PR gate not checked (timed out)");
+    expect(md).toContain("**inc-1-sweep-1** (sweep, pr_opened, https://github.com/o/shop/pull/11): test fails on base not checked (no crash); passes on fix not checked (no crash)");
     expect(md).toContain("check 3 failed: full suite fails");
     expect(md).toContain("## 🕵️ Caught myself (1)");
     expect(md).toContain("anti-cheat (empty_catch)");
     expect(md).toContain("## 🔌 Restarts (1)");
+    expect(md).toContain("<details><summary>Not repeated (");
     expect(md).toContain("pr_1 for inc-1-sweep-1 (PR #11 reused)");
     expect(md).toContain("## 💸 Cost and idle time");
     expect(md).toContain("$0.4800 / $3.00 budget");
@@ -223,5 +229,206 @@ describe("reporter", () => {
     expect(rep.facts.leftForYou).toHaveLength(0);
     expect(rep.facts.needsYou.prsToApprove.map((p) => p.id)).toEqual(["inc-m-sweep-2"]);
     expect(rep.facts.uptimeMs).toBe(180_000);
+  });
+
+  it("reports a clean night and formats multi-day shift windows with dates", async () => {
+    const runsDir = tmpRuns();
+    let t = Date.parse("2026-12-21T11:59:00Z");
+    const clock = () => new Date(t);
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-clean",
+      kind: "incident",
+      state: "pr_opened",
+      count: 2,
+      prUrl: "https://github.com/o/shop/pull/30",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+
+    await log.append({ event: "sedena.started", pid: 1 });
+    t = Date.parse("2026-12-22T16:02:00Z");
+    await log.append({ event: "sedena.stopped", pid: 1 });
+
+    const rep = await generateReport(runsDir, { date: "2026-12-21", now: clock });
+    expect(rep.facts.shiftWindow).toBe("21 Dec 11:59 – 22 Dec 16:02 UTC");
+    expect(rep.facts.notCheckedFixes).toEqual([]);
+    expect(rep.facts.leftForYou).toEqual([]);
+    expect(rep.markdown).toContain("## ⚠️ What went wrong (0)\n- Nothing went wrong.");
+    expect(rep.markdown).toContain("## 🔥 Fires put out (1)");
+    expect(rep.markdown).toContain("## 🙋 Left for you (0)\n- None.");
+    expect(rep.markdown).toContain("- Shift window: 21 Dec 11:59 – 22 Dec 16:02 UTC");
+  });
+
+  it("counts resumed only for items open and unfinished at stop, and lists only their finished steps in notRepeated", async () => {
+    const runsDir = tmpRuns();
+    let t = Date.parse("2026-12-21T12:00:00Z");
+    const clock = () => new Date(t);
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-done",
+      kind: "incident",
+      state: "pr_opened",
+      prUrl: "https://github.com/o/shop/pull/1",
+      evidence: { pr_1: { number: 1 } }
+    });
+    await ledger.create({
+      id: "inc-halfway",
+      kind: "incident",
+      state: "pr_opened",
+      prUrl: "https://github.com/o/shop/pull/2",
+      evidence: { pr_1: { number: 2 } }
+    });
+
+    // Restart 1: nothing was opened before stop; inc-done runs and finishes AFTER restart 1.
+    await log.append({ event: "sedena.started", pid: 10 });
+    t = Date.parse("2026-12-21T12:02:34Z");
+    await log.append({ event: "sedena.stopped", pid: 10 });
+    t = Date.parse("2026-12-21T12:03:05Z");
+    await log.append({ event: "sedena.started", pid: 20 });
+
+    await log.append({ event: "incident.opened", id: "inc-done" });
+    await log.append({ event: "workflow.started", id: "inc-done", pid: 20 });
+    await log.append({ event: "step.started", id: "inc-done", step: "investigate", pid: 20 });
+    await log.append({ event: "step.finished", id: "inc-done", step: "investigate", pid: 20, skipped: null });
+    await log.append({ event: "workflow.finished", id: "inc-done", pid: 20, state: "pr_opened" });
+
+    // inc-halfway starts before stop 2 and finishes investigate + fix_1, but is NOT finished when pid 20 stops.
+    await log.append({ event: "incident.opened", id: "inc-halfway" });
+    await log.append({ event: "workflow.started", id: "inc-halfway", pid: 20 });
+    await log.append({ event: "step.started", id: "inc-halfway", step: "investigate", pid: 20 });
+    await log.append({ event: "step.finished", id: "inc-halfway", step: "investigate", pid: 20, skipped: null });
+    await log.append({ event: "step.started", id: "inc-halfway", step: "fix_1", pid: 20 });
+    await log.append({ event: "step.finished", id: "inc-halfway", step: "fix_1", pid: 20, skipped: null });
+    t = Date.parse("2026-12-21T18:02:08Z");
+    await log.append({ event: "sedena.stopped", pid: 20 });
+
+    // Restart 2: pid 30 resumes inc-halfway and finishes it; then Restart 3 has nothing in progress.
+    t = Date.parse("2026-12-22T13:51:56Z");
+    await log.append({ event: "sedena.started", pid: 30 });
+    await log.append({ event: "workflow.resumed", id: "inc-halfway", pid: 30, next: ["verify_1"] });
+    await log.append({ event: "step.started", id: "inc-halfway", step: "verify_1", pid: 30 });
+    await log.append({ event: "step.finished", id: "inc-halfway", step: "verify_1", pid: 30, skipped: null });
+    await log.append({ event: "workflow.finished", id: "inc-halfway", pid: 30, state: "pr_opened" });
+    t = Date.parse("2026-12-22T13:52:16Z");
+    await log.append({ event: "sedena.stopped", pid: 30 });
+    t = Date.parse("2026-12-22T13:52:32Z");
+    await log.append({ event: "sedena.started", pid: 40 });
+
+    const rep = await generateReport(runsDir, { date: "2026-12-21", now: clock });
+    expect(rep.facts.restarts).toHaveLength(3);
+    expect(rep.facts.restarts[0]!.resumedItems).toEqual([]);
+    expect(rep.facts.restarts[0]!.notRepeated).toEqual([]);
+    expect(rep.facts.restarts[1]!.resumedItems).toEqual(["inc-halfway"]);
+    expect(rep.facts.restarts[1]!.notRepeated).toEqual(["investigate for inc-halfway", "fix_1 for inc-halfway"]);
+    expect(rep.facts.restarts[2]!.resumedItems).toEqual([]);
+    expect(rep.facts.restarts[2]!.notRepeated).toEqual([]);
+
+    expect(rep.markdown).toContain("Restart (21 Dec 12:02 to 12:03 UTC): nothing was in progress");
+    expect(rep.markdown).toContain("Restart (21 Dec 18:02 to 22 Dec 13:51 UTC): 1 resumed");
+    expect(rep.markdown).toContain("Restart (22 Dec 13:52 to 13:52 UTC): nothing was in progress");
+    expect(rep.markdown).toContain("(0 resumed, 0 not repeated)");
+    expect(rep.markdown).toContain("(1 resumed, 2 not repeated)");
+    expect(rep.markdown).not.toContain("investigate for inc-done");
+  });
+
+  it("reconciles court.pr_merged events over stale pr_opened ledger items and uses plain words only for the no-original-issue reason", async () => {
+    const runsDir = tmpRuns();
+    const clock = () => new Date("2026-12-21T18:00:00Z");
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-merged",
+      kind: "incident",
+      state: "pr_opened",
+      count: 5,
+      prUrl: "https://github.com/o/shop/pull/7",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-merged-sweep-1",
+      kind: "sweep",
+      state: "pr_opened",
+      parentId: "inc-merged",
+      prUrl: "https://github.com/o/shop/pull/8",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-no-issue",
+      kind: "incident",
+      state: "pr_opened",
+      count: 2,
+      prUrl: "https://github.com/o/shop/pull/15",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "not_checked", output: "quality gate OK, but there is no original SonarQube issue to confirm gone" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-timeout",
+      kind: "incident",
+      state: "pr_opened",
+      count: 1,
+      prUrl: "https://github.com/o/shop/pull/16",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "not_checked", output: "timed out" } }
+      }
+    });
+
+    await log.append({ event: "court.pr_merged", id: "inc-merged", prNumber: 7, url: "https://github.com/o/shop/pull/7" });
+    await log.append({ event: "court.pr_merged", id: "inc-merged-sweep-1", prNumber: 8, url: "https://github.com/o/shop/pull/8" });
+
+    const facts = await collectReportFacts(runsDir, { date: "2026-12-21", now: clock });
+    expect(facts.firesPutOut.find((f) => f.id === "inc-merged")?.state).toBe("pr_merged");
+    expect(facts.firesPrevented.fixed.find((s) => s.id === "inc-merged-sweep-1")?.state).toBe("pr_merged");
+    expect(facts.needsYou.prsToApprove.map((p) => p.id)).toEqual(["inc-no-issue", "inc-timeout"]);
+
+    const rep = await generateReport(runsDir, { date: "2026-12-21", now: clock });
+    expect(rep.markdown).toContain(
+      "**inc-no-issue** (not_checked, https://github.com/o/shop/pull/15): SonarQube's gate passed, but it had never flagged this line, so I could not prove the original problem is gone. I left it for you."
+    );
+    expect(rep.markdown).toContain("**inc-timeout** (not_checked, https://github.com/o/shop/pull/16): SonarQube PR gate not checked (timed out)");
+    expect(rep.markdown).toContain("PR: https://github.com/o/shop/pull/7 (pr_merged)");
+    expect(rep.markdown).toContain("PR: https://github.com/o/shop/pull/8 (pr_merged)");
+    expect(rep.markdown).not.toContain("Approve PR for **inc-merged**");
   });
 });

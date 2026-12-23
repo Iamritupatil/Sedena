@@ -6,13 +6,19 @@
 import { readdir, readFile } from "node:fs/promises";
 import { Ledger, type ItemRecord } from "../ledger/ledger.ts";
 import { verifyLogChain } from "../ledger/verify.ts";
-import { readRunLog, type LogEntry } from "../resume/analyze.ts";
+import { readRunLog } from "../resume/analyze.ts";
 import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts";
 import { scrub } from "../safety/scrub.ts";
 import type { Fetch } from "../tools/sonar.ts";
 import type { CheckResult, LocalChecks } from "../verify/verifier.ts";
 import type { DiagnosisEvidence } from "../workflow/item.ts";
-import { collectReportFacts, reportFileFor, type ReportFacts } from "./reporter.ts";
+import {
+  collectReportFacts,
+  formatRestartWindow,
+  plainNotCheckedReason,
+  reconcileItemsWithLog,
+  type ReportFacts
+} from "./reporter.ts";
 import { localDateString } from "./scheduler.ts";
 
 export type DisplayCheckStatus = "passed" | "failed" | "not checked";
@@ -940,13 +946,14 @@ export async function collectQualityMetrics(
 }
 
 export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promise<CourtStatus> {
-  const [facts, items, entries, verification, qualityMetrics] = await Promise.all([
+  const [facts, ledgerItems, entries, verification, qualityMetrics] = await Promise.all([
     collectReportFacts(runsDir, { budgetUsd }),
     new Ledger(runsDir).list(),
     readRunLog(runsDir),
     verifyLogChain(runsDir),
     collectQualityMetrics()
   ]);
+  const items = reconcileItemsWithLog(ledgerItems, entries);
   const lastHeartbeat = [...entries].reverse().find((e) => e.event === "heartbeat")?.at ?? null;
 
   const mapped: CourtItem[] = items.map((item) => {
@@ -1437,6 +1444,47 @@ function renderDossier(live: CourtItem | undefined, extraLines: readonly string[
   return `<details class="edict-dossier"><summary>Technical dossier</summary><div class="edict-dossier-body">${lines.map((l) => `<div>${esc(l)}</div>`).join("")}</div></details>`;
 }
 
+function renderWhatWentWrongList(facts: ReportFacts, byId: ReadonlyMap<string, CourtItem>): { html: string; count: number } {
+  const entries: string[] = [];
+  for (const item of facts.notCheckedFixes) {
+    const live = byId.get(item.id);
+    const pr = item.prUrl ? ` · ${renderExternalLink(item.prUrl)}` : "";
+    const dossier = renderDossier(live);
+    const plainReasons = item.reasons.map(plainNotCheckedReason);
+    entries.push(
+      `<li><div class="edict-item-top"><strong>${esc(item.id)}</strong><span class="edict-tag edict-tag--warn">not_checked</span><span class="edict-meta">${esc(item.kind)} · ${esc(item.state)}</span></div><div>${esc(plainReasons.join("; "))}${pr}</div>${dossier}</li>`
+    );
+  }
+  for (const r of facts.caughtMyself) {
+    entries.push(
+      `<li><div class="edict-item-top"><strong>${esc(r.itemId)}</strong><span class="edict-tag edict-tag--bad">rejected</span><span class="edict-meta">${esc(r.step)}</span></div><div>${esc(r.reasons.join("; "))}</div></li>`
+    );
+  }
+  for (const item of facts.leftForYou) {
+    if (item.state === "pr_opened" || item.state === "pr_merged") continue;
+    const live = byId.get(item.id);
+    const notCheckedSet = new Set(facts.notCheckedFixes.find((n) => n.id === item.id)?.reasons ?? []);
+    const humanReasons = item.reasons.filter((reason) => !notCheckedSet.has(reason));
+    const reasons = humanReasons.length > 0 ? humanReasons : item.reasons;
+    const prUrl = live?.prUrl ?? item.prUrl;
+    const pr = prUrl ? ` · ${renderExternalLink(prUrl)}` : "";
+    const dossier = renderDossier(live);
+    entries.push(
+      `<li><div class="edict-item-top"><strong>${esc(item.id)}</strong><span class="${edictTagClass(item.state)}">${esc(item.state)}</span><span class="edict-meta">${esc(item.kind)}</span></div><div>${esc(reasons.join("; "))}${pr}</div>${dossier}</li>`
+    );
+  }
+  for (const r of facts.restarts) {
+    const when = formatRestartWindow(r.stoppedAt, r.resumedAt);
+    const meta = r.resumedItems.length === 0 ? "nothing in progress" : `${r.resumedItems.length} resumed`;
+    const desc = r.resumedItems.length === 0 ? `${when} — nothing was in progress` : `${when} — ${r.resumedItems.length} resumed`;
+    entries.push(
+      `<li><div class="edict-item-top"><strong>Restart</strong><span class="edict-tag edict-tag--warn">pid ${r.stoppedPid} → ${r.resumedPid}</span><span class="edict-meta">${esc(meta)}</span></div><div>${esc(desc)}</div></li>`
+    );
+  }
+  if (entries.length === 0) return { html: "<li>Nothing went wrong.</li>", count: 0 };
+  return { html: entries.join(""), count: entries.length };
+}
+
 function renderPutOutList(facts: ReportFacts, byId: ReadonlyMap<string, CourtItem>): string {
   if (facts.firesPutOut.length === 0) return "<li>None.</li>";
   return facts.firesPutOut
@@ -1444,7 +1492,7 @@ function renderPutOutList(facts: ReportFacts, byId: ReadonlyMap<string, CourtIte
       const pr = f.prUrl ? ` · ${renderExternalLink(f.prUrl)}` : "";
       const notice = f.sonarNotice ? [f.sonarNotice] : [];
       const dossier = renderDossier(byId.get(f.id), [...notice, `Censor proof: ${f.proofLine}`]);
-      return `<li><div class="edict-item-top"><strong>${esc(f.id)}</strong><span class="edict-tag edict-tag--ok">pr_opened</span><span class="edict-meta">${f.errorCount} error(s)</span></div><div>${esc(f.what)}${pr}</div>${dossier}</li>`;
+      return `<li><div class="edict-item-top"><strong>${esc(f.id)}</strong><span class="${edictTagClass(f.state)}">${esc(f.state)}</span><span class="edict-meta">${f.errorCount} error(s)</span></div><div>${esc(f.what)}${pr}</div>${dossier}</li>`;
     })
     .join("");
 }
@@ -1458,7 +1506,7 @@ function renderPreventedList(facts: ReportFacts, byId: ReadonlyMap<string, Court
       const pr = s.prUrl ? ` · ${renderExternalLink(s.prUrl)}` : "";
       const rule = s.ruleKey ? `, ${esc(s.ruleKey)}` : "";
       const dossier = renderDossier(byId.get(s.id), [`Censor proof: ${s.proofLine}`]);
-      return `<li><div class="edict-item-top"><strong>${esc(s.id)}</strong><span class="edict-tag edict-tag--ok">pr_opened</span></div><div>${esc(s.file)}${rule}${pr}</div>${dossier}</li>`;
+      return `<li><div class="edict-item-top"><strong>${esc(s.id)}</strong><span class="${edictTagClass(s.state)}">${esc(s.state)}</span></div><div>${esc(s.file)}${rule}${pr}</div>${dossier}</li>`;
     })
     .join("");
 }
@@ -1470,7 +1518,8 @@ function renderLeftList(facts: ReportFacts, byId: ReadonlyMap<string, CourtItem>
       const live = byId.get(item.id);
       const count = live ? ` · ${live.count} error(s)` : "";
       const summary = live ? ` — ${esc(live.summary)}` : "";
-      const pr = live?.prUrl ? ` · ${renderExternalLink(live.prUrl)}` : "";
+      const prUrl = live?.prUrl ?? item.prUrl;
+      const pr = prUrl ? ` · ${renderExternalLink(prUrl)}` : "";
       const dossier = renderDossier(live);
       return `<li><div class="edict-item-top"><strong>${esc(item.id)}</strong><span class="${edictTagClass(item.state)}">${esc(item.state)}</span><span class="edict-meta">${esc(item.kind)}${esc(count)}</span></div><div>${esc(item.reasons.join("; "))}${summary}${pr}</div>${dossier}</li>`;
     })
@@ -1486,8 +1535,11 @@ function renderRestartList(facts: ReportFacts): string {
   if (facts.restarts.length === 0) return "<li>None (single uninterrupted run).</li>";
   return facts.restarts
     .map((r) => {
-      const notRep = r.notRepeated.length > 0 ? `<div class="edict-meta">Not repeated: ${esc(r.notRepeated.join("; "))}</div>` : "";
-      return `<li>Stopped pid ${r.stoppedPid} at ${esc(r.stoppedAt)}, resumed pid ${r.resumedPid} at ${esc(r.resumedAt)} (resumed: ${esc(r.resumedItems.join(", ") || "none")})${notRep}</li>`;
+      const notRep =
+        r.notRepeated.length > 0
+          ? `<details class="edict-dossier"><summary>Not repeated (${r.notRepeated.length} step(s))</summary><div class="edict-dossier-body">${r.notRepeated.map((s) => `<div>${esc(s)}</div>`).join("")}</div></details>`
+          : "";
+      return `<li>Stopped pid ${r.stoppedPid} at ${esc(r.stoppedAt)}, resumed pid ${r.resumedPid} at ${esc(r.resumedAt)} (${r.resumedItems.length} resumed, ${r.notRepeated.length} not repeated)${notRep}</li>`;
     })
     .join("");
 }
@@ -1511,21 +1563,83 @@ function renderApprovalLinks(facts: ReportFacts, items: readonly CourtItem[]): s
     .join("");
 }
 
-function fmtShiftWindow(entries: readonly LogEntry[], uptimeMs: number): string {
-  const times = entries.map((e) => Date.parse(e.at)).filter((t) => Number.isFinite(t));
-  if (times.length === 0) return `uptime ${fmtDuration(uptimeMs)}`;
-  const start = new Date(Math.min(...times)).toISOString().slice(11, 16);
-  const end = new Date(Math.max(...times)).toISOString().slice(11, 16);
-  return `${start}–${end} UTC`;
+export interface HeraldScriptInput {
+  readonly date: string;
+  readonly notCheckedCount: number;
+  readonly leftForHumanCount: number;
+  readonly rejectedCount: number;
+  readonly restartsCount: number;
+  readonly firesPutOutCount: number;
+  readonly preventedFixedCount: number;
+  readonly preventedFoundCount: number;
+  readonly totalRawErrors: number;
+  readonly uniqueIncidents: number;
+  readonly spendUsd: number;
+  readonly budgetUsd: number;
+  readonly prsMergedCount?: number;
+  readonly prsToApproveCount: number;
+}
+
+const countUnit = (n: number, singular: string, plural = `${singular}s`) => `${n} ${n === 1 ? singular : plural}`;
+
+export function buildHeraldScript(input: HeraldScriptInput): string {
+  const trouble: string[] = [];
+  if (input.notCheckedCount > 0) {
+    trouble.push(`${countUnit(input.notCheckedCount, "fix", "fixes")} ${input.notCheckedCount === 1 ? "has an unverified check" : "have unverified checks"}`);
+  }
+  if (input.leftForHumanCount > 0) {
+    trouble.push(`${countUnit(input.leftForHumanCount, "item")} ${input.leftForHumanCount === 1 ? "was" : "were"} left for mortal hands`);
+  }
+  if (input.rejectedCount > 0) {
+    trouble.push(`Censor rejected ${countUnit(input.rejectedCount, "bad patch", "bad patches")}`);
+  }
+  if (input.restartsCount > 0) {
+    trouble.push(`the watch restarted ${countUnit(input.restartsCount, "time")}`);
+  }
+
+  const opening = `Citizens, the night watch reports for ${input.date}.`;
+  const troubleLine =
+    trouble.length > 0
+      ? `First, the trouble: ${trouble.join("; ")}.`
+      : "First, the bad news: there is none. Every check passed and nobody dropped a torch.";
+  const notCheckedLine = input.notCheckedCount > 0 ? " SonarQube could not vouch for them, so neither will I." : "";
+
+  const firesText = input.firesPutOutCount === 0 ? "We put out zero fires" : `We put out ${countUnit(input.firesPutOutCount, "fire")}`;
+  const sweepText =
+    input.preventedFoundCount === 0
+      ? "found no sibling bugs"
+      : `prevented ${input.preventedFixedCount} of ${countUnit(input.preventedFoundCount, "sibling bug")}`;
+  const dedupText =
+    input.totalRawErrors > 0
+      ? `, turning ${countUnit(input.totalRawErrors, "crash", "crashes")} into ${countUnit(input.uniqueIncidents, "incident")}`
+      : "";
+  const workLine = `${firesText} and ${sweepText}${dedupText}.`;
+
+  const spendStr = input.spendUsd > 0 && input.spendUsd < 0.01 ? input.spendUsd.toFixed(4) : input.spendUsd.toFixed(2);
+  const spendLine = `Total spend: $${spendStr} of $${input.budgetUsd.toFixed(2)}.`;
+
+  const mergedCount = input.prsMergedCount ?? 0;
+  const mergedText = `${countUnit(mergedCount, "pull request")} ${mergedCount === 1 ? "was" : "were"} merged`;
+  let closingLine: string;
+  if (input.prsToApproveCount === 0 && trouble.length === 0) {
+    closingLine = `${mergedText}, and nothing waits in the courtroom. Go back to sleep. Vale.`;
+  } else if (input.prsToApproveCount === 0) {
+    closingLine = `${mergedText}, and 0 pull requests wait for your seal. Vale.`;
+  } else if (input.prsToApproveCount === 1) {
+    closingLine = `${mergedText}, and 1 pull request awaits your seal in the courtroom. Vale.`;
+  } else {
+    closingLine = `${mergedText}, and ${input.prsToApproveCount} pull requests await your seal in the courtroom. Vale.`;
+  }
+
+  return `${opening} ${troubleLine}${notCheckedLine} ${workLine} ${spendLine} ${closingLine}`;
 }
 
 export async function renderEdictHtml(runsDir: string, options: { readonly date?: string; readonly budgetUsd?: number } = {}): Promise<string> {
   const date = await resolveReportDate(runsDir, options.date);
   const budgetUsd = options.budgetUsd ?? 3;
-  const [facts, status, entries, rawLead] = await Promise.all([
+  const [facts, status, rawLead] = await Promise.all([
     collectReportFacts(runsDir, { date, budgetUsd }),
     collectCourtStatus(runsDir, budgetUsd),
-    readRunLog(runsDir),
     readExistingLead(runsDir, date)
   ]);
   const lead = reconcileLeadSpend(rawLead, facts.cost);
@@ -1537,7 +1651,26 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
   const gatePassed = status.items.filter((i) => i.checks.qualityGate === "passed").length;
   const gateFailed = status.items.filter((i) => i.checks.qualityGate === "failed").length;
   const gateNotChecked = status.items.length - gatePassed - gateFailed;
-  const shiftWindow = fmtShiftWindow(entries, facts.uptimeMs);
+  const shiftWindow = facts.shiftWindow;
+  const whatWentWrong = renderWhatWentWrongList(facts, byId);
+  const leftForHumanCount = facts.leftForYou.filter((item) => item.state !== "pr_opened" && item.state !== "pr_merged").length;
+  const prsMergedCount = status.items.filter((i) => i.state === "pr_merged").length;
+  const heraldScript = buildHeraldScript({
+    date: facts.date,
+    notCheckedCount: facts.notCheckedFixes.length,
+    leftForHumanCount,
+    rejectedCount: facts.caughtMyself.length,
+    restartsCount: facts.restarts.length,
+    firesPutOutCount: facts.firesPutOut.length,
+    preventedFixedCount: facts.firesPrevented.fixed.length,
+    preventedFoundCount: facts.firesPrevented.found,
+    totalRawErrors,
+    uniqueIncidents: incidents.length,
+    spendUsd: facts.cost.totalUsd,
+    budgetUsd: facts.budgetUsd,
+    prsMergedCount,
+    prsToApproveCount: facts.needsYou.prsToApprove.length
+  });
 
   return `<!doctype html>
 <html lang="en" data-theme="dark">
@@ -1627,7 +1760,15 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
 
             <section class="edict-section">
               <div class="edict-section-head">
-                <div class="edict-section-title"><span class="edict-numeral">I.</span><h2>Fires put out (${facts.firesPutOut.length})</h2></div>
+                <div class="edict-section-title"><span class="edict-numeral">I.</span><h2>What went wrong (${whatWentWrong.count})</h2></div>
+                <span class="edict-office">Censor · Omega checkpoints</span>
+              </div>
+              <ul class="edict-list">${whatWentWrong.html}</ul>
+            </section>
+
+            <section class="edict-section">
+              <div class="edict-section-head">
+                <div class="edict-section-title"><span class="edict-numeral">II.</span><h2>Fires put out (${facts.firesPutOut.length})</h2></div>
                 <span class="edict-office">Vigil · Quaestor · Faber · Censor</span>
               </div>
               <ul class="edict-list">${renderPutOutList(facts, byId)}</ul>
@@ -1635,7 +1776,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
 
             <section class="edict-section">
               <div class="edict-section-head">
-                <div class="edict-section-title"><span class="edict-numeral">II.</span><h2>Fires prevented (${facts.firesPrevented.fixed.length} of ${facts.firesPrevented.found} found)</h2></div>
+                <div class="edict-section-title"><span class="edict-numeral">III.</span><h2>Fires prevented (${facts.firesPrevented.fixed.length} of ${facts.firesPrevented.found} found)</h2></div>
                 <span class="edict-office">Aedile</span>
               </div>
               <ul class="edict-list">${renderPreventedList(facts, byId)}</ul>
@@ -1643,7 +1784,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
 
             <section class="edict-section">
               <div class="edict-section-head">
-                <div class="edict-section-title"><span class="edict-numeral">III.</span><h2>Left for you (${facts.leftForYou.length})</h2></div>
+                <div class="edict-section-title"><span class="edict-numeral">IV.</span><h2>Left for you (${facts.leftForYou.length})</h2></div>
                 <span class="edict-office">Quaestor · Faber · Censor</span>
               </div>
               <ul class="edict-list">${renderLeftList(facts, byId)}</ul>
@@ -1651,7 +1792,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
 
             <section class="edict-section">
               <div class="edict-section-head">
-                <div class="edict-section-title"><span class="edict-numeral">IV.</span><h2>Caught myself (${facts.caughtMyself.length})</h2></div>
+                <div class="edict-section-title"><span class="edict-numeral">V.</span><h2>Caught myself (${facts.caughtMyself.length})</h2></div>
                 <span class="edict-office">Censor anti-cheat</span>
               </div>
               <ul class="edict-list">${renderCaughtList(facts)}</ul>
@@ -1659,7 +1800,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
 
             <section class="edict-section">
               <div class="edict-section-head">
-                <div class="edict-section-title"><span class="edict-numeral">V.</span><h2>Restarts (${facts.restarts.length})</h2></div>
+                <div class="edict-section-title"><span class="edict-numeral">VI.</span><h2>Restarts (${facts.restarts.length})</h2></div>
                 <span class="edict-office">Omega checkpoints</span>
               </div>
               <ul class="edict-list">${renderRestartList(facts)}</ul>
@@ -1667,7 +1808,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
 
             <section class="edict-section">
               <div class="edict-section-head">
-                <div class="edict-section-title"><span class="edict-numeral">VI.</span><h2>Cost</h2></div>
+                <div class="edict-section-title"><span class="edict-numeral">VII.</span><h2>Cost</h2></div>
                 <span class="edict-office">Scriba</span>
               </div>
               <ul class="edict-list">
@@ -1715,6 +1856,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
     const hearBtn = document.getElementById("hear-btn");
     const stopBtn = document.getElementById("stop-btn");
     const heraldStatus = document.getElementById("herald-status");
+    const HERALD_SCRIPT = ${JSON.stringify(heraldScript).replaceAll("<", "\\u003c")};
 
     hearBtn.addEventListener("click", () => {
       if (!("speechSynthesis" in globalThis)) {
@@ -1722,8 +1864,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
         return;
       }
       globalThis.speechSynthesis.cancel();
-      const text = document.getElementById("edict-body").innerText;
-      const utterance = new SpeechSynthesisUtterance(text);
+      const utterance = new SpeechSynthesisUtterance(HERALD_SCRIPT);
       utterance.onend = () => { heraldStatus.textContent = "Praeco finished"; };
       utterance.onerror = () => { heraldStatus.textContent = "Praeco stopped"; };
       heraldStatus.textContent = "Praeco reading aloud…";
