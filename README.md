@@ -163,6 +163,8 @@ You can see this fix in the [demo video at 0:19](https://youtu.be/hershqrEhck?t=
 
 The report puts the failed attempt and the missing SonarQube result first, under "What went wrong". The log and the report are in [`runs/ultrahtml/`](runs/ultrahtml/).
 
+**This log has one broken link, and we left it as it is.** `verify-log --runs-dir runs/ultrahtml` says FAILED at line 44. We ran the report command in a second window while Sedena was still running, so two programs wrote to one log. Line 44 points back to line 42 instead of line 43. The whole job, from the crash to the pull request, is in lines 3 to 41, before the break. The check worked as it should: it caught our mistake.
+
 ## Pull the plug yourself
 
 You need Node.js 22.18 or later and Git. No API keys: this test uses local stand-ins for GitHub, SonarQube and Tirion.
