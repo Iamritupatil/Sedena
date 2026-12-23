@@ -29,7 +29,7 @@ That is the question Sedena is built around. This is what it does when something
 
 | If this happens | Sedena does this | See it |
 |---|---|---|
-| It is stopped in the middle of a job | Continues from the last saved step and does not repeat finished work | [Real log](runs/self-fix/), [try it yourself](#pull-the-plug-yourself) |
+| It is stopped in the middle of a job | Continues from the last saved step and does not repeat finished work | [Stopped mid-fix, with times](#sedena-fixed-itself), [try it yourself](#pull-the-plug-yourself) |
 | Tirion writes a bad fix | Rejects it. The new test must fail on the old code and pass on the fix, and the full suite must pass | Results are in every PR, like [#7](https://github.com/Iamritupatil/Sedena/pull/7) |
 | Tirion stops with an error | Throws that attempt away and tries once more from the original code. If that fails too, it leaves the bug for you | [Second try worked](runs/srt-vtt-parser/), [both tries failed](runs/node-emoji/) |
 | The SonarQube gate fails | Sends the reasons back to Tirion for one more try. If that fails too, it closes the PR and leaves the bug for you | [Tests](test/item-workflow.test.ts). No fix was rejected in the six-hour run |
@@ -139,9 +139,19 @@ Uptime reads 8h 13m. That is the 6-hour run, plus about 2 hours the next day whe
 The demo shop's bugs were planted. This one wasn't: `node src/cli.ts --help` crashed Sedena's own command line. We noticed it while reviewing the project, sent the crash to Sedena, and let it watch its own code.
 
 - The Investigator found the cause, and Tirion wrote a failing test and a small fix in 206 seconds.
-- We stopped Sedena while Tirion was working. After the restart it went straight back to the fix, without investigating again.
+- We stopped Sedena while Tirion was working. After the restart it went straight back to the fix, without investigating again (table below).
 - The first three checks passed. SonarQube's gate passed too, but it had never flagged that line, so check 4 stayed "not checked".
 - A person reviewed and merged it: [#23](https://github.com/Iamritupatil/Sedena/pull/23). It cost $0.17.
+
+This is the restart in the log, with times in UTC:
+
+| Time | What happened | Proof |
+|---|---|---|
+| 19:22:25 | The cause is found and saved. Tirion starts the fix | [line 9](runs/self-fix/night-2026-12-22.jsonl#L9) |
+| 19:22:45 | We stop Sedena in the middle of the fix | [line 10](runs/self-fix/night-2026-12-22.jsonl#L10) |
+| 19:29:15 | Sedena starts again and resumes the same job at the fix | [lines 14 and 15](runs/self-fix/night-2026-12-22.jsonl#L14-L15) |
+| 19:32:44 | Tirion finishes the fix | [line 20](runs/self-fix/night-2026-12-22.jsonl#L20) |
+| 19:33:54 | One pull request is opened, [#23](https://github.com/Iamritupatil/Sedena/pull/23) | [line 25](runs/self-fix/night-2026-12-22.jsonl#L25) |
 
 You can see this fix in the [demo video at 0:19](https://youtu.be/cnrorsCvdrI?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
 
@@ -159,7 +169,8 @@ On 23 December 2026 we ran Sedena on forks of five open-source libraries, two at
 
 - All five took 33 minutes and $1.36 in total. npm counts about 56 million downloads a week for svgo and 30 million for node-emoji.
 - In each of the four PRs, the new test fails on the old code and passes on the fix. The Omega reviewer had no objection.
-- **Check 4 (SonarQube) is "not checked" on all four.** Sedena waited 10 minutes for each PR, but SonarQube had not analysed it. That is why none of them is merged.
+- **Check 4 (SonarQube) was "not checked" on all four during the run.** Sedena waited 10 minutes for each PR, but SonarQube had not analysed it. That is why none of them is merged.
+- **We scanned the four PRs afterwards, and all four pass the SonarQube gate.** See the next table.
 - The PRs are on our own forks. We have not sent anything to the original projects.
 - The logs and reports are in [`runs/svgo/`](runs/svgo/), [`runs/lockparse/`](runs/lockparse/), [`runs/check-geojson/`](runs/check-geojson/), [`runs/srt-vtt-parser/`](runs/srt-vtt-parser/) and [`runs/node-emoji/`](runs/node-emoji/). All five pass `verify-log`, for example:
 
@@ -168,6 +179,17 @@ node src/cli.ts verify-log --runs-dir runs/svgo
 ```
 
 You can see this run in the [demo video at 0:35](https://youtu.be/cnrorsCvdrI?t=35).
+
+**SonarQube on the four fixes.** That evening we sent the same commits to SonarQube Cloud ourselves, with its official scanner and the standard "Sonar way" gate.
+
+| Library | Gate | New issues | New code covered by tests |
+|---|---|---:|---:|
+| svgo | [Passed](https://sonarcloud.io/summary/new_code?id=Iamritupatil_svgo&pullRequest=1) | 0 | 81.8% |
+| lockparse | [Passed](https://sonarcloud.io/summary/new_code?id=Iamritupatil_lockparse&pullRequest=1) | 0 | 100% |
+| check-geojson | [Passed](https://sonarcloud.io/summary/new_code?id=Iamritupatil_check-geojson&pullRequest=1) | 0 | 100% |
+| srt-vtt-parser | [Passed](https://sonarcloud.io/summary/new_code?id=Iamritupatil_srt-vtt-parser&pullRequest=1) | 0 | 100% |
+
+The first scan failed the gate on three of them. We had not sent any test coverage, so SonarQube counted it as 0%. We ran each library's full test suite with coverage and scanned the same commits again, without changing any code. The run logs and reports still say "not checked", because we don't edit them.
 
 ### The first one: ultrahtml
 
