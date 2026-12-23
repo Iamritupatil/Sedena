@@ -856,7 +856,7 @@ describe("court dashboard and Roman edict report", () => {
     expect(cleanHtml).toContain("Fires put out (1)");
     expect(cleanHtml).toContain("Left for you (0)");
 
-    // 2. Single-day shift window omits dates; not_checked PR stays in Fires put out and also appears in What went wrong + Left for you; restarts collapse notRepeated
+    // 2. Single-day shift window omits dates; not_checked PR uses plain words in What went wrong and stays in Fires put out + Left for you; restarts collapse notRepeated
     const ncRuns = tmpRuns();
     let t2 = Date.parse("2026-12-21T11:59:00Z");
     const clock2 = () => new Date(t2);
@@ -886,9 +886,10 @@ describe("court dashboard and Roman edict report", () => {
     await ncLog.append({ event: "sedena.started", pid: 20 });
 
     const ncHtml = await renderEdictHtml(ncRuns, { date: "2026-12-21" });
-    expect(ncHtml).toContain("11:59–16:02 UTC");
-    expect(ncHtml).not.toContain("21 Dec");
+    expect(ncHtml).toContain('<div class="edict-stat-val">11:59–16:02 UTC</div>');
+    expect(ncHtml).toContain("21 Dec 11:59 to 16:02 UTC");
     expect(ncHtml).toContain("What went wrong (2)");
+    expect(ncHtml).toContain("SonarQube&#39;s gate passed, but it had never flagged this line, so I could not prove the original problem is gone. I left it for you.");
     expect(ncHtml).toContain("Fires put out (1)");
     expect(ncHtml).toContain("Left for you (1)");
     expect(ncHtml).toContain("https://github.com/o/shop/pull/15");
@@ -896,7 +897,7 @@ describe("court dashboard and Roman edict report", () => {
     expect(ncHtml).toContain('<details class="edict-dossier"><summary>Not repeated (1 step(s))</summary>');
     expect(ncHtml).not.toContain('<details class="edict-dossier" open');
 
-    // 3. Herald script: fixed template, problems first, handles 0 / 1 / many, short enough for < 45s speech
+    // 3. Herald script: fixed template, problems first, merged + waiting counts, SonarQube line when notChecked > 0, short enough for < 45s speech
     const zeroScript = buildHeraldScript({
       date: "2026-12-21",
       notCheckedCount: 0,
@@ -910,11 +911,14 @@ describe("court dashboard and Roman edict report", () => {
       uniqueIncidents: 0,
       spendUsd: 0,
       budgetUsd: 3,
+      prsMergedCount: 0,
       prsToApproveCount: 0
     });
     expect(zeroScript).toContain("bad news: there is none");
+    expect(zeroScript).not.toContain("SonarQube could not vouch for them");
     expect(zeroScript).toContain("zero fires");
     expect(zeroScript).toContain("no sibling bugs");
+    expect(zeroScript).toContain("0 pull requests were merged");
     expect(zeroScript.split(/\s+/).length).toBeLessThan(90);
 
     const oneScript = buildHeraldScript({
@@ -930,15 +934,17 @@ describe("court dashboard and Roman edict report", () => {
       uniqueIncidents: 1,
       spendUsd: 0.45,
       budgetUsd: 3,
+      prsMergedCount: 0,
       prsToApproveCount: 1
     });
     expect(oneScript.indexOf("trouble:")).toBeLessThan(oneScript.indexOf("put out"));
     expect(oneScript).toContain("1 fix has an unverified check");
+    expect(oneScript).toContain("SonarQube could not vouch for them, so neither will I.");
     expect(oneScript).toContain("1 item was left for mortal hands");
     expect(oneScript).toContain("1 bad patch");
     expect(oneScript).toContain("1 time");
     expect(oneScript).toContain("1 fire and prevented 1 of 1 sibling bug, turning 1 crash into 1 incident");
-    expect(oneScript).toContain("1 pull request awaits your seal");
+    expect(oneScript).toContain("0 pull requests were merged, and 1 pull request awaits your seal");
     expect(oneScript.split(/\s+/).length).toBeLessThan(90);
 
     const manyScript = buildHeraldScript({
@@ -954,14 +960,104 @@ describe("court dashboard and Roman edict report", () => {
       uniqueIncidents: 4,
       spendUsd: 1.4005,
       budgetUsd: 3,
-      prsToApproveCount: 10
+      prsMergedCount: 8,
+      prsToApproveCount: 2
     });
     expect(manyScript).toContain("2 fixes have unverified checks");
+    expect(manyScript).toContain("SonarQube could not vouch for them, so neither will I.");
     expect(manyScript).toContain("3 items were left for mortal hands");
     expect(manyScript).toContain("2 bad patches");
     expect(manyScript).toContain("3 times");
     expect(manyScript).toContain("4 fires and prevented 6 of 6 sibling bugs, turning 2328 crashes into 4 incidents");
-    expect(manyScript).toContain("10 pull requests await your seal");
+    expect(manyScript).toContain("8 pull requests were merged, and 2 pull requests await your seal");
     expect(manyScript.split(/\s+/).length).toBeLessThan(90);
+  });
+
+  it("reconciles court.pr_merged events everywhere in the court edict and formats idle restarts plainly", async () => {
+    const runsDir = tmpRuns();
+    let t = Date.parse("2026-12-21T12:00:00Z");
+    const clock = () => new Date(t);
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-merged",
+      kind: "incident",
+      state: "pr_opened",
+      count: 5,
+      prUrl: "https://github.com/o/shop/pull/7",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-merged-sweep-1",
+      kind: "sweep",
+      state: "pr_opened",
+      parentId: "inc-merged",
+      prUrl: "https://github.com/o/shop/pull/8",
+      evidence: {
+        investigate: {
+          diagnosis: { cause: "sibling", files: ["src/routes/checkout.ts"], lines: [] },
+          sonar: { status: "found", issueKey: "AX2", ruleKey: "typescript:S3981", file: "src/routes/checkout.ts", message: "m", createdDaysAgo: 1 }
+        },
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await ledger.create({
+      id: "inc-waiting",
+      kind: "incident",
+      state: "pr_opened",
+      count: 2,
+      prUrl: "https://github.com/o/shop/pull/15",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "not_checked", output: "quality gate OK, but there is no original SonarQube issue to confirm gone" } }
+      }
+    });
+
+    await log.append({ event: "sedena.started", pid: 10 });
+    t = Date.parse("2026-12-21T12:02:34Z");
+    await log.append({ event: "sedena.stopped", pid: 10 });
+    t = Date.parse("2026-12-21T12:03:05Z");
+    await log.append({ event: "sedena.started", pid: 20 });
+    await log.append({ event: "court.pr_merged", id: "inc-merged", prNumber: 7, url: "https://github.com/o/shop/pull/7" });
+    await log.append({ event: "court.pr_merged", id: "inc-merged-sweep-1", prNumber: 8, url: "https://github.com/o/shop/pull/8" });
+
+    const status = await collectCourtStatus(runsDir);
+    expect(status.items.find((i) => i.id === "inc-merged")?.state).toBe("pr_merged");
+    expect(status.items.find((i) => i.id === "inc-merged-sweep-1")?.state).toBe("pr_merged");
+    expect(status.items.find((i) => i.id === "inc-waiting")?.state).toBe("pr_opened");
+    expect(status.sweepQueue[0]?.state).toBe("pr_merged");
+
+    const html = await renderEdictHtml(runsDir, { date: "2026-12-21" });
+    expect(html).toContain("<strong>inc-merged</strong><span class=\"edict-tag edict-tag--ok\">pr_merged</span>");
+    expect(html).toContain("<strong>inc-merged-sweep-1</strong><span class=\"edict-tag edict-tag--ok\">pr_merged</span>");
+    expect(html).toContain("21 Dec 12:02 to 12:03 UTC — nothing was in progress");
+    expect(html).toContain("(0 resumed, 0 not repeated)");
+    expect(html).toContain("2 pull requests were merged, and 1 pull request awaits your seal in the courtroom.");
+    expect(html).toContain("SonarQube could not vouch for them, so neither will I.");
+    // Approval links section at bottom only lists the unmerged PR (#15), not #7 or #8.
+    const approvalSlice = html.slice(html.indexOf("The watch ends. Vale."));
+    expect(approvalSlice).toContain("https://github.com/o/shop/pull/15");
+    expect(approvalSlice).not.toContain("https://github.com/o/shop/pull/7");
+    expect(approvalSlice).not.toContain("https://github.com/o/shop/pull/8");
   });
 });

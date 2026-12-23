@@ -6,13 +6,19 @@
 import { readdir, readFile } from "node:fs/promises";
 import { Ledger, type ItemRecord } from "../ledger/ledger.ts";
 import { verifyLogChain } from "../ledger/verify.ts";
-import { readRunLog, type LogEntry } from "../resume/analyze.ts";
+import { readRunLog } from "../resume/analyze.ts";
 import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts";
 import { scrub } from "../safety/scrub.ts";
 import type { Fetch } from "../tools/sonar.ts";
 import type { CheckResult, LocalChecks } from "../verify/verifier.ts";
 import type { DiagnosisEvidence } from "../workflow/item.ts";
-import { collectReportFacts, reportFileFor, type ReportFacts } from "./reporter.ts";
+import {
+  collectReportFacts,
+  formatRestartWindow,
+  plainNotCheckedReason,
+  reconcileItemsWithLog,
+  type ReportFacts
+} from "./reporter.ts";
 import { localDateString } from "./scheduler.ts";
 
 export type DisplayCheckStatus = "passed" | "failed" | "not checked";
@@ -940,13 +946,14 @@ export async function collectQualityMetrics(
 }
 
 export async function collectCourtStatus(runsDir: string, budgetUsd = 3): Promise<CourtStatus> {
-  const [facts, items, entries, verification, qualityMetrics] = await Promise.all([
+  const [facts, ledgerItems, entries, verification, qualityMetrics] = await Promise.all([
     collectReportFacts(runsDir, { budgetUsd }),
     new Ledger(runsDir).list(),
     readRunLog(runsDir),
     verifyLogChain(runsDir),
     collectQualityMetrics()
   ]);
+  const items = reconcileItemsWithLog(ledgerItems, entries);
   const lastHeartbeat = [...entries].reverse().find((e) => e.event === "heartbeat")?.at ?? null;
 
   const mapped: CourtItem[] = items.map((item) => {
@@ -1443,8 +1450,9 @@ function renderWhatWentWrongList(facts: ReportFacts, byId: ReadonlyMap<string, C
     const live = byId.get(item.id);
     const pr = item.prUrl ? ` · ${renderExternalLink(item.prUrl)}` : "";
     const dossier = renderDossier(live);
+    const plainReasons = item.reasons.map(plainNotCheckedReason);
     entries.push(
-      `<li><div class="edict-item-top"><strong>${esc(item.id)}</strong><span class="edict-tag edict-tag--warn">not_checked</span><span class="edict-meta">${esc(item.kind)} · ${esc(item.state)}</span></div><div>${esc(item.reasons.join("; "))}${pr}</div>${dossier}</li>`
+      `<li><div class="edict-item-top"><strong>${esc(item.id)}</strong><span class="edict-tag edict-tag--warn">not_checked</span><span class="edict-meta">${esc(item.kind)} · ${esc(item.state)}</span></div><div>${esc(plainReasons.join("; "))}${pr}</div>${dossier}</li>`
     );
   }
   for (const r of facts.caughtMyself) {
@@ -1466,8 +1474,11 @@ function renderWhatWentWrongList(facts: ReportFacts, byId: ReadonlyMap<string, C
     );
   }
   for (const r of facts.restarts) {
+    const when = formatRestartWindow(r.stoppedAt, r.resumedAt);
+    const meta = r.resumedItems.length === 0 ? "nothing in progress" : `${r.resumedItems.length} resumed`;
+    const desc = r.resumedItems.length === 0 ? `${when} — nothing was in progress` : `${when} — ${r.resumedItems.length} resumed`;
     entries.push(
-      `<li><div class="edict-item-top"><strong>Restart</strong><span class="edict-tag edict-tag--warn">pid ${r.stoppedPid} → ${r.resumedPid}</span><span class="edict-meta">${r.resumedItems.length} resumed</span></div><div>Stopped at ${esc(r.stoppedAt)}, resumed at ${esc(r.resumedAt)}</div></li>`
+      `<li><div class="edict-item-top"><strong>Restart</strong><span class="edict-tag edict-tag--warn">pid ${r.stoppedPid} → ${r.resumedPid}</span><span class="edict-meta">${esc(meta)}</span></div><div>${esc(desc)}</div></li>`
     );
   }
   if (entries.length === 0) return { html: "<li>Nothing went wrong.</li>", count: 0 };
@@ -1481,7 +1492,7 @@ function renderPutOutList(facts: ReportFacts, byId: ReadonlyMap<string, CourtIte
       const pr = f.prUrl ? ` · ${renderExternalLink(f.prUrl)}` : "";
       const notice = f.sonarNotice ? [f.sonarNotice] : [];
       const dossier = renderDossier(byId.get(f.id), [...notice, `Censor proof: ${f.proofLine}`]);
-      return `<li><div class="edict-item-top"><strong>${esc(f.id)}</strong><span class="edict-tag edict-tag--ok">pr_opened</span><span class="edict-meta">${f.errorCount} error(s)</span></div><div>${esc(f.what)}${pr}</div>${dossier}</li>`;
+      return `<li><div class="edict-item-top"><strong>${esc(f.id)}</strong><span class="${edictTagClass(f.state)}">${esc(f.state)}</span><span class="edict-meta">${f.errorCount} error(s)</span></div><div>${esc(f.what)}${pr}</div>${dossier}</li>`;
     })
     .join("");
 }
@@ -1495,7 +1506,7 @@ function renderPreventedList(facts: ReportFacts, byId: ReadonlyMap<string, Court
       const pr = s.prUrl ? ` · ${renderExternalLink(s.prUrl)}` : "";
       const rule = s.ruleKey ? `, ${esc(s.ruleKey)}` : "";
       const dossier = renderDossier(byId.get(s.id), [`Censor proof: ${s.proofLine}`]);
-      return `<li><div class="edict-item-top"><strong>${esc(s.id)}</strong><span class="edict-tag edict-tag--ok">pr_opened</span></div><div>${esc(s.file)}${rule}${pr}</div>${dossier}</li>`;
+      return `<li><div class="edict-item-top"><strong>${esc(s.id)}</strong><span class="${edictTagClass(s.state)}">${esc(s.state)}</span></div><div>${esc(s.file)}${rule}${pr}</div>${dossier}</li>`;
     })
     .join("");
 }
@@ -1565,6 +1576,7 @@ export interface HeraldScriptInput {
   readonly uniqueIncidents: number;
   readonly spendUsd: number;
   readonly budgetUsd: number;
+  readonly prsMergedCount?: number;
   readonly prsToApproveCount: number;
 }
 
@@ -1590,6 +1602,7 @@ export function buildHeraldScript(input: HeraldScriptInput): string {
     trouble.length > 0
       ? `First, the trouble: ${trouble.join("; ")}.`
       : "First, the bad news: there is none. Every check passed and nobody dropped a torch.";
+  const notCheckedLine = input.notCheckedCount > 0 ? " SonarQube could not vouch for them, so neither will I." : "";
 
   const firesText = input.firesPutOutCount === 0 ? "We put out zero fires" : `We put out ${countUnit(input.firesPutOutCount, "fire")}`;
   const sweepText =
@@ -1605,18 +1618,20 @@ export function buildHeraldScript(input: HeraldScriptInput): string {
   const spendStr = input.spendUsd > 0 && input.spendUsd < 0.01 ? input.spendUsd.toFixed(4) : input.spendUsd.toFixed(2);
   const spendLine = `Total spend: $${spendStr} of $${input.budgetUsd.toFixed(2)}.`;
 
+  const mergedCount = input.prsMergedCount ?? 0;
+  const mergedText = `${countUnit(mergedCount, "pull request")} ${mergedCount === 1 ? "was" : "were"} merged`;
   let closingLine: string;
   if (input.prsToApproveCount === 0 && trouble.length === 0) {
-    closingLine = "Nothing waits in the courtroom. Go back to sleep. Vale.";
+    closingLine = `${mergedText}, and nothing waits in the courtroom. Go back to sleep. Vale.`;
   } else if (input.prsToApproveCount === 0) {
-    closingLine = "The dossier awaits your judgment. Vale.";
+    closingLine = `${mergedText}, and 0 pull requests wait for your seal. Vale.`;
   } else if (input.prsToApproveCount === 1) {
-    closingLine = "1 pull request awaits your seal in the courtroom. Vale.";
+    closingLine = `${mergedText}, and 1 pull request awaits your seal in the courtroom. Vale.`;
   } else {
-    closingLine = `${input.prsToApproveCount} pull requests await your seal in the courtroom. Vale.`;
+    closingLine = `${mergedText}, and ${input.prsToApproveCount} pull requests await your seal in the courtroom. Vale.`;
   }
 
-  return `${opening} ${troubleLine} ${workLine} ${spendLine} ${closingLine}`;
+  return `${opening} ${troubleLine}${notCheckedLine} ${workLine} ${spendLine} ${closingLine}`;
 }
 
 export async function renderEdictHtml(runsDir: string, options: { readonly date?: string; readonly budgetUsd?: number } = {}): Promise<string> {
@@ -1639,6 +1654,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
   const shiftWindow = facts.shiftWindow;
   const whatWentWrong = renderWhatWentWrongList(facts, byId);
   const leftForHumanCount = facts.leftForYou.filter((item) => item.state !== "pr_opened" && item.state !== "pr_merged").length;
+  const prsMergedCount = status.items.filter((i) => i.state === "pr_merged").length;
   const heraldScript = buildHeraldScript({
     date: facts.date,
     notCheckedCount: facts.notCheckedFixes.length,
@@ -1652,6 +1668,7 @@ export async function renderEdictHtml(runsDir: string, options: { readonly date?
     uniqueIncidents: incidents.length,
     spendUsd: facts.cost.totalUsd,
     budgetUsd: facts.budgetUsd,
+    prsMergedCount,
     prsToApproveCount: facts.needsYou.prsToApprove.length
   });
 
