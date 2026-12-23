@@ -6,6 +6,9 @@ import { footerPages, site } from '../lib/site';
 
 const agentLinks = agents.map((agent) => ({ label: agent.title, href: `/service/${agent.slug}` }));
 const externalLinks = [
+  { label: 'Demo video', href: site.demoVideoUrl },
+  { label: 'Run log', href: site.runLogUrl },
+  { label: 'SonarQube project', href: site.sonarProjectUrl },
   { label: 'GitHub', href: site.repoUrl },
   { label: 'WeMakeDevs', href: site.hackathonUrl },
 ];

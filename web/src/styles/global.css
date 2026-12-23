@@ -406,13 +406,16 @@ ol {
 }
 
 .section-title-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
   flex-shrink: 0;
   width: 360px;
 }
 
 /* An aside holding only a button, pushed to the right edge. */
 .section-title-aside--action {
-  display: flex;
+  flex-direction: row;
   justify-content: flex-end;
 }
 
@@ -1220,7 +1223,8 @@ html:not(.js) .theme-toggle {
 
 .footer-strip-group {
   display: flex;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 12px 24px;
 }
 
 .footer-bottom {
