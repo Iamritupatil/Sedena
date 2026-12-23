@@ -310,7 +310,7 @@
     "result": "/images/Q3uzZdNrYKaLN6NswtbEsgfsY.webp",
     "overviewTitle": "Trust the checks, not the agent.",
     "overview": "An AI that says “fixed” is making a claim. It may have deleted the test, swallowed the error or silenced the warning, and the summary would still sound confident.",
-    "overviewDetail": "The Verifier is plain code, so it can’t be talked into anything. It runs four checks itself and scans the diff for skipped tests, weakened assertions, empty catch blocks and NOSONAR. One retry, then it stops.",
+    "overviewDetail": "The Verifier decides with plain code, so it can’t be talked into anything. An Omega reviewer can object to a fix, but never approve one. It runs four checks itself and scans the diff for skipped tests, weakened assertions, empty catch blocks and NOSONAR. One retry, then it stops.",
     "scope": "Every fix, no exceptions",
     "stats": [
       [
