@@ -430,5 +430,42 @@ describe("reporter", () => {
     expect(rep.markdown).toContain("PR: https://github.com/o/shop/pull/7 (pr_merged)");
     expect(rep.markdown).toContain("PR: https://github.com/o/shop/pull/8 (pr_merged)");
     expect(rep.markdown).not.toContain("Approve PR for **inc-merged**");
+    // Older runs without verify_n.review or reviewer cost entries must not say a review happened.
+    expect(rep.markdown).not.toContain("review:");
+    expect(rep.markdown).not.toContain("reviewer $");
+  });
+
+  it("shows the reviewer result and cost when present on new runs", async () => {
+    const runsDir = tmpRuns();
+    const clock = () => new Date("2026-12-23T07:00:00Z");
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-rev",
+      kind: "incident",
+      state: "pr_opened",
+      count: 1,
+      prUrl: "https://github.com/o/shop/pull/21",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: [],
+          review: { status: "ok", reason: "real cause fixed", model: "google:gemini-2.5-flash", costUsd: 0.004 }
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await recordCost(runsDir, { who: "investigator", itemId: "inc-rev", costUsd: 0.01 });
+    await recordCost(runsDir, { who: "fixer", itemId: "inc-rev", costUsd: 0.05 });
+    await recordCost(runsDir, { who: "reviewer", itemId: "inc-rev", costUsd: 0.004 });
+    await log.append({ event: "sedena.started", pid: 1 });
+    await log.append({ event: "sedena.stopped", pid: 1 });
+
+    const rep = await generateReport(runsDir, { date: "2026-12-23", now: clock });
+    expect(rep.markdown).toContain("SonarQube PR gate: passed · review: ok");
+    expect(rep.markdown).toContain("reviewer $0.0040");
   });
 });

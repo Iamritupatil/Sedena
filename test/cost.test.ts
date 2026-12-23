@@ -51,13 +51,14 @@ describe("cost meter", () => {
 
     await recordCost(runsDir, { who: "investigator", itemId: "inc-1", model: "google:gemini-2.5-flash", usage: { inputTokens: 1_000_000, outputTokens: 400_000 } }, { ledger, log });
     await recordCost(runsDir, { who: "fixer", itemId: "inc-1", costUsd: 1.8 }, { ledger, log });
+    await recordCost(runsDir, { who: "reviewer", itemId: "inc-1", costUsd: 0.02 }, { ledger, log });
     await recordCost(runsDir, { who: "reporter", costUsd: 0.05 }, { ledger, log });
 
     const summary = await summarizeCosts(runsDir);
-    expect(summary.calls).toBe(3);
-    expect(summary.totalUsd).toBeCloseTo(3.15, 5);
-    expect(summary.byWho).toEqual({ investigator: 1.3, fixer: 1.8, reporter: 0.05 });
-    expect((await ledger.get("inc-1"))?.costUsd).toBeCloseTo(3.1, 5);
+    expect(summary.calls).toBe(4);
+    expect(summary.totalUsd).toBeCloseTo(3.17, 5);
+    expect(summary.byWho).toEqual({ investigator: 1.3, fixer: 1.8, reviewer: 0.02, reporter: 0.05 });
+    expect((await ledger.get("inc-1"))?.costUsd).toBeCloseTo(3.12, 5);
     expect(await hasBudgetLeft(runsDir, 3)).toBe(false);
     expect(await hasBudgetLeft(runsDir, 5)).toBe(true);
   });

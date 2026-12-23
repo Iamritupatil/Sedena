@@ -34,6 +34,7 @@ import { runTirion } from "./tools/tirion.ts";
 import { Watcher } from "./watcher/watcher.ts";
 import { DONE_STATES, runItem, type ItemDeps } from "./workflow/item.ts";
 import { omegaInvestigator, tirionInvestigator } from "./workflow/investigator.ts";
+import { omegaReviewer } from "./verify/reviewer.ts";
 
 const usage = "usage: node src/cli.ts <start|status|report|check|verify-log> [--runs-dir runs] [--date YYYY-MM-DD] [--help]";
 
@@ -119,12 +120,13 @@ async function start(runsDir: string): Promise<void> {
   const log = new RunLog(runsDir);
   const sonar = new SonarClient({ host: config.sonarHost, token: config.sonarToken, organization: config.sonarOrg, projectKey: config.sonarProjectKey });
   const github = new GitHubClient({ token: config.githubToken, repo: config.githubRepo });
+  const omegaProvider = config.investigator === "omega" && config.omegaModel ? createProviderFromModel(config.omegaModel) : undefined;
   const deps: ItemDeps = {
     ledger,
     log,
     appDir: config.watchedRepoDir,
-    investigator:
-      config.investigator === "omega" && config.omegaModel ? omegaInvestigator(createProviderFromModel(config.omegaModel)) : tirionInvestigator((options) => runTirion(options)),
+    investigator: omegaProvider ? omegaInvestigator(omegaProvider) : tirionInvestigator((options) => runTirion(options)),
+    ...(omegaProvider ? { reviewer: omegaReviewer(omegaProvider) } : {}),
     sonar,
     github,
     runTirion: (options) => runTirion(options),

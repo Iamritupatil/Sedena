@@ -12,7 +12,7 @@ import { resolveRootDir, resolveWithin, safeBasename } from "../safety/paths.ts"
 import { scrub } from "../safety/scrub.ts";
 import type { SonarLookup } from "../tools/sonar.ts";
 import type { CheckResult, LocalChecks } from "../verify/verifier.ts";
-import type { DiagnosisEvidence } from "../workflow/item.ts";
+import type { DiagnosisEvidence, ReviewEvidence } from "../workflow/item.ts";
 import { sendReportOnce, type TelegramConfig, type TelegramSendResult } from "./telegram.ts";
 
 export interface IncidentSummary {
@@ -148,14 +148,18 @@ function checkLabel(name: string, c?: CheckResult): string {
 
 function proofLineOf(item: ItemRecord): string {
   const n = attemptUsed(item);
-  const ver = item.evidence[`verify_${n}`] as LocalChecks | undefined;
+  const ver = item.evidence[`verify_${n}`] as (LocalChecks & { review?: ReviewEvidence }) | undefined;
   const gate = item.evidence[`gate_${n}`] as { qualityGate?: CheckResult; skipped?: string } | undefined;
-  return [
+  const parts = [
     checkLabel("test fails on base", ver?.failsOnBase),
     checkLabel("passes on fix", ver?.passesOnFix),
     checkLabel("full suite", ver?.fullSuite),
     checkLabel("SonarQube PR gate", gate?.skipped ? undefined : gate?.qualityGate)
-  ].join(" · ");
+  ];
+  if (ver?.review) {
+    parts.push(`review: ${ver.review.status === "not_checked" ? "not checked" : ver.review.status}`);
+  }
+  return parts.join(" · ");
 }
 
 function sonarNoticeOf(item: ItemRecord): string | undefined {
@@ -335,11 +339,12 @@ function computeTimes(entries: readonly LogEntry[]): { uptimeMs: number; activeM
 
 export function summarizeCostsFromLog(entries: readonly LogEntry[]): CostSummary {
   const costEntries: CostEntry[] = [];
-  const byWho: Record<CostActor, number> = { investigator: 0, fixer: 0, reporter: 0 };
+  const byWho: Record<CostActor, number> = { investigator: 0, fixer: 0, reviewer: 0, reporter: 0 };
   let totalUsd = 0;
   for (const e of entries) {
     if (e.event !== "cost.recorded" || typeof e["usd"] !== "number") continue;
-    const who = e["who"] === "investigator" || e["who"] === "fixer" || e["who"] === "reporter" ? e["who"] : "fixer";
+    const who =
+      e["who"] === "investigator" || e["who"] === "fixer" || e["who"] === "reviewer" || e["who"] === "reporter" ? e["who"] : "fixer";
     const usd = e["usd"];
     const source = e["source"] === "reported" || e["source"] === "omega_price_table" ? e["source"] : "unknown";
     costEntries.push({
@@ -357,6 +362,7 @@ export function summarizeCostsFromLog(entries: readonly LogEntry[]): CostSummary
     byWho: {
       investigator: Number(byWho.investigator.toFixed(6)),
       fixer: Number(byWho.fixer.toFixed(6)),
+      reviewer: Number(byWho.reviewer.toFixed(6)),
       reporter: Number(byWho.reporter.toFixed(6))
     },
     calls: costEntries.length,
@@ -705,7 +711,11 @@ export function renderReportMarkdown(facts: ReportFacts, lead?: string): string 
 
   lines.push("", "## 💸 Cost and idle time");
   lines.push(`- Shift window: ${facts.shiftWindow}`);
-  lines.push(`- Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): investigator $${facts.cost.byWho.investigator.toFixed(4)}, fixer $${facts.cost.byWho.fixer.toFixed(4)}, reporter $${facts.cost.byWho.reporter.toFixed(4)})`);
+  const reviewerCost =
+    facts.cost.byWho.reviewer > 0 || facts.cost.entries.some((e) => e.who === "reviewer")
+      ? `, reviewer $${facts.cost.byWho.reviewer.toFixed(4)}`
+      : "";
+  lines.push(`- Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): investigator $${facts.cost.byWho.investigator.toFixed(4)}, fixer $${facts.cost.byWho.fixer.toFixed(4)}${reviewerCost}, reporter $${facts.cost.byWho.reporter.toFixed(4)})`);
   lines.push(`- Uptime: ${fmtDuration(facts.uptimeMs)} (active ${fmtDuration(facts.activeMs)}, idle ${fmtDuration(facts.idleMs)}, ${facts.heartbeats} heartbeat(s))`);
 
   lines.push("", "## 👉 Needs you");
