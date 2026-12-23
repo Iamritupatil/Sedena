@@ -287,7 +287,7 @@ More than 170 tests, with about 95% line coverage. The quality gate badge at the
 
 | Tool | Used for |
 |---|---|
-| **Tirion** | Main tool for building Sedena, and the agent that writes every fix |
+| **Tirion** | Main tool for building Sedena ([12 sessions, 1,518 tool calls](docs/BUILT-WITH-TIRION.md)), and the agent that writes every fix |
 | **Omega** | Workflows, checkpoints, the Investigator, reviewer and Reporter agents, and the report schedule |
 | **SonarQube Cloud** | Finding issues and gating every PR |
 | Google Gemini | Model behind Omega and Tirion |
@@ -296,7 +296,7 @@ More than 170 tests, with about 95% line coverage. The quality gate badge at the
 | Claude | Planning, specs, reviews, finding the library crashes, this README and the demo video. Also a model inside Tirion early in the build |
 | ElevenLabs | AI voice in the demo video |
 
-More detail: [plan](docs/PLAN.md) · [specs](docs/specs/) · [night checklist](docs/NIGHT.md)
+More detail: [built with Tirion](docs/BUILT-WITH-TIRION.md) · [plan](docs/PLAN.md) · [specs](docs/specs/) · [night checklist](docs/NIGHT.md)
 
 ## License
 
