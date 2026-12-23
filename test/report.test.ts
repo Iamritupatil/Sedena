@@ -114,17 +114,23 @@ describe("reporter", () => {
     expect(reporterPrompt).toContain("without stating a dollar spend");
     const md = readFileSync(first.file, "utf8");
     expect(md).toContain("Quiet night with 1 fire put out and 1 prevented.");
+    expect(md).toContain("## ⚠️ What went wrong (5)");
+    expect(md.indexOf("## ⚠️ What went wrong")).toBeLessThan(md.indexOf("## 🔥 Fires put out"));
+    expect(md).toContain("**inc-1** (not_checked, https://github.com/o/shop/pull/10): SonarQube PR gate not checked (timed out)");
     expect(md).toContain("## 🔥 Fires put out (1)");
     expect(md).toContain("4 error(s)");
     expect(md).toContain("SonarQube flagged this line 12 day(s) before it broke");
     expect(md).toContain("SonarQube PR gate: not checked");
     expect(md).toContain("## 🛡️ Fires prevented (1 of 2 found)");
     expect(md).toContain("test fails on base: not checked");
-    expect(md).toContain("## 🙋 Left for you (1)");
+    expect(md).toContain("## 🙋 Left for you (3)");
+    expect(md).toContain("**inc-1** (incident, pr_opened, https://github.com/o/shop/pull/10): SonarQube PR gate not checked (timed out)");
+    expect(md).toContain("**inc-1-sweep-1** (sweep, pr_opened, https://github.com/o/shop/pull/11): test fails on base not checked (no crash); passes on fix not checked (no crash)");
     expect(md).toContain("check 3 failed: full suite fails");
     expect(md).toContain("## 🕵️ Caught myself (1)");
     expect(md).toContain("anti-cheat (empty_catch)");
     expect(md).toContain("## 🔌 Restarts (1)");
+    expect(md).toContain("<details><summary>Not repeated (");
     expect(md).toContain("pr_1 for inc-1-sweep-1 (PR #11 reused)");
     expect(md).toContain("## 💸 Cost and idle time");
     expect(md).toContain("$0.4800 / $3.00 budget");
@@ -223,5 +229,43 @@ describe("reporter", () => {
     expect(rep.facts.leftForYou).toHaveLength(0);
     expect(rep.facts.needsYou.prsToApprove.map((p) => p.id)).toEqual(["inc-m-sweep-2"]);
     expect(rep.facts.uptimeMs).toBe(180_000);
+  });
+
+  it("reports a clean night and formats multi-day shift windows with dates", async () => {
+    const runsDir = tmpRuns();
+    let t = Date.parse("2026-12-21T11:59:00Z");
+    const clock = () => new Date(t);
+    const ledger = new Ledger(runsDir, clock);
+    const log = new RunLog(runsDir, clock);
+
+    await ledger.create({
+      id: "inc-clean",
+      kind: "incident",
+      state: "pr_opened",
+      count: 2,
+      prUrl: "https://github.com/o/shop/pull/30",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+
+    await log.append({ event: "sedena.started", pid: 1 });
+    t = Date.parse("2026-12-22T16:02:00Z");
+    await log.append({ event: "sedena.stopped", pid: 1 });
+
+    const rep = await generateReport(runsDir, { date: "2026-12-21", now: clock });
+    expect(rep.facts.shiftWindow).toBe("21 Dec 11:59 – 22 Dec 16:02 UTC");
+    expect(rep.facts.notCheckedFixes).toEqual([]);
+    expect(rep.facts.leftForYou).toEqual([]);
+    expect(rep.markdown).toContain("## ⚠️ What went wrong (0)\n- Nothing went wrong.");
+    expect(rep.markdown).toContain("## 🔥 Fires put out (1)");
+    expect(rep.markdown).toContain("## 🙋 Left for you (0)\n- None.");
+    expect(rep.markdown).toContain("- Shift window: 21 Dec 11:59 – 22 Dec 16:02 UTC");
   });
 });

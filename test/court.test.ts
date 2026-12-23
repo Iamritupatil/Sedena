@@ -9,7 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { recordCost } from "../src/cost/meter.ts";
 import { createIngestServer, type CourtOptions } from "../src/ingest/server.ts";
 import { Ledger, RunLog } from "../src/ledger/ledger.ts";
-import { collectCourtStatus, collectQualityMetrics, prUrlOf, renderEdictHtml, resolveReportDate } from "../src/report/court.ts";
+import { buildHeraldScript, collectCourtStatus, collectQualityMetrics, prUrlOf, renderEdictHtml, resolveReportDate } from "../src/report/court.ts";
 import { isLocalhostRequest, isLoopbackAddress } from "../src/report/court-actions.ts";
 import type { Fetch, SonarClient } from "../src/tools/sonar.ts";
 import type { ErrorReport } from "../src/watcher/watcher.ts";
@@ -243,9 +243,12 @@ describe("court dashboard and Roman edict report", () => {
       expect(reportHtml).toContain("3 dropped");
       expect(reportHtml).toContain("5 raw → 2 unique");
       expect(reportHtml).toContain("<details class=\"edict-dossier\">");
+      expect(reportHtml).toContain("What went wrong (6)");
+      expect(reportHtml.indexOf("What went wrong")).toBeLessThan(reportHtml.indexOf("Fires put out"));
+      expect(reportHtml).toContain("SonarQube PR gate not checked (timed out)");
       expect(reportHtml).toContain("Fires put out (1)");
       expect(reportHtml).toContain("Fires prevented (0 of 1 found)");
-      expect(reportHtml).toContain("Left for you (2)");
+      expect(reportHtml).toContain("Left for you (3)");
       expect(reportHtml).toContain("checking_gate");
       expect(reportHtml).toContain("left_for_you");
       expect(reportHtml).toContain("not_checked");
@@ -255,6 +258,8 @@ describe("court dashboard and Roman edict report", () => {
       expect(reportHtml).toContain("$0.4700");
       expect(reportHtml).toContain("of $5.00");
       expect(reportHtml).toContain("Hear the herald");
+      expect(reportHtml).toContain("HERALD_SCRIPT");
+      expect(reportHtml).not.toContain('document.getElementById("edict-body").innerText');
       expect(reportHtml).toContain("speechSynthesis");
       expect(reportHtml).toContain("The watch ends. Vale.");
       expect(reportHtml).toContain("https://github.com/o/shop/pull/10");
@@ -699,6 +704,8 @@ describe("court dashboard and Roman edict report", () => {
     });
 
     const emptyHtml = await renderEdictHtml(emptyRunsDir);
+    expect(emptyHtml).toContain("What went wrong (0)");
+    expect(emptyHtml).toContain("<li>Nothing went wrong.</li>");
     expect(emptyHtml).toContain("<li>None.</li>");
     expect(emptyHtml).toContain("<li>No fixes rejected.</li>");
     expect(emptyHtml).toContain("<li>None (single uninterrupted run).</li>");
@@ -812,5 +819,149 @@ describe("court dashboard and Roman edict report", () => {
     } finally {
       globalThis.fetch = origFetch;
     }
+  });
+
+  it("renders not_checked items in What went wrong and Left for you, a clean night, two-day shift dates, collapsed restarts, and a short herald script", async () => {
+    // 1. Clean night + two-day shift window
+    const cleanRuns = tmpRuns();
+    let t = Date.parse("2026-12-21T11:59:00Z");
+    const clock = () => new Date(t);
+    const cleanLedger = new Ledger(cleanRuns, clock);
+    const cleanLog = new RunLog(cleanRuns, clock);
+
+    await cleanLedger.create({
+      id: "inc-ok",
+      kind: "incident",
+      state: "pr_opened",
+      count: 3,
+      prUrl: "https://github.com/o/shop/pull/40",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "passed", output: "OK" } }
+      }
+    });
+    await cleanLog.append({ event: "sedena.started", pid: 1 });
+    t = Date.parse("2026-12-22T16:02:00Z");
+    await cleanLog.append({ event: "sedena.stopped", pid: 1 });
+
+    const cleanHtml = await renderEdictHtml(cleanRuns, { date: "2026-12-21" });
+    expect(cleanHtml).toContain("21 Dec 11:59 – 22 Dec 16:02 UTC");
+    expect(cleanHtml).toContain("What went wrong (0)");
+    expect(cleanHtml).toContain("<li>Nothing went wrong.</li>");
+    expect(cleanHtml).toContain("Fires put out (1)");
+    expect(cleanHtml).toContain("Left for you (0)");
+
+    // 2. Single-day shift window omits dates; not_checked PR stays in Fires put out and also appears in What went wrong + Left for you; restarts collapse notRepeated
+    const ncRuns = tmpRuns();
+    let t2 = Date.parse("2026-12-21T11:59:00Z");
+    const clock2 = () => new Date(t2);
+    const ncLedger = new Ledger(ncRuns, clock2);
+    const ncLog = new RunLog(ncRuns, clock2);
+
+    await ncLedger.create({
+      id: "inc-nc",
+      kind: "incident",
+      state: "pr_opened",
+      count: 5,
+      prUrl: "https://github.com/o/shop/pull/15",
+      evidence: {
+        verify_1: {
+          failsOnBase: { status: "passed", output: "" },
+          passesOnFix: { status: "passed", output: "" },
+          fullSuite: { status: "passed", output: "" },
+          anticheat: []
+        },
+        gate_1: { qualityGate: { status: "not_checked", output: "quality gate OK, but there is no original SonarQube issue to confirm gone" } }
+      }
+    });
+    await ncLog.append({ event: "sedena.started", pid: 10 });
+    await ncLog.append({ event: "step.started", id: "inc-nc", step: "investigate", pid: 10 });
+    await ncLog.append({ event: "step.finished", id: "inc-nc", step: "investigate", pid: 10, skipped: null });
+    t2 = Date.parse("2026-12-21T16:02:00Z");
+    await ncLog.append({ event: "sedena.started", pid: 20 });
+
+    const ncHtml = await renderEdictHtml(ncRuns, { date: "2026-12-21" });
+    expect(ncHtml).toContain("11:59–16:02 UTC");
+    expect(ncHtml).not.toContain("21 Dec");
+    expect(ncHtml).toContain("What went wrong (2)");
+    expect(ncHtml).toContain("Fires put out (1)");
+    expect(ncHtml).toContain("Left for you (1)");
+    expect(ncHtml).toContain("https://github.com/o/shop/pull/15");
+    expect(ncHtml).toContain("quality gate OK, but there is no original SonarQube issue to confirm gone");
+    expect(ncHtml).toContain('<details class="edict-dossier"><summary>Not repeated (1 step(s))</summary>');
+    expect(ncHtml).not.toContain('<details class="edict-dossier" open');
+
+    // 3. Herald script: fixed template, problems first, handles 0 / 1 / many, short enough for < 45s speech
+    const zeroScript = buildHeraldScript({
+      date: "2026-12-21",
+      notCheckedCount: 0,
+      leftForHumanCount: 0,
+      rejectedCount: 0,
+      restartsCount: 0,
+      firesPutOutCount: 0,
+      preventedFixedCount: 0,
+      preventedFoundCount: 0,
+      totalRawErrors: 0,
+      uniqueIncidents: 0,
+      spendUsd: 0,
+      budgetUsd: 3,
+      prsToApproveCount: 0
+    });
+    expect(zeroScript).toContain("bad news: there is none");
+    expect(zeroScript).toContain("zero fires");
+    expect(zeroScript).toContain("no sibling bugs");
+    expect(zeroScript.split(/\s+/).length).toBeLessThan(90);
+
+    const oneScript = buildHeraldScript({
+      date: "2026-12-21",
+      notCheckedCount: 1,
+      leftForHumanCount: 1,
+      rejectedCount: 1,
+      restartsCount: 1,
+      firesPutOutCount: 1,
+      preventedFixedCount: 1,
+      preventedFoundCount: 1,
+      totalRawErrors: 1,
+      uniqueIncidents: 1,
+      spendUsd: 0.45,
+      budgetUsd: 3,
+      prsToApproveCount: 1
+    });
+    expect(oneScript.indexOf("trouble:")).toBeLessThan(oneScript.indexOf("put out"));
+    expect(oneScript).toContain("1 fix has an unverified check");
+    expect(oneScript).toContain("1 item was left for mortal hands");
+    expect(oneScript).toContain("1 bad patch");
+    expect(oneScript).toContain("1 time");
+    expect(oneScript).toContain("1 fire and prevented 1 of 1 sibling bug, turning 1 crash into 1 incident");
+    expect(oneScript).toContain("1 pull request awaits your seal");
+    expect(oneScript.split(/\s+/).length).toBeLessThan(90);
+
+    const manyScript = buildHeraldScript({
+      date: "2026-12-21",
+      notCheckedCount: 2,
+      leftForHumanCount: 3,
+      rejectedCount: 2,
+      restartsCount: 3,
+      firesPutOutCount: 4,
+      preventedFixedCount: 6,
+      preventedFoundCount: 6,
+      totalRawErrors: 2328,
+      uniqueIncidents: 4,
+      spendUsd: 1.4005,
+      budgetUsd: 3,
+      prsToApproveCount: 10
+    });
+    expect(manyScript).toContain("2 fixes have unverified checks");
+    expect(manyScript).toContain("3 items were left for mortal hands");
+    expect(manyScript).toContain("2 bad patches");
+    expect(manyScript).toContain("3 times");
+    expect(manyScript).toContain("4 fires and prevented 6 of 6 sibling bugs, turning 2328 crashes into 4 incidents");
+    expect(manyScript).toContain("10 pull requests await your seal");
+    expect(manyScript.split(/\s+/).length).toBeLessThan(90);
   });
 });

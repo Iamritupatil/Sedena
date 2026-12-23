@@ -38,6 +38,15 @@ export interface LeftItemSummary {
   readonly kind: ItemRecord["kind"];
   readonly state: string;
   readonly reasons: readonly string[];
+  readonly prUrl?: string;
+}
+
+export interface NotCheckedItemSummary {
+  readonly id: string;
+  readonly kind: ItemRecord["kind"];
+  readonly state: string;
+  readonly reasons: readonly string[];
+  readonly prUrl?: string;
 }
 
 export interface RejectionSummary {
@@ -57,11 +66,13 @@ export interface RestartSummary {
 
 export interface ReportFacts {
   readonly date: string;
+  readonly shiftWindow: string;
   readonly firesPutOut: readonly IncidentSummary[];
   readonly firesPrevented: {
     readonly found: number;
     readonly fixed: readonly SweepSummary[];
   };
+  readonly notCheckedFixes: readonly NotCheckedItemSummary[];
   readonly leftForYou: readonly LeftItemSummary[];
   readonly caughtMyself: readonly RejectionSummary[];
   readonly restarts: readonly RestartSummary[];
@@ -86,6 +97,36 @@ export interface ReportResult {
 }
 
 const attemptUsed = (item: ItemRecord) => (item.evidence["fix_2"] && (item.evidence["fix_2"] as { skipped?: string }).skipped === undefined ? 2 : 1);
+
+export function itemPrUrlOf(item: ItemRecord): string | undefined {
+  if (item.prUrl) return item.prUrl;
+  for (const key of ["pr_2", "pr_1"]) {
+    const pr = item.evidence[key] as { url?: string; skipped?: string } | undefined;
+    if (pr?.url && pr.skipped === undefined) return pr.url;
+  }
+  return undefined;
+}
+
+export function notCheckedReasonsOf(item: ItemRecord): string[] {
+  const n = attemptUsed(item);
+  const ver = item.evidence[`verify_${n}`] as LocalChecks | undefined;
+  const gate = item.evidence[`gate_${n}`] as { qualityGate?: CheckResult; skipped?: string } | undefined;
+  const reasons: string[] = [];
+  const add = (label: string, check?: CheckResult) => {
+    if (check?.status !== "not_checked") return;
+    const detail = check.output?.trim();
+    reasons.push(detail ? `${label} not checked (${detail})` : `${label} not checked`);
+  };
+  add("test fails on base", ver?.failsOnBase);
+  add("passes on fix", ver?.passesOnFix);
+  add("full suite", ver?.fullSuite);
+  if (gate?.skipped) {
+    reasons.push(`SonarQube PR gate not checked (${gate.skipped})`);
+  } else {
+    add("SonarQube PR gate", gate?.qualityGate);
+  }
+  return reasons;
+}
 
 function checkLabel(name: string, c?: CheckResult): string {
   const status = c?.status === "not_checked" || !c ? "not checked" : c.status;
@@ -327,6 +368,22 @@ export function itemsFromRunLog(entries: readonly LogEntry[]): ItemRecord[] {
   return [...map.values()];
 }
 
+const UTC_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+
+export function formatShiftWindow(entries: readonly LogEntry[], uptimeMs: number): string {
+  const times = entries.map((e) => Date.parse(e.at)).filter((t) => Number.isFinite(t));
+  if (times.length === 0) return `uptime ${fmtDuration(uptimeMs)}`;
+  const startDate = new Date(Math.min(...times));
+  const endDate = new Date(Math.max(...times));
+  const startDay = startDate.toISOString().slice(0, 10);
+  const endDay = endDate.toISOString().slice(0, 10);
+  const startHm = startDate.toISOString().slice(11, 16);
+  const endHm = endDate.toISOString().slice(11, 16);
+  if (startDay === endDay) return `${startHm}–${endHm} UTC`;
+  const fmtUtcDayTime = (d: Date) => `${d.getUTCDate()} ${UTC_MONTHS[d.getUTCMonth()]!} ${d.toISOString().slice(11, 16)}`;
+  return `${fmtUtcDayTime(startDate)} – ${fmtUtcDayTime(endDate)} UTC`;
+}
+
 const isPrResolved = (state: string) => state === "pr_opened" || state === "pr_merged";
 
 export async function collectReportFacts(
@@ -343,13 +400,14 @@ export async function collectReportFacts(
     .filter((i) => i.kind === "incident" && isPrResolved(i.state))
     .map((i) => {
       const notice = sonarNoticeOf(i);
+      const prUrl = itemPrUrlOf(i);
       return {
         id: i.id,
         what: i.error ? `${i.error.type}: ${i.error.message}${i.error.url ? ` on ${i.error.url}` : ""}` : i.id,
         errorCount: i.count ?? 1,
         ...(notice ? { sonarNotice: notice } : {}),
         proofLine: proofLineOf(i),
-        ...(i.prUrl ? { prUrl: i.prUrl } : {})
+        ...(prUrl ? { prUrl } : {})
       };
     });
 
@@ -359,19 +417,53 @@ export async function collectReportFacts(
     .map((i) => {
       const inv = i.evidence["investigate"] as DiagnosisEvidence | undefined;
       const ruleKey = inv?.sonar.status === "found" ? inv.sonar.ruleKey : undefined;
+      const prUrl = itemPrUrlOf(i);
       return {
         id: i.id,
         ...(i.parentId ? { parentId: i.parentId } : {}),
         file: inv?.diagnosis.files[0] ?? "?",
         ...(ruleKey ? { ruleKey } : {}),
         proofLine: proofLineOf(i),
-        ...(i.prUrl ? { prUrl: i.prUrl } : {})
+        ...(prUrl ? { prUrl } : {})
       };
     });
 
-  const leftForYou: LeftItemSummary[] = items
-    .filter((i) => !isPrResolved(i.state))
-    .map((i) => ({ id: i.id, kind: i.kind, state: i.state, reasons: failureReasonsOf(i) }));
+  const notCheckedFixes: NotCheckedItemSummary[] = [];
+  const leftForYou: LeftItemSummary[] = [];
+  for (const i of items) {
+    const prUrl = itemPrUrlOf(i);
+    const notChecked = notCheckedReasonsOf(i);
+    if (notChecked.length > 0) {
+      notCheckedFixes.push({
+        id: i.id,
+        kind: i.kind,
+        state: i.state,
+        reasons: notChecked,
+        ...(prUrl ? { prUrl } : {})
+      });
+    }
+    if (!isPrResolved(i.state)) {
+      const reasons = [...failureReasonsOf(i)];
+      for (const r of notChecked) {
+        if (!reasons.includes(r)) reasons.push(r);
+      }
+      leftForYou.push({
+        id: i.id,
+        kind: i.kind,
+        state: i.state,
+        reasons,
+        ...(prUrl ? { prUrl } : {})
+      });
+    } else if (notChecked.length > 0) {
+      leftForYou.push({
+        id: i.id,
+        kind: i.kind,
+        state: i.state,
+        reasons: notChecked,
+        ...(prUrl ? { prUrl } : {})
+      });
+    }
+  }
 
   const caughtMyself: RejectionSummary[] = items.flatMap((i) =>
     (i.rejections ?? []).map((r) => ({ itemId: i.id, step: r.step, reasons: r.reasons }))
@@ -379,12 +471,18 @@ export async function collectReportFacts(
 
   const restarts = computeRestarts(entries, items);
   const { uptimeMs, activeMs, idleMs, heartbeats } = computeTimes(entries);
-  const prsToApprove = items.filter((i) => i.state === "pr_opened" && i.prUrl).map((i) => ({ id: i.id, url: i.prUrl! }));
+  const shiftWindow = formatShiftWindow(entries, uptimeMs);
+  const prsToApprove = items
+    .map((i) => ({ item: i, url: itemPrUrlOf(i) }))
+    .filter((x): x is { item: ItemRecord; url: string } => x.item.state === "pr_opened" && Boolean(x.url))
+    .map((x) => ({ id: x.item.id, url: x.url }));
 
   return {
     date,
+    shiftWindow,
     firesPutOut,
     firesPrevented: { found: sweepItems.length, fixed: fixedSweeps },
+    notCheckedFixes,
     leftForYou,
     caughtMyself,
     restarts,
@@ -410,6 +508,29 @@ const fmtDuration = (ms: number) => {
 export function renderReportMarkdown(facts: ReportFacts, lead?: string): string {
   const lines: string[] = [`# Sedena Night Report — ${facts.date}`];
   if (lead) lines.push("", scrub(lead.trim()));
+
+  const unresolvedLeft = facts.leftForYou.filter((item) => !isPrResolved(item.state));
+  const wrongCount = facts.notCheckedFixes.length + facts.caughtMyself.length + unresolvedLeft.length + facts.restarts.length;
+  lines.push("", `## ⚠️ What went wrong (${wrongCount})`);
+  if (wrongCount === 0) {
+    lines.push("- Nothing went wrong.");
+  } else {
+    for (const item of facts.notCheckedFixes) {
+      lines.push(`- **${item.id}** (not_checked${item.prUrl ? `, ${item.prUrl}` : ""}): ${item.reasons.join("; ")}`);
+    }
+    for (const r of facts.caughtMyself) {
+      lines.push(`- **${r.itemId}** (rejected at ${r.step}): ${r.reasons.join("; ")}`);
+    }
+    for (const item of unresolvedLeft) {
+      const notCheckedSet = new Set(facts.notCheckedFixes.find((n) => n.id === item.id)?.reasons ?? []);
+      const humanReasons = item.reasons.filter((reason) => !notCheckedSet.has(reason));
+      const summaryReasons = humanReasons.length > 0 ? humanReasons : item.reasons;
+      lines.push(`- **${item.id}** (left for you, ${item.state}${item.prUrl ? `, ${item.prUrl}` : ""}): ${summaryReasons.join("; ")}`);
+    }
+    for (const r of facts.restarts) {
+      lines.push(`- Restart: stopped pid ${r.stoppedPid} at ${r.stoppedAt}, resumed pid ${r.resumedPid} at ${r.resumedAt} (${r.resumedItems.length} resumed)`);
+    }
+  }
 
   lines.push("", `## 🔥 Fires put out (${facts.firesPutOut.length})`);
   if (facts.firesPutOut.length === 0) {
@@ -439,7 +560,7 @@ export function renderReportMarkdown(facts: ReportFacts, lead?: string): string 
     lines.push("- None.");
   } else {
     for (const item of facts.leftForYou) {
-      lines.push(`- **${item.id}** (${item.kind}, ${item.state}): ${item.reasons.join("; ")}`);
+      lines.push(`- **${item.id}** (${item.kind}, ${item.state}${item.prUrl ? `, ${item.prUrl}` : ""}): ${item.reasons.join("; ")}`);
     }
   }
 
@@ -457,12 +578,19 @@ export function renderReportMarkdown(facts: ReportFacts, lead?: string): string 
     lines.push("- None (single uninterrupted run).");
   } else {
     for (const r of facts.restarts) {
-      lines.push(`- Stopped pid ${r.stoppedPid} at ${r.stoppedAt}, resumed pid ${r.resumedPid} at ${r.resumedAt} (resumed: ${r.resumedItems.join(", ") || "none"})`);
-      if (r.notRepeated.length > 0) lines.push(`  - Not repeated: ${r.notRepeated.join("; ")}`);
+      lines.push(`- Stopped pid ${r.stoppedPid} at ${r.stoppedAt}, resumed pid ${r.resumedPid} at ${r.resumedAt} (${r.resumedItems.length} resumed, ${r.notRepeated.length} not repeated)`);
+      if (r.notRepeated.length > 0) {
+        lines.push(`  <details><summary>Not repeated (${r.notRepeated.length} step(s))</summary>`);
+        lines.push("");
+        for (const step of r.notRepeated) lines.push(`  - ${step}`);
+        lines.push("");
+        lines.push("  </details>");
+      }
     }
   }
 
   lines.push("", "## 💸 Cost and idle time");
+  lines.push(`- Shift window: ${facts.shiftWindow}`);
   lines.push(`- Total spend: $${facts.cost.totalUsd.toFixed(4)} / $${facts.budgetUsd.toFixed(2)} budget (${facts.cost.calls} model call(s): investigator $${facts.cost.byWho.investigator.toFixed(4)}, fixer $${facts.cost.byWho.fixer.toFixed(4)}, reporter $${facts.cost.byWho.reporter.toFixed(4)})`);
   lines.push(`- Uptime: ${fmtDuration(facts.uptimeMs)} (active ${fmtDuration(facts.activeMs)}, idle ${fmtDuration(facts.idleMs)}, ${facts.heartbeats} heartbeat(s))`);
 
