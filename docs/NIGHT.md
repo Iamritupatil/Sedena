@@ -3,7 +3,7 @@
 ## 1. Machine settings (before starting)
 - Plug in power and set sleep/hibernate to **Never** when plugged in.
 - Disable automatic restarts / Windows Update active hours across 22:00–07:30.
-- Keep `OMEGA_HOME` on a writable drive (`E:\Omega` on this PC).
+- Keep `OMEGA_HOME` on a writable drive.
 - Verify `.env` is filled in (never commit `.env`):
   - `GITHUB_TOKEN`, `GITHUB_REPO`, `WATCHED_REPO_DIR`
   - `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`

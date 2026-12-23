@@ -35,14 +35,25 @@ import { Watcher } from "./watcher/watcher.ts";
 import { DONE_STATES, runItem, type ItemDeps } from "./workflow/item.ts";
 import { omegaInvestigator, tirionInvestigator } from "./workflow/investigator.ts";
 
-const { values, positionals } = parseArgs({
-  allowPositionals: true,
-  options: { "runs-dir": { type: "string", default: "runs" }, date: { type: "string" }, help: { type: "boolean" } }
-});
-const command = positionals[0];
-const runsDir = resolveRootDir(values["runs-dir"]);
+const usage = "usage: node src/cli.ts <start|status|report|check|verify-log> [--runs-dir runs] [--date YYYY-MM-DD] [--help]";
 
-if (existsSync(".env")) process.loadEnvFile(".env");
+function parseCliArgs() {
+  try {
+    return parseArgs({
+      allowPositionals: true,
+      options: { "runs-dir": { type: "string", default: "runs" }, date: { type: "string" }, help: { type: "boolean", short: "h" } }
+    });
+  } catch (err) {
+    if (err instanceof TypeError && "code" in err && err.code === "ERR_PARSE_ARGS_UNKNOWN_OPTION") {
+      const line = err.message.split(". ")[0] ?? err.message;
+      console.error(line);
+      console.error(usage);
+      process.exitCode = 2;
+      return undefined;
+    }
+    throw err;
+  }
+}
 
 function syncGeminiKeys(): void {
   if (process.env["GEMINI_API_KEY"] && !process.env["GOOGLE_API_KEY"]) process.env["GOOGLE_API_KEY"] = process.env["GEMINI_API_KEY"];
@@ -64,21 +75,21 @@ function optionalReportOptions() {
   return { ...(model ? { model } : {}), ...(telegram ? { telegram } : {}), budgetUsd, ingestPort };
 }
 
-async function report(): Promise<void> {
-  const date = values.date ? safeBasename(values.date) : localDateString(new Date());
+async function report(runsDir: string, dateOpt?: string): Promise<void> {
+  const date = dateOpt ? safeBasename(dateOpt) : localDateString(new Date());
   const opts = optionalReportOptions();
   const res = await generateReport(runsDir, { date, ...opts });
   console.log(res.markdown.trimEnd());
   console.log(`sedena report: wrote ${res.file} (telegram: ${res.telegram.status})`);
 }
 
-async function status(): Promise<void> {
+async function status(runsDir: string): Promise<void> {
   const rawBudget = Number(process.env["NIGHT_BUDGET_USD"]);
   const budgetUsd = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : 3;
   console.log(await formatStatus(runsDir, budgetUsd));
 }
 
-async function verifyLog(): Promise<void> {
+async function verifyLog(runsDir: string): Promise<void> {
   const rawBudget = Number(process.env["NIGHT_BUDGET_USD"]);
   const budgetUsd = Number.isFinite(rawBudget) && rawBudget > 0 ? rawBudget : 3;
   const scorecard = await collectScorecard(runsDir, budgetUsd);
@@ -99,7 +110,7 @@ function check(): void {
   console.log(`  telegram:     ${config.telegramBotToken && config.telegramChatId ? "configured" : "not configured"}`);
 }
 
-async function start(): Promise<void> {
+async function start(runsDir: string): Promise<void> {
   // Keep GEMINI_API_KEY (Omega's primary Google key) and GOOGLE_API_KEY (Tirion's env source) in sync.
   syncGeminiKeys();
 
@@ -208,14 +219,25 @@ async function start(): Promise<void> {
   process.once("SIGTERM", stop);
 }
 
-const usage = "usage: node src/cli.ts <start|status|report|check|verify-log> [--runs-dir runs] [--date YYYY-MM-DD] [--help]";
-if (values.help) console.log(usage);
-else if (command === "start") await start();
-else if (command === "status") await status();
-else if (command === "report") await report();
-else if (command === "check") check();
-else if (command === "verify-log") await verifyLog();
-else {
-  console.error(usage);
-  process.exitCode = 2;
+async function main(): Promise<void> {
+  const parsed = parseCliArgs();
+  if (!parsed) return;
+  const { values, positionals } = parsed;
+  const command = positionals[0];
+  const runsDir = resolveRootDir(values["runs-dir"]);
+
+  if (existsSync(".env")) process.loadEnvFile(".env");
+
+  if (values.help) console.log(usage);
+  else if (command === "start") await start(runsDir);
+  else if (command === "status") await status(runsDir);
+  else if (command === "report") await report(runsDir, values.date);
+  else if (command === "check") check();
+  else if (command === "verify-log") await verifyLog(runsDir);
+  else {
+    console.error(usage);
+    process.exitCode = 2;
+  }
 }
+
+await main();
