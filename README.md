@@ -21,6 +21,8 @@ SonarQube tells you what could break. Production tells you what did break. Seden
 
 When your app crashes at night, Sedena finds the cause, has Tirion write a test and a fix, checks the fix, and opens a pull request. Then it looks up the SonarQube rule behind the bug and fixes the other places that break the same rule. In the morning you read the report and decide what gets merged.
 
+It has also fixed a real crash in [an open-source library we didn't write](#sedena-on-a-library-we-didnt-write).
+
 ## Can you leave it running?
 
 That is the question Sedena is built around. This is what it does when something goes wrong:
@@ -29,6 +31,7 @@ That is the question Sedena is built around. This is what it does when something
 |---|---|---|
 | It is stopped in the middle of a job | Continues from the last saved step and does not repeat finished work | [Real log](runs/self-fix/), [try it yourself](#pull-the-plug-yourself) |
 | Tirion writes a bad fix | Rejects it. The new test must fail on the old code and pass on the fix, and the full suite must pass | Results are in every PR, like [#7](https://github.com/Iamritupatil/Sedena/pull/7) |
+| Tirion stops with an error | Throws that attempt away and tries once more from the original code | [Real log](runs/ultrahtml/) |
 | The SonarQube gate fails | Sends the reasons back to Tirion for one more try. If that fails too, it closes the PR and leaves the bug for you | [Tests](test/item-workflow.test.ts). No fix was rejected in the six-hour run |
 | SonarQube cannot confirm a fix | Marks it "not checked" and "Approve verified" will not merge it | [#15](https://github.com/Iamritupatil/Sedena/pull/15), [#16](https://github.com/Iamritupatil/Sedena/pull/16) |
 | A fix cheats, for example by deleting a test | The anti-cheat scan rejects it | [Tests](test/anticheat.test.ts) |
@@ -39,14 +42,14 @@ Nothing reaches `main` until a person approves it.
 
 ## The night crew
 
-Six roles, and Omega is part of every one. Three use an AI model (the Reporter only for its optional summary). Three are plain code on purpose, so a model can't talk them into a bad decision.
+Six roles, and Omega is part of every one. Three use an AI model (the Reporter only for its optional summary). In the other three, plain code makes every decision, so a model can't talk them into a bad one. The Verifier also asks an Omega agent for a second opinion, but that agent can only object, never approve.
 
 | Role | Roman name | Job | Type | How Omega is involved |
 |---|---|---|---|---|
 | Watcher | Vigil | Takes in crashes, removes secrets, groups repeats | Plain code | Starts one workflow per new crash |
 | Investigator | Quaestor | Finds the cause and the matching SonarQube issue | Omega agent | Agent inside the workflow |
 | Fixer | Faber | Writes a failing test and a small patch in its own Git worktree | Tirion, headless | Saved workflow step |
-| Verifier | Censor | Runs four checks and an anti-cheat scan | Plain code | Saved workflow step |
+| Verifier | Censor | Runs four checks and an anti-cheat scan | Plain code, plus an Omega reviewer that can only object | Saved workflow step, with the reviewer agent inside it |
 | Sweeper | Aedile | Queues every open issue with the same SonarQube rule | Plain code | One workflow per matching issue |
 | Reporter | Scriba | Writes the morning report, *Acta Diurna*, from the recorded evidence | Plain code, optional Omega agent summary | Omega schedule |
 
@@ -96,6 +99,8 @@ One crash became four pull requests in about 13 minutes. A person approved all f
 
 The anti-cheat scan rejects skipped or deleted tests, weaker assertions, empty `catch` blocks, `NOSONAR` comments and edits outside the diagnosed files. After two rejected attempts, Sedena leaves the bug for you and says so in the report.
 
+If checks 1 to 3 and the scan pass, an Omega reviewer agent reads the diff and answers one question: does this fix the cause, or only hide the crash? An objection counts only if it names a changed line and an input that still goes wrong. It can send a fix back, but it can't turn a failed check into a pass. We added it after the six-hour run, so that run's report doesn't show it.
+
 ## The six-hour run
 
 21 December 2026, 11:59 to 18:03 UTC. The logs are in [`runs/`](runs/).
@@ -139,6 +144,24 @@ The demo shop's bugs were planted. This one wasn't: `node src/cli.ts --help` cra
 - A person reviewed and merged it: [#23](https://github.com/Iamritupatil/Sedena/pull/23). It cost $0.17.
 
 You can see this fix in the [demo video at 0:19](https://youtu.be/hershqrEhck?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
+
+## Sedena on a library we didn't write
+
+[ultrahtml](https://github.com/natemoo-re/ultrahtml) is an open-source HTML parser. Astro uses it, and our website is built with Astro. We gave it broken HTML and found that `parse("</div>")` crashes. We didn't plant this bug. We sent the crash to Sedena on 23 December 2026 and let it work on [our fork](https://github.com/Iamritupatil/ultrahtml).
+
+| | |
+|---|---|
+| Crashes sent | 2, grouped into 1 incident |
+| First attempt | Tirion stopped with an error after 167 seconds. Sedena recorded it and tried again |
+| Second attempt | One new line in `src/index.ts` and one new test |
+| New test | Fails on the old code, passes on the fix |
+| ultrahtml's full test suite | Passes |
+| Omega reviewer | No objection |
+| Check 4 (SonarQube) | **Not checked.** SonarQube had not analysed the PR within the 4 minutes Sedena waits |
+| Working time and model cost | 8 min 32 s, $0.30 |
+| Result | [Pull request #1](https://github.com/Iamritupatil/ultrahtml/pull/1) on our fork, waiting for a person |
+
+The report puts the failed attempt and the missing SonarQube result first, under "What went wrong". The log and the report are in [`runs/ultrahtml/`](runs/ultrahtml/).
 
 ## Pull the plug yourself
 
@@ -208,7 +231,7 @@ More than 150 tests, with about 95% line coverage. The quality gate badge at the
 
 ## Limits
 
-- It has been tested on the demo shop and on its own code, not on a real production app.
+- It has been tested on the demo shop, on its own code and on a fork of one open-source library, not on a real production app.
 - It watches one repository at a time.
 - It fixes sibling issues only when SonarQube has a rule for the bug.
 
@@ -217,7 +240,7 @@ More than 150 tests, with about 95% line coverage. The quality gate badge at the
 | Tool | Used for |
 |---|---|
 | **Tirion** | Main tool for building Sedena, and the agent that writes every fix |
-| **Omega** | Workflows, checkpoints, the Investigator and Reporter agents, and the report schedule |
+| **Omega** | Workflows, checkpoints, the Investigator, reviewer and Reporter agents, and the report schedule |
 | **SonarQube Cloud** | Finding issues and gating every PR |
 | Google Gemini | Model behind Omega and Tirion |
 | Node.js, TypeScript, Express, Vitest | Runtime, demo shop and tests |
