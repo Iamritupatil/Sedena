@@ -11,9 +11,9 @@
 [![Runs on Omega](https://img.shields.io/badge/Runs%20on-Omega-1f2937)](https://github.com/future-agi/omega)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[Watch the demo](https://youtu.be/hershqrEhck) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
+[Watch the demo](https://youtu.be/cnrorsCvdrI) · [Morning report](https://sedena.vercel.app/demo/report.html) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
 
-<a href="https://youtu.be/hershqrEhck"><img src="https://img.youtube.com/vi/hershqrEhck/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
+<a href="https://youtu.be/cnrorsCvdrI"><img src="https://img.youtube.com/vi/cnrorsCvdrI/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
 
 </div>
 
@@ -21,7 +21,7 @@ SonarQube tells you what could break. Production tells you what did break. Seden
 
 When your app crashes at night, Sedena finds the cause, has Tirion write a test and a fix, checks the fix, and opens a pull request. Then it looks up the SonarQube rule behind the bug and fixes the other places that break the same rule. In the morning you read the report and decide what gets merged.
 
-It has also fixed a real crash in [an open-source library we didn't write](#sedena-on-a-library-we-didnt-write).
+We also ran it on [six open-source libraries we didn't write](#sedena-on-libraries-we-didnt-write). It fixed five of the six crashes, with none of them planted, and left the sixth for a person.
 
 ## Can you leave it running?
 
@@ -31,7 +31,7 @@ That is the question Sedena is built around. This is what it does when something
 |---|---|---|
 | It is stopped in the middle of a job | Continues from the last saved step and does not repeat finished work | [Real log](runs/self-fix/), [try it yourself](#pull-the-plug-yourself) |
 | Tirion writes a bad fix | Rejects it. The new test must fail on the old code and pass on the fix, and the full suite must pass | Results are in every PR, like [#7](https://github.com/Iamritupatil/Sedena/pull/7) |
-| Tirion stops with an error | Throws that attempt away and tries once more from the original code | [Real log](runs/ultrahtml/) |
+| Tirion stops with an error | Throws that attempt away and tries once more from the original code. If that fails too, it leaves the bug for you | [Second try worked](runs/srt-vtt-parser/), [both tries failed](runs/node-emoji/) |
 | The SonarQube gate fails | Sends the reasons back to Tirion for one more try. If that fails too, it closes the PR and leaves the bug for you | [Tests](test/item-workflow.test.ts). No fix was rejected in the six-hour run |
 | SonarQube cannot confirm a fix | Marks it "not checked" and "Approve verified" will not merge it | [#15](https://github.com/Iamritupatil/Sedena/pull/15), [#16](https://github.com/Iamritupatil/Sedena/pull/16) |
 | A fix cheats, for example by deleting a test | The anti-cheat scan rejects it | [Tests](test/anticheat.test.ts) |
@@ -143,9 +143,33 @@ The demo shop's bugs were planted. This one wasn't: `node src/cli.ts --help` cra
 - The first three checks passed. SonarQube's gate passed too, but it had never flagged that line, so check 4 stayed "not checked".
 - A person reviewed and merged it: [#23](https://github.com/Iamritupatil/Sedena/pull/23). It cost $0.17.
 
-You can see this fix in the [demo video at 0:19](https://youtu.be/hershqrEhck?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
+You can see this fix in the [demo video at 0:19](https://youtu.be/cnrorsCvdrI?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
 
-## Sedena on a library we didn't write
+## Sedena on libraries we didn't write
+
+On 23 December 2026 we ran Sedena on forks of five open-source libraries, two at a time. We fed odd inputs to their current code until something crashed, then sent that crash to Sedena. We planted nothing.
+
+| Library | Input that crashed it | Result | Crash to PR | Full test suite | Cost |
+|---|---|---|---:|---|---:|
+| [svgo](https://github.com/svg/svgo) | A style that stops halfway: `fill:red;stroke` | Fixed, [PR](https://github.com/Iamritupatil/svgo/pull/1) | 3 min 49 s | 525 passed, 3 skipped | $0.38 |
+| [lockparse](https://github.com/43081j/lockparse) | A version 1 npm lockfile | Fixed, [PR](https://github.com/Iamritupatil/lockparse/pull/1) | 3 min 10 s | 36 passed | $0.25 |
+| [check-geojson](https://github.com/placemark/check-geojson) | A `FeatureCollection` with no features list | Fixed, [PR](https://github.com/Iamritupatil/check-geojson/pull/1) | 1 min 49 s | 80 passed | $0.11 |
+| [srt-vtt-parser](https://github.com/plussub/srt-vtt-parser) | A subtitle file cut off after an ID | Fixed on the second try, [PR](https://github.com/Iamritupatil/srt-vtt-parser/pull/1) | 3 min 39 s | 21 passed | $0.25 |
+| [node-emoji](https://github.com/omnidan/node-emoji) | `search("+1")` | **Not fixed.** Tirion stopped with an error twice, so Sedena left it for a person | – | – | $0.36 |
+
+- All five took 33 minutes and $1.36 in total. npm counts about 56 million downloads a week for svgo and 30 million for node-emoji.
+- In each of the four PRs, the new test fails on the old code and passes on the fix. The Omega reviewer had no objection.
+- **Check 4 (SonarQube) is "not checked" on all four.** Sedena waited 10 minutes for each PR, but SonarQube had not analysed it. That is why none of them is merged.
+- The PRs are on our own forks. We have not sent anything to the original projects.
+- The logs and reports are in [`runs/svgo/`](runs/svgo/), [`runs/lockparse/`](runs/lockparse/), [`runs/check-geojson/`](runs/check-geojson/), [`runs/srt-vtt-parser/`](runs/srt-vtt-parser/) and [`runs/node-emoji/`](runs/node-emoji/). All five pass `verify-log`, for example:
+
+```bash
+node src/cli.ts verify-log --runs-dir runs/svgo
+```
+
+You can see this run in the [demo video at 0:35](https://youtu.be/cnrorsCvdrI?t=35).
+
+### The first one: ultrahtml
 
 [ultrahtml](https://github.com/natemoo-re/ultrahtml) is an open-source HTML parser. Astro uses it, and our website is built with Astro. We gave it broken HTML and found that `parse("</div>")` crashes. We didn't plant this bug. We sent the crash to Sedena on 23 December 2026 and let it work on [our fork](https://github.com/Iamritupatil/ultrahtml).
 
@@ -229,11 +253,11 @@ To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. 
 npm test
 ```
 
-More than 150 tests, with about 95% line coverage. The quality gate badge at the top is live.
+More than 170 tests, with about 95% line coverage. The quality gate badge at the top is live.
 
 ## Limits
 
-- It has been tested on the demo shop, on its own code and on a fork of one open-source library, not on a real production app.
+- It has been tested on the demo shop, on its own code and on forks of six open-source libraries, not on a real production app.
 - It watches one repository at a time.
 - It fixes sibling issues only when SonarQube has a rule for the bug.
 
@@ -247,7 +271,7 @@ More than 150 tests, with about 95% line coverage. The quality gate badge at the
 | Google Gemini | Model behind Omega and Tirion |
 | Node.js, TypeScript, Express, Vitest | Runtime, demo shop and tests |
 | Astro, Framer | Website |
-| Claude | Planning, specs, reviews, this README and the demo video. Also a model inside Tirion early in the build |
+| Claude | Planning, specs, reviews, finding the library crashes, this README and the demo video. Also a model inside Tirion early in the build |
 | ElevenLabs | AI voice in the demo video |
 
 More detail: [plan](docs/PLAN.md) · [specs](docs/specs/) · [night checklist](docs/NIGHT.md)

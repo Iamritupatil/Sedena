@@ -9,7 +9,7 @@ export const site = {
   issuesUrl: 'https://github.com/Iamritupatil/Sedena/issues',
   newIssueUrl: 'https://github.com/Iamritupatil/Sedena/issues/new',
   hackathonUrl: 'https://www.wemakedevs.org/hackathons/nightshift',
-  demoVideoUrl: 'https://youtu.be/hershqrEhck',
+  demoVideoUrl: 'https://youtu.be/cnrorsCvdrI',
   runLogUrl: 'https://github.com/Iamritupatil/Sedena/tree/main/runs',
   sonarProjectUrl: 'https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena',
   selfFixPrUrl: 'https://github.com/Iamritupatil/Sedena/pull/23',
