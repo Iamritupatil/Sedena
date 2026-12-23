@@ -21,6 +21,22 @@ SonarQube tells you what could break. Production tells you what did break. Seden
 
 When your app crashes at night, Sedena finds the cause, has Tirion write a test and a fix, checks the fix, and opens a pull request. Then it looks up the SonarQube rule behind the bug and fixes the other places that break the same rule. In the morning you read the report and decide what gets merged.
 
+## Can you leave it running?
+
+That is the question Sedena is built around. This is what it does when something goes wrong:
+
+| If this happens | Sedena does this | See it |
+|---|---|---|
+| It is stopped in the middle of a job | Continues from the last saved step and does not repeat finished work | [Real log](runs/self-fix/), [try it yourself](#pull-the-plug-yourself) |
+| Tirion writes a bad fix | Rejects it. The new test must fail on the old code and pass on the fix, and the full suite must pass | Results are in every PR, like [#7](https://github.com/Iamritupatil/Sedena/pull/7) |
+| The SonarQube gate fails | Sends the reasons back to Tirion for one more try. If that fails too, it closes the PR and leaves the bug for you | [Tests](test/item-workflow.test.ts). No fix was rejected in the six-hour run |
+| SonarQube cannot confirm a fix | Marks it "not checked" and "Approve verified" will not merge it | [#15](https://github.com/Iamritupatil/Sedena/pull/15), [#16](https://github.com/Iamritupatil/Sedena/pull/16) |
+| A fix cheats, for example by deleting a test | The anti-cheat scan rejects it | [Tests](test/anticheat.test.ts) |
+| The same crash arrives again and again | Groups it into one incident, with no model cost | 2,328 crashes became 4 incidents |
+| The night's budget runs out | New jobs wait for the next night | [Tests](test/sweeper.test.ts). The run used $1.40 of $3.00 |
+
+Nothing reaches `main` until a person approves it.
+
 ## The night crew
 
 | Role | Roman name | Job | Runs on |
@@ -40,6 +56,7 @@ flowchart LR
     D --> E[PR + gate]
     E --> F[You approve]
     D -.->|one retry| C
+    E -.->|gate fails, one retry| C
     E -.->|same rule, other files| C
 ```
 
@@ -159,7 +176,7 @@ To watch your own app, send its crashes to `POST http://localhost:8787/ingest`. 
 
 - Every fix is a pull request. Sedena never pushes to `main`, and nothing merges until a person approves it.
 - Secrets and personal data are removed from crashes before a model sees them.
-- When the night's budget is used up (`NIGHT_BUDGET_USD`, $3 by default), new jobs wait for the next night.
+- The night's budget is `NIGHT_BUDGET_USD`, $3 by default.
 - An idle Sedena makes no model calls.
 
 ## Tests
@@ -186,7 +203,8 @@ npm test
 | Google Gemini | Model behind Omega and Tirion |
 | Node.js, TypeScript, Express, Vitest | Runtime, demo shop and tests |
 | Astro, Framer | Website |
-| Claude | Planning, specs, reviews, this README and the demo video |
+| Claude | Planning, specs, reviews, this README and the demo video. Also a model inside Tirion early in the build |
+| ElevenLabs | AI voice in the demo video |
 
 More detail: [plan](docs/PLAN.md) · [specs](docs/specs/) · [night checklist](docs/NIGHT.md)
 
