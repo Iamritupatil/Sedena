@@ -522,7 +522,7 @@
         "Runs on"
       ],
       [
-        "Telegram",
+        "Report page",
         "Delivered to"
       ],
       [
@@ -563,7 +563,7 @@
       [
         "07:00",
         "Send",
-        "Post to Telegram with links to every PR."
+        "Publish the report page. Telegram is optional."
       ]
     ],
     "get": [

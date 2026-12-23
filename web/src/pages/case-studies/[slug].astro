@@ -6,6 +6,7 @@ import SectionTitle from '../../components/SectionTitle.astro';
 import ShiftColumns from '../../components/ShiftColumns.astro';
 import ToolGrid from '../../components/ToolGrid.astro';
 import { nextNight, nightDetail, nights, twoDigits, type Night } from '../../lib/content';
+import { site } from '../../lib/site';
 import { pickTools } from '../../lib/tools';
 
 export function getStaticPaths() {
@@ -131,8 +132,10 @@ const tools = pickTools(
         index="06"
         title="The result"
         heading={night.resultTitle}
-        text="Completed 6-hour run: 42,348 requests, 2,328 raw 500s → 4 incidents (99.8% dedup), PRs #7–#16 (6/6 sibling sweeps, 8/10 SonarQube PR gates passing), 2,943 verified SHA-256 lines, 0 anti-cheat rejections, 1 restart, $1.4005."
-      />
+        text={site.runSummary}
+      >
+        <p class="body-s">{site.demoNote}</p>
+      </SectionTitle>
       <ul class="cell-grid results">
         {
           detail.results.map((result) => (

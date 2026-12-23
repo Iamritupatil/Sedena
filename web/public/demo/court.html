@@ -149,7 +149,7 @@
         const d = q.demoShop;
         const hasLive = s.source === "live_sonarcloud" || d.source === "live_sonarcloud";
         const badge = document.getElementById("quality-source-badge");
-        badge.textContent = hasLive ? "live sonarcloud + local vitest" : "verified baseline (offline/cached)";
+        badge.textContent = hasLive ? "Recorded SonarCloud + local Vitest" : "verified baseline (offline/cached)";
         badge.className = hasLive ? "tag tag--ok" : "tag";
         document.getElementById("q-sedena").textContent =
           "Sonar " + Number(s.sonarCoveragePct).toFixed(1) + "% · Local " + Number(s.localLineCoveragePct).toFixed(2) + "% · Dup " + Number(s.duplicationsPct).toFixed(1) + "% · Hotspots " + Number(s.hotspotsReviewedPct).toFixed(1) + "% · B/V/S " + s.bugs + "/" + s.vulnerabilities + "/" + s.codeSmells;

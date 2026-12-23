@@ -8,7 +8,7 @@ import { nights } from '../../lib/content';
 import { site } from '../../lib/site';
 
 const intro =
-  'Six moments from the real run on the demo shop, one per agent. Completed 6-hour run: 42,348 requests, 2,328 raw 500s deduplicated to 4 incidents (99.8%), PRs #7–#16 (6/6 sibling sweeps, 8/10 SonarQube PR gates passing), 2,943 verified SHA-256 hashed log lines, 0 anti-cheat rejections, 1 restart, and $1.4005 spent.';
+  `Six moments from the real run on the demo shop, one per agent. ${site.runSummary} ${site.demoNote}`;
 ---
 
 <BaseLayout title="Nights — Sedena" description={intro} faqIndex="02">

@@ -62,7 +62,7 @@ const stats = [
 ];
 ---
 
-<BaseLayout title={title} description={description} faqIndex="08">
+<BaseLayout title={title} description={description} faqIndex="09">
   <!-- 01 Hero -->
   <section class="section">
     <div class="wrap">
@@ -78,13 +78,15 @@ const stats = [
           </p>
           <div class="btn-row">
             <Button href={site.reportPath} label="View 6-Hour Acta Diurna Report" variant="primary-dark" />
+            <Button href={site.demoVideoUrl} label="Watch the demo" variant="secondary-light" />
             <Button href={site.courtPath} label="View Courtroom" variant="secondary-light" />
             <Button href={site.repoUrl} label="View on GitHub" variant="secondary-light" />
           </div>
           <p class="label-s">
-            6-hour run complete · 42,348 requests · 2,328 500s → 4 incidents (99.8% dedup) · PRs
-            #7–#16 (6/6 sweeps, 8/10 SonarQube gates) · 2,943 SHA-256 lines · 0 anti-cheat
-            rejections · 1 restart · $1.4005
+            {site.runSummary}
+          </p>
+          <p class="body-s">
+            {site.demoNote}
           </p>
         </div>
       </div>
@@ -202,14 +204,35 @@ const stats = [
         index="07"
         title="Proof"
         heading="Built to be checked, not trusted."
-        text="Completed 6-hour run: 42,348 requests, 2,328 raw 500s deduplicated to 4 incidents (99.8%), 2,943 verified SHA-256 hashed log lines, PRs #7–#16 (6/6 sibling sweeps, 8/10 SonarQube PR gates passing), 0 anti-cheat rejections, 1 restart, and $1.4005 spent."
+        text={site.runSummary}
       >
+        <p class="body-s">{site.demoNote}</p>
         <div class="btn-row">
           <Button href={site.reportPath} label="View 6-Hour Acta Diurna Report" variant="primary-dark" />
           <Button href={site.courtPath} label="View Courtroom" variant="secondary-light" />
+          <Button href={site.demoVideoUrl} label="Demo video" variant="secondary-light" />
+          <Button href={site.runLogUrl} label="Run log" variant="secondary-light" />
+          <Button href={site.sonarProjectUrl} label="SonarQube project" variant="secondary-light" />
         </div>
       </SectionTitle>
       <Stats heading="Measured in checks, not claims." stats={stats} />
+    </div>
+  </section>
+
+  <!-- 08 Self-fix -->
+  <section class="section" id="self-fix">
+    <div class="wrap">
+      <SectionTitle
+        index="08"
+        title="Self-fix"
+        heading="One bug nobody planted."
+        text="Sedena's own command line crashed on --help. Sedena found the cause, Tirion wrote the test and the fix, and a person merged it. We stopped Sedena in the middle of that fix, and it carried on after the restart."
+      >
+        <div class="btn-row">
+          <Button href={site.selfFixPrUrl} label="View PR #23" variant="primary-dark" />
+          <Button href={site.selfFixLogUrl} label="View self-fix log" variant="secondary-light" />
+        </div>
+      </SectionTitle>
     </div>
   </section>
 </BaseLayout>
