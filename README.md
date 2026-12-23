@@ -11,9 +11,9 @@
 [![Runs on Omega](https://img.shields.io/badge/Runs%20on-Omega-1f2937)](https://github.com/future-agi/omega)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 
-[Watch the demo](https://youtu.be/hershqrEhck) · [Morning report](https://sedena.vercel.app/demo/report.html) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
+[Watch the demo](https://youtu.be/cnrorsCvdrI) · [Morning report](https://sedena.vercel.app/demo/report.html) · [Website](https://sedena.vercel.app) · [Pull the plug](#pull-the-plug-yourself) · [Run log](runs/) · [SonarQube project](https://sonarcloud.io/project/overview?id=Iamritupatil_Sedena)
 
-<a href="https://youtu.be/hershqrEhck"><img src="https://img.youtube.com/vi/hershqrEhck/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
+<a href="https://youtu.be/cnrorsCvdrI"><img src="https://img.youtube.com/vi/cnrorsCvdrI/maxresdefault.jpg" alt="Watch the Sedena demo" width="480" /></a>
 
 </div>
 
@@ -143,7 +143,7 @@ The demo shop's bugs were planted. This one wasn't: `node src/cli.ts --help` cra
 - The first three checks passed. SonarQube's gate passed too, but it had never flagged that line, so check 4 stayed "not checked".
 - A person reviewed and merged it: [#23](https://github.com/Iamritupatil/Sedena/pull/23). It cost $0.17.
 
-You can see this fix in the [demo video at 0:19](https://youtu.be/hershqrEhck?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
+You can see this fix in the [demo video at 0:19](https://youtu.be/cnrorsCvdrI?t=19). The log and the report are in [`runs/self-fix/`](runs/self-fix/). The first lines of that report were written by the Reporter, using its Omega agent.
 
 ## Sedena on libraries we didn't write
 
@@ -167,7 +167,7 @@ On 23 December 2026 we ran Sedena on forks of five open-source libraries, two at
 node src/cli.ts verify-log --runs-dir runs/svgo
 ```
 
-You can see this run in the [demo video at 0:35](https://youtu.be/hershqrEhck?t=35).
+You can see this run in the [demo video at 0:35](https://youtu.be/cnrorsCvdrI?t=35).
 
 ### The first one: ultrahtml
 
